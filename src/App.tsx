@@ -1,3 +1,4 @@
+import { UpdateBanner } from "./components/ui";
 import { Loader, Tooltip, UnstyledButton } from "@mantine/core";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -103,6 +104,7 @@ function Shell() {
       </aside>
       <main className="main">
         <div className="main-scroll">
+          <UpdateBanner />
           {page === "dashboard" && <Dashboard />}
           {page === "moderation" && <Moderation />}
           {page === "accounts" && <Accounts />}

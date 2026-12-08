@@ -3,7 +3,7 @@ import { Alert, Button, PasswordInput, Stack, Text } from "@mantine/core";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "../components/Icon";
-import { KeyInstructions, PasswordStrength, ServerChoice } from "../components/ui";
+import { KeyInstructions, PasswordStrength, ServerChoice, UpdateBanner } from "../components/ui";
 import { backend, USE_MOCK } from "../lib/api";
 import { localError } from "../lib/errors";
 import { usePasswordPair } from "../lib/password";
@@ -25,6 +25,7 @@ function Shell({ children }: { children: ReactNode }) {
             <LanguageSwitch compact />
           </div>
         </div>
+        <UpdateBanner />
         {children}
         {USE_MOCK && <div className="mock-note">{t("gate.mock")}</div>}
       </div>

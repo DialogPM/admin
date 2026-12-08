@@ -32,6 +32,9 @@ zeroize = "1"
 rand = "0.9"
 url = "2"
 log = "0.4"
+# Signed self-updates: registered only when the build has an updater public key and endpoint
+# (src/updater.rs).
+tauri-plugin-updater = "2.10"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "http2"] }
 
 [features]

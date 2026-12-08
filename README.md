@@ -56,6 +56,14 @@ the installer ("More info", then "Run anyway").
 The server can be changed on the unlock screen and in the app's settings, and the address
 you entered stays saved. The same key works with every server that lists its public key.
 
+## Updates
+
+The Windows setup program, the AppImage and the macOS app look for a newer release when they
+start and every few hours. A newer version shows a banner; nothing is downloaded or installed
+until you press "Install and restart", and an update is accepted only when it carries the
+publisher's signature. The `.msi`, `.deb` and `.rpm` packages are updated by hand, from the
+release page.
+
 ## The API
 
 Everything the app shows comes from the server's admin API, described in

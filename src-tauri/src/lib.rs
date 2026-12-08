@@ -4,6 +4,7 @@
 
 pub mod keyfile;
 pub mod signing;
+pub mod updater;
 
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -349,8 +350,18 @@ pub fn run() {
         .build()
         .expect("http client");
 
-    let app = tauri::Builder::default()
+    // Signed self-updates, in the builds and copies that have them (updater.rs).
+    let mut context = tauri::generate_context!();
+    let updates = updater::configure(&mut context);
+    let mut builder = tauri::Builder::default();
+    if updates {
+        builder = builder.plugin(updater::plugin());
+    }
+    let app = builder
         .setup(move |app| {
+            if updates {
+                updater::spawn_check(app.handle().clone());
+            }
             let data_dir = match std::env::var_os("DIALOG_ADMIN_DATA_DIR").filter(|v| !v.is_empty()) {
                 Some(d) => PathBuf::from(d),
                 None => app.path().app_data_dir()?,
@@ -370,9 +381,12 @@ pub fn run() {
             admin_set_server,
             admin_request,
             admin_sign_badge,
-            admin_sign_notice
+            admin_sign_notice,
+            updater::update_status,
+            updater::update_check,
+            updater::update_install
         ])
-        .build(tauri::generate_context!())
+        .build(context)
         .expect("error while building Dialog Admin");
 
     app.run(|handle, event| {

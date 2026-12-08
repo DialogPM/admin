@@ -793,4 +793,14 @@ export const mockBackend: Backend = {
     if (fail === "404") return { status: 404, json: null };
     return route(method, path, body === undefined ? undefined : JSON.parse(JSON.stringify(body)));
   },
+  // The demo has no updates.
+  async updateStatus() {
+    return { enabled: false, available: null };
+  },
+  async updateCheck() {
+    return { enabled: false, available: null };
+  },
+  async updateInstall() {
+    throw "not_found";
+  },
 };

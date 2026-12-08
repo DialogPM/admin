@@ -1,10 +1,11 @@
 import { ActionIcon, Alert, Button, Code, CopyButton, Group, Loader, Radio, Stack, Text, TextInput, Tooltip } from "@mantine/core";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { AdminError } from "../lib/api";
 import { useNow } from "../lib/hooks";
 import { passwordStrength, type PasswordRule } from "../lib/password";
 import { useSession } from "../lib/session";
+import { installUpdate, startUpdater, useUpdater } from "../lib/updater";
 import { Icon, type IconName } from "./Icon";
 
 export type Tone = "ok" | "warn" | "bad" | "off" | "neutral";
@@ -324,5 +325,31 @@ export function ServerChoice({
         )}
       </Stack>
     </Radio.Group>
+  );
+}
+
+/** "Dialog Admin X is available", with the button that installs it. Nothing is downloaded
+ *  before the click; the update is accepted only with the publisher's signature. */
+export function UpdateBanner() {
+  const { t } = useTranslation();
+  const available = useUpdater((s) => s.available);
+  const enabled = useUpdater((s) => s.enabled);
+  const installing = useUpdater((s) => s.installing);
+  const [error, setError] = useState(false);
+  useEffect(() => startUpdater(), []);
+  if (!enabled || !available) return null;
+  const install = () => {
+    setError(false);
+    installUpdate().catch(() => setError(true));
+  };
+  return (
+    <Alert color={error ? "red" : "brand"} variant="light" icon={<Icon name="info" size={18} />} className="update-banner">
+      <Group justify="space-between" gap="sm" wrap="nowrap">
+        <Text size="sm">{error ? t("update.failed") : t("update.available", { version: available.version })}</Text>
+        <Button size="compact-sm" onClick={install} loading={installing}>
+          {t("update.install")}
+        </Button>
+      </Group>
+    </Alert>
   );
 }

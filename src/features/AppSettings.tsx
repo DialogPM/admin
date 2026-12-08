@@ -1,7 +1,7 @@
 import { Alert, Button, Group, Modal, PasswordInput, SegmentedControl, Stack, Text } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "../components/Icon";
 import { Card, Copyable, KeyInstructions, PageHeader, PasswordStrength, ServerChoice } from "../components/ui";
@@ -10,6 +10,7 @@ import { backend } from "../lib/api";
 import { useAppearance, type ThemePref } from "../lib/appearance";
 import { usePasswordPair } from "../lib/password";
 import { useSession } from "../lib/session";
+import { checkForUpdate, startUpdater, useUpdater } from "../lib/updater";
 import { localError } from "../lib/errors";
 
 export function LanguageSwitch({ compact }: { compact?: boolean }) {
@@ -24,6 +25,45 @@ export function LanguageSwitch({ compact }: { compact?: boolean }) {
         { value: "en", label: compact ? "EN" : "English" },
       ]}
     />
+  );
+}
+
+/** This app's version, and its updates in the copies that update themselves. */
+function UpdateCard() {
+  const { t } = useTranslation();
+  const enabled = useUpdater((s) => s.enabled);
+  const available = useUpdater((s) => s.available);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => startUpdater(), []);
+  const check = async () => {
+    setBusy(true);
+    try {
+      const s = await checkForUpdate();
+      if (!s.available) notifications.show({ color: "brand", message: t("update.upToDate") });
+    } catch {
+      notifications.show({ color: "red", message: t("update.checkFailed") });
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Card title={t("update.title")} icon="info">
+      <Group justify="space-between" gap="sm">
+        <Text size="sm">
+          {t("update.version", { version: __APP_VERSION__ })}
+          {available && ` · ${t("update.available", { version: available.version })}`}
+        </Text>
+        {enabled ? (
+          <Button variant="default" loading={busy} onClick={() => void check()}>
+            {t("update.check")}
+          </Button>
+        ) : (
+          <Text size="xs" c="dimmed">
+            {t("update.manual")}
+          </Text>
+        )}
+      </Group>
+    </Card>
   );
 }
 
@@ -98,6 +138,8 @@ export function AppSettings() {
           </Group>
         </form>
       </Card>
+
+      <UpdateCard />
 
       <Card title={t("app.key")} icon="key">
         <Stack gap="sm">

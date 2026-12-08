@@ -2,7 +2,7 @@
 // key never reaches the webview); in a plain browser or with VITE_MOCK=1 an in-memory mock
 // with realistic data is used instead (lazy-loaded, not part of the Tauri bundle's main chunk).
 
-import type { AdminStatus, RawResponse, Statement } from "./types";
+import type { AdminStatus, RawResponse, Statement, UpdateStatus } from "./types";
 
 export const IS_TAURI =
   typeof window !== "undefined" &&
@@ -26,6 +26,12 @@ export interface Backend {
   signBadge(accountId: string, identityKey: string, label: string): Promise<Statement>;
   /** Signs a notice for one account (its id) or for everyone ("*"). */
   signNotice(target: string, title: string, body: string): Promise<Statement>;
+  /** What the last look for a newer version of this app found. */
+  updateStatus(): Promise<UpdateStatus>;
+  /** Looks for a newer version now. */
+  updateCheck(): Promise<UpdateStatus>;
+  /** Downloads, verifies and installs the update; the app then restarts. */
+  updateInstall(): Promise<void>;
 }
 
 async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
@@ -44,6 +50,9 @@ const tauriBackend: Backend = {
   request: (method, path, body) => invoke("admin_request", { method, path, body: body ?? null }),
   signBadge: (accountId, identityKey, label) => invoke("admin_sign_badge", { accountId, identityKey, label }),
   signNotice: (target, title, body) => invoke("admin_sign_notice", { target, title, body }),
+  updateStatus: () => invoke("update_status"),
+  updateCheck: () => invoke("update_check"),
+  updateInstall: () => invoke("update_install"),
 };
 
 let mock: Promise<Backend> | null = null;

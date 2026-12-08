@@ -64,6 +64,17 @@
     "officialOption": "The official Dialog server",
     "otherOption": "Another server (yours)"
   },
+  "update": {
+    "title": "This app",
+    "version": "Dialog Admin {{version}}",
+    "available": "Dialog Admin {{version}} is available",
+    "install": "Install and restart",
+    "failed": "The update could not be installed. Try again later.",
+    "check": "Check for updates",
+    "upToDate": "You have the latest version",
+    "checkFailed": "Could not check for updates",
+    "manual": "This copy is updated by the system or from the download page."
+  },
   "unlock": {
     "title": "Unlock",
     "body": "Enter the password of your admin key.",

@@ -7,6 +7,10 @@ name: Builds
 # APPLE_CERTIFICATE (base64 .p12), APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY,
 # APPLE_API_KEY, APPLE_API_ISSUER and APPLE_API_KEY_P8 (App Store Connect API key) are set;
 # otherwise an ad-hoc signature. Windows and Linux builds are not code-signed.
+# Self-updates: with the secrets TAURI_SIGNING_PRIVATE_KEY and
+# TAURI_SIGNING_PRIVATE_KEY_PASSWORD and the variable DIALOG_UPDATER_PUBKEY (the pair made by
+# `pnpm tauri signer generate`) the build signs update packages, and a release also publishes
+# their manifest (latest.json). Without them the app is built with updates off.
 
 on:
   workflow_dispatch:
@@ -109,7 +113,25 @@ jobs:
         env:
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-        run: pnpm tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          UPDATER_PUBKEY: ${{ vars.DIALOG_UPDATER_PUBKEY }}
+        run: |
+          extra=()
+          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ] && [ -n "$UPDATER_PUBKEY" ]; then
+            # The app only accepts updates signed with this key, announced by the manifest of
+            # the latest release of this repository (src-tauri/src/updater.rs).
+            export DIALOG_UPDATER_PUBKEY="$UPDATER_PUBKEY"
+            export DIALOG_UPDATER_ENDPOINT="https://github.com/${{ github.repository }}/releases/latest/download/latest.json"
+            printf '{"bundle":{"createUpdaterArtifacts":true},"plugins":{"updater":{"pubkey":"%s","endpoints":["%s"]}}}\n' \
+              "$DIALOG_UPDATER_PUBKEY" "$DIALOG_UPDATER_ENDPOINT" > updater.conf.json
+            extra=(--config updater.conf.json)
+            echo "Update signing enabled."
+          else
+            unset TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+            echo "No update signing key: the app is built with updates off."
+          fi
+          pnpm tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} "${extra[@]}"
       # tauri notarizes the .app; the .dmg around it is notarized and stapled here, so Gatekeeper
       # also accepts the downloaded disk image.
       - name: Notarize the disk image
@@ -127,6 +149,8 @@ jobs:
           mkdir -p dist-installers
           dir=target/${{ matrix.target }}/release/bundle
           find "$dir" -maxdepth 2 \( -name '*.msi' -o -name '*.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' \) -exec cp {} dist-installers/ \;
+          # Signed update packages and signatures (builds with update signing only).
+          find "$dir" -maxdepth 2 \( -name '*.app.tar.gz' -o -name '*.sig' \) -exec cp {} dist-installers/ \;
           # Copies under fixed names, for links to the latest release that do not change
           # between versions (.../releases/latest/download/<name>).
           cd dist-installers
@@ -164,4 +188,46 @@ jobs:
             gh release upload "${{ github.ref_name }}" -R ${{ github.repository }} --clobber dist/*/*
           else
             gh release create "${{ github.ref_name }}" -R ${{ github.repository }} --title "Dialog Admin ${{ github.ref_name }}" --generate-notes dist/*/*
+          fi
+      # The manifest the installed apps read. Uploaded last, so it never names a file that is
+      # not there yet. Only the installs that update themselves are listed: the Windows setup
+      # program, the AppImage and the macOS app.
+      - name: Publish the update manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import datetime, glob, json, os, sys
+          tag, repo = os.environ["TAG"], os.environ["REPO"]
+          def package(pattern, *targets):
+              found = [f for f in glob.glob("dist/*/" + pattern) if os.path.exists(f + ".sig")]
+              if len(found) != 1:
+                  return {}
+              # GitHub stores a space in a file name as a dot.
+              name = os.path.basename(found[0]).replace(" ", ".")
+              entry = {
+                  "signature": open(found[0] + ".sig").read().strip(),
+                  "url": f"https://github.com/{repo}/releases/download/{tag}/{name}",
+              }
+              return {t: entry for t in targets}
+          platforms = {}
+          platforms.update(package("*.app.tar.gz", "darwin-aarch64", "darwin-x86_64"))
+          platforms.update(package("*_x64-setup.exe", "windows-x86_64-nsis"))
+          platforms.update(package("*_amd64.AppImage", "linux-x86_64-appimage"))
+          if not platforms:
+              print("No signed update packages in this build: no manifest.")
+              sys.exit(0)
+          manifest = {
+              "version": tag.lstrip("v"),
+              "notes": f"https://github.com/{repo}/releases/tag/{tag}",
+              "pub_date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "platforms": platforms,
+          }
+          json.dump(manifest, open("latest.json", "w"), indent=2)
+          print(json.dumps({**manifest, "platforms": sorted(platforms)}, indent=2))
+          PY
+          if [ -f latest.json ]; then
+            gh release upload "$TAG" -R "$REPO" --clobber latest.json
           fi

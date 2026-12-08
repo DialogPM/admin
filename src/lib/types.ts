@@ -13,6 +13,13 @@ export interface AdminStatus {
   other_server_url: string;
 }
 
+/** The app's own signed update (src-tauri/src/updater.rs). */
+export interface UpdateStatus {
+  /** False: this copy is updated by the system or by hand. */
+  enabled: boolean;
+  available: { version: string; notes: string | null } | null;
+}
+
 export interface RawResponse {
   status: number;
   json: unknown;

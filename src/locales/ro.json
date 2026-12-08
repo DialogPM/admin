@@ -64,6 +64,17 @@
     "officialOption": "Serverul oficial Dialog",
     "otherOption": "Alt server (al tău)"
   },
+  "update": {
+    "title": "Această aplicație",
+    "version": "Dialog Admin {{version}}",
+    "available": "Dialog Admin {{version}} este disponibil",
+    "install": "Instalează și repornește",
+    "failed": "Actualizarea nu a putut fi instalată. Încearcă mai târziu.",
+    "check": "Caută actualizări",
+    "upToDate": "Ai cea mai nouă versiune",
+    "checkFailed": "Nu s-au putut căuta actualizări",
+    "manual": "Această copie se actualizează prin sistem sau de pe pagina de descărcare."
+  },
   "unlock": {
     "title": "Deblochează",
     "body": "Introdu parola cheii tale de admin.",
