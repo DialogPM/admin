@@ -117,6 +117,9 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
           UPDATER_PUBKEY: ${{ vars.DIALOG_UPDATER_PUBKEY }}
         run: |
+          # Without the certificate the variables must not exist at all: tauri would try to
+          # import an empty one.
+          if [ -z "$APPLE_CERTIFICATE" ]; then unset APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD; fi
           extra=()
           if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ] && [ -n "$UPDATER_PUBKEY" ]; then
             # The app only accepts updates signed with this key, announced by the manifest of
