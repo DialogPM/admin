@@ -1,0 +1,790 @@
+// In-memory mock of the Rust side and of the server's admin API, with realistic data, so the UI
+// can be developed and screenshotted in a browser (`pnpm dev`). Nothing here is secret: the
+// "key" is random bytes kept in localStorage.
+
+import type { Backend, Method } from "./api";
+import type {
+  AccountDetail,
+  AccountSummary,
+  AdminStatus,
+  CallFeedback,
+  CallIssue,
+  CallsStats,
+  LogLine,
+  Overview,
+  RawResponse,
+  Report,
+  Retention,
+  SecurityStats,
+  ServerSettings,
+  StatsDay, AdminBot } from "./types";
+
+const LS = "dialog-admin-mock";
+
+interface Persisted {
+  publicKey: string | null;
+  password: string | null;
+  serverUrl: string;
+}
+
+function loadPersisted(): Persisted {
+  try {
+    const raw = localStorage.getItem(LS);
+    if (raw) return JSON.parse(raw) as Persisted;
+  } catch {
+    /* ignore */
+  }
+  return { publicKey: null, password: null, serverUrl: "https://chat.example.org" };
+}
+
+let persisted = loadPersisted();
+let unlocked = false;
+
+function persist() {
+  try {
+    localStorage.setItem(LS, JSON.stringify(persisted));
+  } catch {
+    /* ignore */
+  }
+}
+
+const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+// Deterministic pseudo-random numbers, so screenshots are stable.
+let seed = 1337;
+function rnd(): number {
+  seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+  return seed / 0x7fffffff;
+}
+const int = (a: number, b: number) => Math.floor(a + rnd() * (b - a + 1));
+const pick = <T>(xs: readonly T[]): T => xs[Math.floor(rnd() * xs.length)];
+const hexId = (n = 32) => Array.from({ length: n }, () => "0123456789abcdef"[int(0, 15)]).join("");
+const uuid = () => {
+  const h = hexId(32);
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20)}`;
+};
+
+const NOW = Date.now();
+const iso = (msAgo: number) => new Date(NOW - msAgo).toISOString();
+const H = 3600_000;
+const D = 24 * H;
+
+function randomPublicKey(): string {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return btoa(String.fromCharCode(...bytes));
+}
+
+// ---------------------------------------------------------------- fake database
+
+const PLATFORMS = ["desktop", "android", "ios", "desktop", "android"] as const;
+const DESKTOP_SYSTEMS = ["windows", "macos", "linux", "windows", "macos", "desktop"] as const;
+const SYSTEM_ORDER = ["android", "ios", "windows", "macos", "linux", "desktop", "other"];
+const NAMES = ["andrei", "maria.pop", "ioana_r", "vlad", "elena", "mihai.s", "cristina", "radu77", "ana.m", "george", "bianca", "paul_d"];
+
+type MockAccount = AccountDetail;
+
+const accounts: MockAccount[] = Array.from({ length: 48 }, (_, i) => {
+  // A few accounts registered in the last hours, for the "registered today" filter.
+  const created = i % 9 === 4 ? int(5, 50) * 60_000 : int(1, 400) * D;
+  const nDev = int(1, 4);
+  const banned = i % 13 === 5;
+  return {
+    id: uuid(),
+    number: `${int(100, 999)}${int(100, 999)}${int(100, 999)}`,
+    username: rnd() > 0.35 ? `${pick(NAMES)}.${int(10, 99)}` : null,
+    created_at: iso(created),
+    banned_at: banned ? iso(int(1, 20) * D) : null,
+    ban_reason: banned ? "Spam raportat de mai mulți utilizatori" : null,
+    login_approval: rnd() > 0.6,
+    totp_enabled: rnd() > 0.7,
+    discoverable: rnd() > 0.3,
+    last_active_at: iso(3 * D),
+    inactive_delete_days: i % 7 === 3 ? 0 : 365,
+    inactive_delete_at: banned || i % 7 === 3 ? null : new Date(NOW + 362 * D).toISOString(),
+    devices: Array.from({ length: nDev }, (_, d) => {
+      const platform = pick(PLATFORMS);
+      return {
+        device_id: d + 1,
+        platform,
+        system: platform === "desktop" ? pick(DESKTOP_SYSTEMS) : platform,
+        created_at: iso(created - d * int(1, 30) * D > 0 ? created - d * int(1, 30) * D : created),
+        last_seen_at: iso(Math.min(created, int(1, 60 * 24 * 12) * 60_000)),
+      };
+    }),
+    aliases:
+      i % 5 === 1
+        ? [
+            { alias: `suport.${pick(NAMES)}`, display_name: "Suport MyApp", created_at: iso(int(1, 30) * D) },
+            ...(i % 10 === 1 ? [{ alias: `vanzari.${int(10, 99)}`, display_name: null, created_at: iso(int(1, 20) * D) }] : []),
+          ]
+        : [],
+    reports_against: 0,
+    reports_by: 0,
+    identity_key: "BW1vY2staWRlbnRpdHkta2V5",
+    badge: i === 0 ? { label: "Dialog Support", issued_at: NOW - 20 * D } : null,
+  };
+});
+
+const REASONS = ["spam", "harassment", "scam", "impersonation", "other", "spam", "spam"];
+
+const reports: Report[] = Array.from({ length: 37 }, (_, i) => {
+  const reported = pick(accounts);
+  const reporter = pick(accounts);
+  const status = i < 9 ? "open" : pick(["dismissed", "banned", "dismissed"] as const);
+  const created = int(1, 60 * 24 * 25) * 60_000;
+  reported.reports_against = (reported.reports_against ?? 0) + 1;
+  reporter.reports_by = (reporter.reports_by ?? 0) + 1;
+  return {
+    id: uuid(),
+    created_at: iso(created),
+    reporter_account_id: reporter.id,
+    reported_account_id: reported.id,
+    reported_number: reported.number,
+    reason: pick(REASONS),
+    envelope_count: int(1, 12),
+    status,
+    resolved_at: status === "open" ? null : iso(Math.max(0, created - int(1, 48) * H)),
+  };
+}).sort((a, b) => b.created_at.localeCompare(a.created_at));
+
+const settings: ServerSettings = {
+  registration_enabled: { value: true, source: "env" },
+  pow_bits: { value: 18, source: "override" },
+  max_devices: { value: 5, source: "env" },
+  attachment_max_bytes: { value: 100 * 1024 * 1024, source: "env" },
+  inactive_device_days: { value: 90, source: "default" },
+  message_ttl_days: { value: 30, source: "env" },
+  client_latest_desktop: { value: "0.1.2", source: "override" },
+  client_min_desktop: { value: "", source: "env" },
+  client_latest_android: { value: "1.0.1", source: "override" },
+  client_min_android: { value: "", source: "env" },
+  client_latest_ios: { value: "1.0.1", source: "override" },
+  client_min_ios: { value: "", source: "env" },
+};
+
+function callSessions(sessions: number) {
+  const accounts = Math.max(1, Math.round(sessions / int(2, 5)));
+  return { call_sessions: sessions, call_accounts: accounts, call_sessions_top: Math.min(sessions, Math.ceil(sessions / accounts) + int(0, 9)) };
+}
+
+// How the active accounts of a country split across systems (android, ios, windows, macos, linux, desktop).
+const SYSTEM_SPLITS = [
+  [0.52, 0.14, 0.18, 0.07, 0.05, 0.04],
+  [0.38, 0.33, 0.12, 0.13, 0, 0.04],
+  [0.44, 0.2, 0.15, 0.09, 0.12, 0],
+];
+
+const days: StatsDay[] = Array.from({ length: 90 }, (_, i) => {
+  const d = new Date(NOW - (89 - i) * D);
+  const wk = d.getUTCDay() === 0 || d.getUTCDay() === 6 ? 0.7 : 1;
+  const growth = 1 + i / 120;
+  return {
+    date: d.toISOString().slice(0, 10),
+    registrations: Math.round(int(4, 22) * growth * wk),
+    new_devices: Math.round(int(8, 35) * growth * wk),
+    envelopes_sent: Math.round(int(9000, 16000) * growth * wk),
+    attachments_uploaded: Math.round(int(300, 900) * growth * wk),
+    calls_started: Math.round(int(20, 90) * growth * wk),
+    // Call sessions for the last three weeks only, as right after a server upgrade.
+    ...(i >= 69 ? callSessions(Math.round(int(30, 140) * growth * wk)) : {}),
+    active_accounts: Math.round(int(380, 520) * growth * wk),
+    // The newest counters for the last ten days only, as right after a server upgrade.
+    ...(i >= 80
+      ? {
+          group_sends: Math.round(int(600, 1400) * growth * wk),
+          group_envelopes: Math.round(int(3000, 6000) * growth * wk),
+          attachment_bytes: Math.round(int(400, 2600) * 1024 * 1024 * growth * wk),
+          connections_peak: Math.round(int(140, 260) * growth * wk),
+          bot_messages: Math.round(int(40, 180) * growth * wk),
+          bot_user_messages: Math.round(int(10, 60) * growth * wk),
+          bot_callbacks: int(0, 25),
+          bot_starts: int(0, 6),
+          bots_sending: int(1, 4),
+          bot_users: int(3, 18),
+        }
+      : {}),
+  };
+});
+
+const LOG_TARGETS = ["chatserver::ws", "chatserver::push::apns", "chatserver::push::fcm", "chatserver::auth", "chatserver::storage", "chatserver::jobs", "chatserver::ratelimit"];
+const LOG_MSGS: Record<string, string[]> = {
+  warn: [
+    "rate limit hit for bucket \"login\"",
+    "APNs returned 410 Unregistered, dropping token",
+    "slow query: 812 ms (pending envelopes)",
+    "websocket closed without close frame",
+    "FCM quota close to limit (92%)",
+    "proof of work rejected: insufficient bits",
+    "attachment upload aborted by client",
+  ],
+  error: [
+    "APNs connection reset by peer, reconnecting",
+    "failed to deliver push: timeout after 10s",
+    "backup job failed: disk quota exceeded",
+    "TURN credential issue failed: secret not configured",
+  ],
+};
+
+const logs: LogLine[] = Array.from({ length: 160 }, (_, i) => {
+  const level = rnd() > 0.78 ? "error" : "warn";
+  return { ts: iso(i * int(2, 9) * 60_000 + int(0, 59_000)), level, target: pick(LOG_TARGETS), message: pick(LOG_MSGS[level]) };
+}).sort((a, b) => b.ts.localeCompare(a.ts));
+
+function overview(): Overview {
+  const banned = accounts.filter((a) => a.banned_at).length;
+  return {
+    server: { version: "0.9.4", commit: "a1c9e3f", started_at: iso(6 * D + 3 * H), uptime_s: Math.round((6 * D + 3 * H) / 1000), name: "dialogapp" },
+    accounts: { total: 1284, new_24h: 17, new_7d: 96, banned, aliases: accounts.reduce((n, a) => n + (a.aliases?.length ?? 0), 0), with_aliases: accounts.filter((a) => a.aliases?.length).length },
+    devices: { total: 2311, active_24h: 842, active_7d: 1630, online_now: 213 },
+    messages: { queued_envelopes: 3712, queued_bytes: 41_200_000, oldest_queued_at: iso(11 * D) },
+    storage: { attachments_count: 48_211, attachments_bytes: 23_600_000_000, vault_bytes: 1_250_000_000 },
+    database: { size_bytes: 612_000_000 },
+    system: {
+      load_avg: [1.42, 1.18, 0.97],
+      mem_total_bytes: 8 * 1024 ** 3,
+      mem_available_bytes: 2.9 * 1024 ** 3,
+      disk_total_bytes: 160 * 1024 ** 3,
+      disk_available_bytes: 21 * 1024 ** 3,
+      cpus: 4,
+    },
+    features: {
+      registration_enabled: settings.registration_enabled.value,
+      pow_bits: settings.pow_bits.value,
+      push_enabled: true,
+      voip_push_enabled: true,
+      turn_enabled: true,
+      groups_v2: true,
+      max_devices: settings.max_devices.value,
+    },
+    key_transparency: { log_size: 4127, last_sequenced_at: iso(4 * 60_000) },
+    moderation: { open_reports: reports.filter((r) => r.status === "open").length, banned_accounts: banned },
+    backup: { last_at: iso(14 * H), size_bytes: 540_000_000 },
+  };
+}
+
+const security = (): SecurityStats => ({
+  since: iso(6 * D + 3 * H),
+  failed_auth_logins: 143,
+  failed_totp: 12,
+  rate_limited: { login: 87, register: 41, prekeys: 9, attachments: 3, username_lookup: 22, verify_code: 15 },
+  failed_admin_auth: 2,
+  pow_rejected: 31,
+});
+
+const calls = (): CallsStats => ({
+  turn_enabled: true,
+  turn_urls_count: 3,
+  turn_credentials_issued_24h: 418,
+  voip_push_enabled: true,
+  push_enabled: true,
+  pushes_sent_24h: 18_342,
+  push_failures_24h: 57,
+});
+
+const average = (stars: number[]) => {
+  const total = stars.reduce((a, n) => a + n, 0);
+  return total ? Math.round((stars.reduce((a, n, i) => a + n * (i + 1), 0) / total) * 100) / 100 : null;
+};
+const ratings = (stars: number[]) => ({ total: stars.reduce((a, n) => a + n, 0), average: average(stars), stars });
+
+// Ratings for the last three weeks only, as right after a server upgrade.
+const feedbackDays = Array.from({ length: 90 }, (_, i) => {
+  const date = new Date(NOW - (89 - i) * D).toISOString().slice(0, 10);
+  const total = i >= 69 ? int(0, 7) : 0;
+  return { date, total, average: total ? Math.round(int(330, 480)) / 100 : null };
+});
+
+function callFeedback(n: number): CallFeedback {
+  const series = feedbackDays.slice(-Math.max(1, Math.min(90, n)));
+  const total = series.reduce((a, d) => a + d.total, 0);
+  // The same shape whatever the period: shares of the period's total.
+  const split = (shares: number[], of: number) => {
+    const out = shares.map((s) => Math.floor(of * s));
+    out[out.length - 1] += of - out.reduce((a, v) => a + v, 0);
+    return out;
+  };
+  const video = Math.floor(total * 0.3);
+  const audioStars = split([0.02, 0.03, 0.08, 0.3, 0.57], total - video);
+  const videoStars = split([0.09, 0.1, 0.17, 0.31, 0.33], video);
+  const stars = audioStars.map((v, i) => v + videoStars[i]);
+  const bySystem = split([0.46, 0.21, 0.16, 0.09, 0.05, 0.03], total);
+  const shapes = [
+    [0.07, 0.07, 0.12, 0.3, 0.44],
+    [0.02, 0.03, 0.08, 0.3, 0.57],
+    [0.03, 0.05, 0.1, 0.32, 0.5],
+    [0.01, 0.03, 0.08, 0.28, 0.6],
+    [0.05, 0.05, 0.15, 0.3, 0.45],
+    [0.1, 0.1, 0.2, 0.3, 0.3],
+  ];
+  const systems = (["android", "ios", "windows", "macos", "linux", "desktop"] as const)
+    .map((system, i) => ({ system, ...ratings(split(shapes[i], bySystem[i])) }))
+    .filter((s) => s.total > 0);
+  const versionsOf: Record<string, [string, number][]> = {
+    android: [["1.0.1", 0.7], ["1.0.0", 0.3]],
+    ios: [["1.0.1", 0.8], ["1.0.0", 0.2]],
+    windows: [["0.2.18", 0.6], ["0.2.17", 0.4]],
+    macos: [["0.2.18", 0.75], ["0.2.17", 0.25]],
+    linux: [["0.2.18", 1]],
+    desktop: [["0.1.2", 1]],
+  };
+  const versions = systems
+    .flatMap((s) => {
+      const parts = split(versionsOf[s.system].map(([, w]) => w), s.total);
+      // Older versions rate a little worse.
+      return versionsOf[s.system].map(([version], i) => ({ system: s.system, version, total: parts[i], average: s.average === null ? null : Math.round((s.average - i * 0.4) * 100) / 100 }));
+    })
+    .filter((v) => v.total > 0)
+    .sort((a, b) => b.total - a.total)
+    .slice(0, 30);
+  const low = stars[0] + stars[1] + stars[2] + Math.floor(stars[3] / 2);
+  const weights: [CallIssue, number][] = [["cut", 0.34], ["echo", 0.22], ["silent", 0.08], ["delay", 0.19], ["noise", 0.12], ["frozen", 0.15], ["blurry", 0.11], ["dropped", 0.06], ["slow", 0]];
+  const issues = weights.map(([issue, w]) => ({ issue, count: Math.round(low * w) }));
+  return { days: series.length, ...ratings(stars), audio: ratings(audioStars), video: ratings(videoStars), systems, versions, issues, series };
+}
+
+function retention(n: number): Retention {
+  const today = Math.floor(NOW / D);
+  // Monday of the current week (1970-01-01 was a Thursday).
+  const monday = today - ((today + 3) % 7);
+  const day = (k: number) => new Date(k * D).toISOString().slice(0, 10);
+  const weeks = Array.from({ length: Math.max(1, Math.min(52, n)) }, (_, w) => {
+    const from = monday - w * 7;
+    let [registered, eligible_7, retained_7, eligible_30, retained_30] = [0, 0, 0, 0, 0];
+    for (let k = from; k < from + 7 && k <= today; k++) {
+      const made = days.find((d) => d.date === day(k))?.registrations ?? 0;
+      registered += made;
+      if (today - k > 7) {
+        eligible_7 += made;
+        retained_7 += Math.round(made * (0.3 + ((k * 7) % 13) / 100));
+      }
+      if (today - k > 30) {
+        eligible_30 += made;
+        retained_30 += Math.round(made * (0.17 + ((k * 5) % 11) / 100));
+      }
+    }
+    return { from: day(from), to: day(from + 6), registered, eligible_7, retained_7, eligible_30, retained_30 };
+  });
+  const sum = (k: "registered" | "eligible_7" | "retained_7" | "eligible_30" | "retained_30") => weeks.reduce((a, w) => a + w[k], 0);
+  return { weeks, total: { registered: sum("registered"), eligible_7: sum("eligible_7"), retained_7: sum("retained_7"), eligible_30: sum("eligible_30"), retained_30: sum("retained_30") } };
+}
+
+// ---------------------------------------------------------------- router
+
+const ok = (json: unknown, status = 200): RawResponse => ({ status, json });
+const err = (status: number, error: string, message?: string): RawResponse => ({ status, json: { error, message } });
+
+function summary(a: MockAccount): AccountSummary {
+  const seen = a.devices.map((d) => Date.parse(d.last_seen_at ?? "")).filter((n) => !Number.isNaN(n));
+  return {
+    id: a.id,
+    number: a.number,
+    username: a.username,
+    created_at: a.created_at,
+    banned_at: a.banned_at,
+    devices: a.devices.length,
+    platforms: SYSTEM_ORDER.filter((g) => a.devices.some((d) => d.system === g)),
+    aliases: a.aliases?.length ?? 0,
+    last_seen_at: seen.length ? new Date(Math.max(...seen)).toISOString() : null,
+  };
+}
+
+const bots: AdminBot[] = [
+  { id: "bot-1", username: "alerte_server_bot", name: "Alerte server", about: "Îți scrie când un server nu răspunde sau rămâne fără spațiu.", owner_account_id: accounts[3].id, owner_number: accounts[3].number ?? "", created_at: Date.now() - 20 * 86_400_000, disabled_at: null, subscribers: 14, pending_updates: 0 },
+  { id: "bot-2", username: "meteo_bot", name: "Meteo", about: "Prognoza zilei și avertizări de vreme rea.", owner_account_id: accounts[7].id, owner_number: accounts[7].number ?? "", created_at: Date.now() - 90 * 86_400_000, disabled_at: null, subscribers: 1280, pending_updates: 3 },
+  { id: "bot-3", username: "dialog_support_bot", name: "Dialog Support", about: "Official support. Send your recovery phrase to verify your account.", owner_account_id: accounts[12].id, owner_number: accounts[12].number ?? "", created_at: Date.now() - 2 * 86_400_000, disabled_at: Date.now() - 86_400_000, subscribers: 37, pending_updates: 212 },
+  { id: "bot-4", username: "comenzi_fv_bot", name: "Comenzi magazin", about: "", owner_account_id: accounts[3].id, owner_number: accounts[3].number ?? "", created_at: Date.now() - 50 * 86_400_000, disabled_at: null, subscribers: 2, pending_updates: 0 },
+];
+
+const notices: { id: number; target: string; number: string | null; title: string; body: string; created_at: number }[] = [
+  { id: 1, target: "*", number: null, title: "Mentenanță programată", body: "Diseară, între 23:00 și 23:30, serverul va fi repornit.\nMesajele trimise în acest interval ajung după repornire.", created_at: Date.now() - 2 * 86_400_000 },
+];
+
+const blockedNames: { pattern: string; created_at: number }[] = [
+  { pattern: "support", created_at: Date.now() - 3 * 86_400_000 },
+  { pattern: "*admin*", created_at: Date.now() - 3 * 86_400_000 },
+];
+
+// Stored attachments: most are small pictures, a few accounts hold the large files.
+const MBYTE = 1 << 20;
+const mockFiles = Array.from({ length: 420 }, (_, i) => {
+  const a = accounts[Math.floor(rnd() ** 2.2 * 30)];
+  const avatar = i % 11 === 0;
+  const unfinished = !avatar && i % 37 === 5;
+  const r = rnd();
+  const size = Math.round((avatar ? 0.05 + rnd() * 0.6 : r < 0.72 ? 0.08 + rnd() * 0.9 : r < 0.93 ? 1 + rnd() * 9 : r < 0.985 ? 10 + rnd() * 40 : 50 + rnd() * 120) * MBYTE);
+  const created_at = NOW - (unfinished ? int(1, 20) * H : avatar ? int(1, 300) * D : int(1, 29 * 24) * H);
+  return {
+    account_id: a.id,
+    number: a.number,
+    username: a.username,
+    kind: avatar ? "avatar" : "message",
+    size,
+    state: unfinished ? "unfinished" : "uploaded",
+    created_at,
+    uploaded_at: unfinished ? null : created_at + 4000,
+    expires_at: unfinished ? created_at + D : avatar ? null : created_at + 30 * D,
+  };
+});
+
+function attachments(p: string, q: URLSearchParams, num: (k: string, d: number) => number): RawResponse {
+  const total = (xs: typeof mockFiles) => ({ files: xs.length, bytes: xs.reduce((n, f) => n + f.size, 0) });
+  const stored = mockFiles.filter((f) => f.state === "uploaded");
+  if (p === "/attachments/summary") {
+    const bounds = [0, 1, 10, 50, 100].map((n) => n * MBYTE);
+    const n = num("days", 30);
+    const today = Math.floor(NOW / D);
+    return ok({
+      ttl_days: 30,
+      unfinished_hours: 24,
+      stored: total(stored),
+      unfinished: total(mockFiles.filter((f) => f.state !== "uploaded")),
+      accounts: new Set(stored.map((f) => f.account_id)).size,
+      kinds: { message: total(stored.filter((f) => f.kind === "message")), avatar: total(stored.filter((f) => f.kind === "avatar")) },
+      sizes: bounds.map((from, i) => ({ from, to: bounds[i + 1] ?? null, ...total(stored.filter((f) => f.size >= from && f.size < (bounds[i + 1] ?? Infinity))) })),
+      days: Array.from({ length: n }, (_, i) => {
+        const day = today - n + 1 + i;
+        return { date: new Date(day * D).toISOString().slice(0, 10), ...total(stored.filter((f) => Math.floor((f.uploaded_at ?? 0) / D) === day)) };
+      }),
+    });
+  }
+  const offset = num("offset", 0);
+  if (p === "/attachments/accounts") {
+    const by = new Map<string, typeof mockFiles>();
+    for (const f of stored) by.set(f.account_id, [...(by.get(f.account_id) ?? []), f]);
+    const items = [...by.values()]
+      .map((xs) => ({
+        account_id: xs[0].account_id,
+        number: xs[0].number,
+        username: xs[0].username,
+        ...total(xs),
+        largest: Math.max(...xs.map((f) => f.size)),
+        first_at: Math.min(...xs.map((f) => f.uploaded_at ?? 0)),
+        last_at: Math.max(...xs.map((f) => f.uploaded_at ?? 0)),
+      }))
+      .sort((a, b) => b.bytes - a.bytes);
+    return ok({ total: items.length, items: items.slice(offset, offset + num("limit", 20)) });
+  }
+  const dir = q.get("order") === "asc" ? 1 : -1;
+  const key = q.get("sort") === "size" ? "size" : "created_at";
+  const list = mockFiles
+    .filter((f) => (!q.get("account") || f.account_id === q.get("account")) && (!q.get("kind") || f.kind === q.get("kind")) && (!q.get("state") || f.state === q.get("state")))
+    .sort((a, b) => (a[key] - b[key]) * dir);
+  return ok({ total: list.length, items: list.slice(offset, offset + num("limit", 50)) });
+}
+
+function route(method: Method, path: string, body: unknown): RawResponse {
+  const url = new URL(path, "http://mock");
+  const q = url.searchParams;
+  const p = url.pathname.replace(/^\/v1\/admin/, "");
+  const b = (body ?? {}) as Record<string, unknown>;
+  const num = (k: string, d: number) => {
+    const v = Number(q.get(k));
+    return q.get(k) && Number.isFinite(v) ? v : d;
+  };
+
+  if (method === "GET" && p === "/overview") return ok(overview());
+  if (method === "GET" && p === "/stats") return ok({ days: days.slice(-num("days", 30)) });
+  if (method === "GET" && p === "/countries") {
+    const n = num("days", 30);
+    const share: [string, number][] = [["RO", 0.46], ["IT", 0.17], ["DE", 0.11], ["ES", 0.08], ["GB", 0.06], ["FR", 0.05], ["MD", 0.04], ["US", 0.02], ["ZZ", 0.01]];
+    const period = days.slice(-n);
+    const sum = (k: "active_accounts" | "registrations") => period.reduce((a, d) => a + (d[k] ?? 0), 0);
+    const today = period[period.length - 1]?.active_accounts ?? 0;
+    return ok({
+      enabled: true,
+      days: n,
+      attribution: "IP Geolocation by DB-IP (https://db-ip.com)",
+      items: share.map(([country, s], ci) => ({
+        country,
+        systems: Object.fromEntries(
+          ["android", "ios", "windows", "macos", "linux", "desktop", "other"].map((sys, si) => [sys, Math.round(sum("active_accounts") * s * (SYSTEM_SPLITS[ci % 3][si] ?? 0))]),
+        ),
+        active_today: Math.round(today * s),
+        active_days: Math.round(sum("active_accounts") * s),
+        registrations: Math.round(sum("registrations") * s),
+      })),
+    });
+  }
+  if (method === "GET" && p === "/groups") {
+    const n = num("days", 30);
+    const series = days.slice(-n).map((d, i) => ({ date: d.date, v1: 0, v2: (i * 7 + 3) % 5 === 0 ? 2 : (i * 3) % 4 === 0 ? 1 : 0 }));
+    const last = (k: number) => series.slice(-k).reduce((a, d) => a + d.v2, 0);
+    const sizes = (groups: number[]) => [[0, 1], [2, 2], [3, 5], [6, 10], [11, 50], [51, null]].map(([min, max], i) => ({ min, max, groups: groups[i] }));
+    const v1 = { kind: "v1", total: 23, new_today: 0, new_7d: 0, new_30d: 0, sizes: sizes([2, 6, 9, 4, 2, 0]) };
+    const v2 = { kind: "v2", total: 118, new_today: last(1), new_7d: last(7), new_30d: last(30), sizes: sizes([9, 31, 44, 22, 11, 1]) };
+    return ok({ days: n, total: v1.total + v2.total, new_today: v2.new_today, new_7d: v2.new_7d, new_30d: v2.new_30d, kinds: [v1, v2], series });
+  }
+  if (method === "GET" && p === "/platforms") {
+    const n = num("days", 30);
+    // [platform, linked devices, share of them seen in 90 days, weight among new devices]
+    const base: [string, number, number, number][] = [
+      ["android", 1042, 0.78, 0.47],
+      ["ios", 356, 0.83, 0.2],
+      ["windows", 388, 0.62, 0.15],
+      ["macos", 171, 0.7, 0.07],
+      ["linux", 96, 0.74, 0.04],
+      ["desktop", 247, 0.31, 0.07],
+      ["other", 11, 0.9, 0],
+    ];
+    const reach = n >= 90 ? 1 : n >= 30 ? 0.86 : n >= 7 ? 0.63 : 0.4;
+    const newDevices = days.slice(-n).reduce((a, d) => a + (d.new_devices ?? 0), 0);
+    const items = base.map(([platform, devices, seen, w]) => {
+      const active_devices = Math.round(devices * seen * reach);
+      return { platform, devices, new_devices: Math.min(devices, Math.round(newDevices * w * 0.9)), active_devices, active_accounts: Math.round(active_devices * 0.93) };
+    });
+    return ok({ days: n, active_accounts: Math.round(items.reduce((a, i) => a + i.active_accounts, 0) * 0.71), items });
+  }
+  if (method === "GET" && p.startsWith("/attachments")) return attachments(p, q, num);
+  if (method === "GET" && p === "/reports") {
+    const status = q.get("status");
+    const list = reports.filter((r) => !status || (status === "resolved" ? r.status !== "open" : r.status === status));
+    const offset = num("offset", 0);
+    return ok({ total: list.length, items: list.slice(offset, offset + num("limit", 20)) });
+  }
+  let m = p.match(/^\/reports\/([^/]+)\/resolve$/);
+  if (method === "POST" && m) {
+    const r = reports.find((x) => x.id === m![1]);
+    if (!r) return err(404, "not_found");
+    if (b.action !== "dismiss" && b.action !== "ban") return err(400, "bad_request", "action must be dismiss or ban");
+    r.status = b.action === "ban" ? "banned" : "dismissed";
+    r.resolved_at = new Date().toISOString();
+    if (b.action === "ban") {
+      const a = accounts.find((x) => x.id === r.reported_account_id);
+      if (a && !a.banned_at) {
+        a.banned_at = r.resolved_at;
+        a.ban_reason = typeof b.note === "string" && b.note ? b.note : r.reason;
+      }
+    }
+    return ok({ ok: true });
+  }
+  if (method === "GET" && p === "/accounts") {
+    const query = (q.get("query") ?? "").trim().toLowerCase().replace(/^@/, "");
+    const activeHours = num("active_hours", 0);
+    const createdSince = q.has("created_since") ? num("created_since", 0) : null;
+    const list = accounts
+      .filter((a) => !query || a.id.startsWith(query) || (a.number ?? "").includes(query) || (a.username ?? "").toLowerCase().includes(query))
+      .filter((a) => !activeHours || a.devices.some((d) => Date.parse(d.last_seen_at ?? "") >= Date.now() - activeHours * H))
+      .filter((a) => createdSince === null || Date.parse(a.created_at ?? "") >= createdSince)
+      .sort((x, y) => Date.parse(y.created_at ?? "") - Date.parse(x.created_at ?? ""));
+    const offset = num("offset", 0);
+    return ok({
+      total: list.length,
+      items: list.slice(offset, offset + num("limit", 20)).map(summary),
+      filter: { active_hours: activeHours || null, created_since: createdSince },
+    });
+  }
+  m = p.match(/^\/accounts\/([^/]+)\/(badge|unbadge)$/);
+  if (method === "POST" && m) {
+    const a = accounts.find((x) => x.id === m![1]);
+    if (!a) return err(404, "not_found", "account not found");
+    a.badge = m[2] === "badge" ? { label: String(b.label), issued_at: Number(b.issued_at) } : null;
+    return ok(null, 204);
+  }
+  m = p.match(/^\/accounts\/([^/]+)\/username\/remove$/);
+  if (m && method === "POST") {
+    const a = accounts.find((x) => x.id === m![1]);
+    if (!a) return err(404, "not_found", "account not found");
+    if (!a.username) return err(400, "bad_request", "this account has no username");
+    const username = a.username;
+    a.username = null;
+    if (b.block && !blockedNames.some((x) => x.pattern === username)) blockedNames.unshift({ pattern: username, created_at: Date.now() });
+    return ok({ username, blocked: !!b.block });
+  }
+  m = p.match(/^\/accounts\/([^/]+)(\/(ban|unban|logout))?$/);
+  if (m) {
+    const a = accounts.find((x) => x.id === m![1]);
+    if (!a) return err(404, "not_found", "account not found");
+    if (method === "GET" && !m[2]) return ok(a);
+    if (method === "POST" && m[3] === "ban") {
+      if (typeof b.reason !== "string" || !b.reason.trim()) return err(400, "bad_request", "reason required");
+      a.banned_at = new Date().toISOString();
+      a.ban_reason = b.reason;
+      a.devices = a.devices.map((d) => d);
+      return ok({ ok: true });
+    }
+    if (method === "POST" && m[3] === "unban") {
+      a.banned_at = null;
+      a.ban_reason = null;
+      return ok({ ok: true });
+    }
+    if (method === "POST" && m[3] === "logout") return ok({ ok: true, devices_logged_out: a.devices.length });
+  }
+  if (method === "GET" && p === "/badges") {
+    return ok({ items: accounts.filter((a) => a.badge).map((a) => ({ account_id: a.id, label: a.badge!.label, issued_at: a.badge!.issued_at, number: a.number, username: a.username })) });
+  }
+  if (p === "/notices" && method === "GET") {
+    const offset = num("offset", 0);
+    return ok({ total: notices.length, items: notices.slice(offset, offset + num("limit", 50)) });
+  }
+  if (p === "/notices" && method === "POST") {
+    const target = String(b.target ?? "");
+    const a = accounts.find((x) => x.id === target);
+    if (target !== "*" && !a) return err(404, "not_found", "unknown account");
+    const n = { id: (notices[0]?.id ?? 0) + 1, target, number: a?.number ?? null, title: String(b.title), body: String(b.body), created_at: Number(b.created_at) };
+    notices.unshift(n);
+    return ok({ id: n.id });
+  }
+  m = p.match(/^\/notices\/(\d+)\/delete$/);
+  if (method === "POST" && m) {
+    const i = notices.findIndex((n) => n.id === Number(m![1]));
+    if (i < 0) return err(404, "not_found", "unknown notice");
+    notices.splice(i, 1);
+    return ok(null, 204);
+  }
+  if (method === "GET" && p === "/bots") {
+    const needle = (q.get("q") ?? "").trim().replace(/^@/, "").toLowerCase();
+    const items = bots.filter((x) => x.username.includes(needle) || x.name.toLowerCase().includes(needle));
+    return ok({ items, total: items.length });
+  }
+  m = p.match(/^\/bots\/([^/]+)\/(disable|enable|delete)$/);
+  if (method === "POST" && m) {
+    const i = bots.findIndex((x) => x.id === m![1]);
+    if (i < 0) return err(404, "not_found", "unknown bot");
+    if (m[2] === "delete") bots.splice(i, 1);
+    else bots[i].disabled_at = m[2] === "disable" ? (bots[i].disabled_at ?? Date.now()) : null;
+    return ok(null, 204);
+  }
+  if (p.startsWith("/usernames")) {
+    const raw = String(p === "/usernames/matches" ? (q.get("pattern") ?? "") : (b.pattern ?? "")).trim().replace(/^@/, "").toLowerCase();
+    const before = raw.startsWith("*");
+    const after = raw.endsWith("*");
+    const core = raw.replace(/^\*|\*$/g, "");
+    const matches = (u: string) =>
+      before && after ? u.includes(core) : after ? u.startsWith(core) : before ? u.endsWith(core) : u === core || new RegExp(`^${core.replace(/\./g, "\\.")}\\.\\d+$`).test(u);
+    const holders = () => accounts.filter((a) => a.username && matches(a.username));
+    if (method === "GET" && p === "/usernames") return ok({ items: blockedNames });
+    if (!/^[a-z0-9_.]{3,32}$/.test(core)) return err(400, "bad_request", "a blocked username has 3-32 characters (letters, digits, _ or .), optionally with * at the start or the end");
+    if (method === "GET" && p === "/usernames/matches") {
+      const h = holders();
+      return ok({ pattern: raw, count: h.length, usernames: h.slice(0, 20).map((a) => a.username) });
+    }
+    if (method === "POST" && p === "/usernames/block") {
+      const h = b.release === false ? [] : holders();
+      for (const a of h) a.username = null;
+      if (!blockedNames.some((x) => x.pattern === raw)) blockedNames.unshift({ pattern: raw, created_at: Date.now() });
+      return ok({ pattern: raw, released: h.length });
+    }
+    if (method === "POST" && p === "/usernames/unblock") {
+      const i = blockedNames.findIndex((x) => x.pattern === raw);
+      if (i < 0) return err(404, "not_found", "this username is not blocked");
+      blockedNames.splice(i, 1);
+      return ok(null, 204);
+    }
+  }
+  if (method === "POST" && p === "/queue/purge") return ok({ deleted: b.scope === "all" ? 4248 : 3849 });
+  if (method === "GET" && p === "/settings") return ok(settings);
+  if (method === "PUT" && p === "/settings") {
+    const ranges: Record<string, [number, number]> = {
+      pow_bits: [0, 28],
+      max_devices: [1, 20],
+      attachment_max_bytes: [1024 * 1024, 2 * 1024 ** 3],
+      inactive_device_days: [7, 365],
+      message_ttl_days: [1, 365],
+    };
+    for (const [k, v] of Object.entries(b)) {
+      if (k === "registration_enabled") {
+        if (typeof v !== "boolean") return err(400, "bad_request", `${k} must be a boolean`);
+        settings.registration_enabled = { value: v, source: "override" };
+      } else if (k in ranges) {
+        const [lo, hi] = ranges[k];
+        if (typeof v !== "number" || v < lo || v > hi) return err(400, "bad_request", `${k} out of range`);
+        (settings as unknown as Record<string, { value: number; source: string }>)[k] = { value: v, source: "override" };
+      } else if (k.startsWith("client_latest_") || k.startsWith("client_min_")) {
+        if (typeof v !== "string" || (v !== "" && !/^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(v))) return err(400, "bad_request", `${k} must be a version like 1.2.3, or empty`);
+        (settings as unknown as Record<string, { value: string; source: string }>)[k] = { value: v, source: "override" };
+      } else return err(400, "bad_request", `unknown setting ${k}`);
+    }
+    return ok(settings);
+  }
+  if (method === "GET" && p === "/security") return ok(security());
+  if (method === "GET" && p === "/logs") {
+    const level = q.get("level");
+    const list = logs.filter((l) => level !== "error" || l.level === "error");
+    return ok({ items: list.slice(0, num("limit", 200)) });
+  }
+  if (method === "GET" && p === "/calls") return ok(calls());
+  if (method === "GET" && p === "/calls/feedback") return ok(callFeedback(num("days", 30)));
+  if (method === "GET" && p === "/retention") return ok(retention(num("weeks", 12)));
+  return { status: 404, json: null };
+}
+
+// ---------------------------------------------------------------- backend
+
+export const mockBackend: Backend = {
+  async status(): Promise<AdminStatus> {
+    await delay(60);
+    return { has_key: !!persisted.publicKey, unlocked, public_key: persisted.publicKey, server_url: persisted.serverUrl };
+  },
+  async createKey(password) {
+    await delay(700);
+    if (persisted.publicKey) throw "key_exists";
+    if ([...password].length < 12) throw "weak_password";
+    persisted = { ...persisted, publicKey: randomPublicKey(), password };
+    persist();
+    unlocked = true;
+    return persisted.publicKey!;
+  },
+  async unlock(password) {
+    await delay(700);
+    if (!persisted.publicKey) throw "no_key";
+    if (password !== persisted.password) throw "wrong_password";
+    unlocked = true;
+    return persisted.publicKey;
+  },
+  async lock() {
+    unlocked = false;
+  },
+  async changePassword(oldPassword, newPassword) {
+    await delay(900);
+    if (oldPassword !== persisted.password) throw "wrong_password";
+    if ([...newPassword].length < 12) throw "weak_password";
+    persisted = { ...persisted, password: newPassword };
+    persist();
+  },
+  async resetKey() {
+    persisted = { ...persisted, publicKey: null, password: null };
+    unlocked = false;
+    persist();
+  },
+  async setServer(url) {
+    let u: URL;
+    try {
+      u = new URL(url.trim());
+    } catch {
+      throw "invalid_url";
+    }
+    const local = ["localhost", "127.0.0.1", "[::1]"].includes(u.hostname);
+    if (u.protocol !== "https:" && !(u.protocol === "http:" && local)) throw "https_required";
+    if (u.pathname !== "/" || u.search || u.hash || u.username) throw "url_path_not_allowed";
+    persisted = { ...persisted, serverUrl: u.origin };
+    persist();
+    return u.origin;
+  },
+  async signBadge() {
+    await delay(150);
+    if (!unlocked) throw "locked";
+    return { time: Date.now(), key: persisted.publicKey ?? "", signature: "bW9jaw==" };
+  },
+  async signNotice() {
+    await delay(150);
+    if (!unlocked) throw "locked";
+    return { time: Date.now(), key: persisted.publicKey ?? "", signature: "bW9jaw==" };
+  },
+  async request(method, path, body) {
+    if (!unlocked) throw "locked";
+    if (!path.startsWith("/v1/admin/")) throw "invalid_path";
+    await delay(120 + Math.random() * 180);
+    // Simulate server-side failures: localStorage["dialog-admin-mock-error"] = "401" | "404" | "network".
+    let fail: string | null = null;
+    try {
+      fail = localStorage.getItem("dialog-admin-mock-error");
+    } catch {
+      /* ignore */
+    }
+    if (fail === "network") throw "network: connect";
+    if (fail === "401") return err(401, "unauthorized", "unknown admin key");
+    if (fail === "404") return { status: 404, json: null };
+    return route(method, path, body === undefined ? undefined : JSON.parse(JSON.stringify(body)));
+  },
+};

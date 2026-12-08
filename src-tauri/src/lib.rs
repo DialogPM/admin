@@ -1,0 +1,387 @@
+//! Dialog Admin: Tauri shell. The Ed25519 admin key lives only here (Rust memory, zeroized on
+//! lock and on drop); the web UI never sees it. Every call to the server's admin API goes
+//! through [`admin_request`], which signs it (signing.rs).
+
+pub mod keyfile;
+pub mod signing;
+
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::time::Duration;
+
+use ed25519_dalek::SigningKey;
+use serde::{Deserialize, Serialize};
+use tauri::{Manager, RunEvent, State};
+
+/// No server until the admin enters the address of theirs (setup and unlock screens).
+pub const DEFAULT_SERVER_URL: &str = "";
+const CONFIG_FILE: &str = "config.json";
+
+struct Inner {
+    data_dir: PathBuf,
+    server_url: String,
+    /// Present only while unlocked. `SigningKey` zeroizes its secret on drop.
+    key: Option<SigningKey>,
+}
+
+pub struct AdminState {
+    inner: Mutex<Inner>,
+    http: reqwest::Client,
+}
+
+#[derive(Serialize, Deserialize, Default)]
+struct Config {
+    server_url: Option<String>,
+}
+
+#[derive(Serialize)]
+pub struct Status {
+    has_key: bool,
+    unlocked: bool,
+    public_key: Option<String>,
+    server_url: String,
+}
+
+#[derive(Serialize)]
+pub struct Response {
+    status: u16,
+    json: serde_json::Value,
+}
+
+type CmdResult<T> = Result<T, String>;
+
+fn key_path(dir: &Path) -> PathBuf {
+    dir.join(keyfile::FILE_NAME)
+}
+
+fn read_key_file(dir: &Path) -> CmdResult<Option<keyfile::KeyFile>> {
+    match std::fs::read(key_path(dir)) {
+        Ok(bytes) => serde_json::from_slice(&bytes).map(Some).map_err(|e| format!("corrupt_key_file: {e}")),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(format!("io: {e}")),
+    }
+}
+
+/// Writes atomically (temp file + rename), owner-only permissions on Unix.
+fn write_private(path: &Path, data: &[u8]) -> CmdResult<()> {
+    let tmp = path.with_extension("tmp");
+    {
+        use std::io::Write;
+        let mut opts = std::fs::OpenOptions::new();
+        opts.write(true).create(true).truncate(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            opts.mode(0o600);
+        }
+        let mut f = opts.open(&tmp).map_err(|e| format!("io: {e}"))?;
+        f.write_all(data).map_err(|e| format!("io: {e}"))?;
+        f.sync_all().map_err(|e| format!("io: {e}"))?;
+    }
+    std::fs::rename(&tmp, path).map_err(|e| format!("io: {e}"))
+}
+
+fn write_key_file(dir: &Path, file: &keyfile::KeyFile) -> CmdResult<()> {
+    std::fs::create_dir_all(dir).map_err(|e| format!("io: {e}"))?;
+    let json = serde_json::to_vec_pretty(file).map_err(|e| e.to_string())?;
+    write_private(&key_path(dir), &json)
+}
+
+fn load_config(dir: &Path) -> Config {
+    std::fs::read(dir.join(CONFIG_FILE)).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+}
+
+fn save_config(dir: &Path, cfg: &Config) -> CmdResult<()> {
+    std::fs::create_dir_all(dir).map_err(|e| format!("io: {e}"))?;
+    write_private(&dir.join(CONFIG_FILE), &serde_json::to_vec_pretty(cfg).map_err(|e| e.to_string())?)
+}
+
+/// Accepts `https://host[:port]`, or plain http only for localhost / 127.0.0.1 / [::1].
+/// Returns the normalized origin without a trailing slash.
+pub fn normalize_server_url(input: &str) -> CmdResult<String> {
+    let u = url::Url::parse(input.trim()).map_err(|_| "invalid_url".to_string())?;
+    let host = u.host_str().ok_or("invalid_url")?.to_string();
+    match u.scheme() {
+        "https" => {}
+        "http" if host == "localhost" || host == "127.0.0.1" || host == "[::1]" => {}
+        _ => return Err("https_required".into()),
+    }
+    if !u.username().is_empty() || u.password().is_some() || u.query().is_some() || u.fragment().is_some() {
+        return Err("invalid_url".into());
+    }
+    if u.path() != "/" && !u.path().is_empty() {
+        return Err("url_path_not_allowed".into());
+    }
+    let mut out = format!("{}://{}", u.scheme(), host);
+    if let Some(p) = u.port() {
+        out.push_str(&format!(":{p}"));
+    }
+    Ok(out)
+}
+
+/// Only admin API paths, relative, no traversal or fragments.
+pub fn validate_path(path: &str) -> CmdResult<()> {
+    let ok = path.starts_with("/v1/admin/")
+        && !path.contains("..")
+        && !path.contains('#')
+        && !path.contains("//")
+        && !path.contains('\\')
+        && path.bytes().all(|b| (0x21..0x7f).contains(&b));
+    if ok {
+        Ok(())
+    } else {
+        Err("invalid_path".into())
+    }
+}
+
+#[tauri::command]
+fn admin_status(state: State<'_, AdminState>) -> CmdResult<Status> {
+    let inner = state.inner.lock().map_err(|_| "poisoned")?;
+    let file = read_key_file(&inner.data_dir)?;
+    Ok(Status {
+        has_key: file.is_some(),
+        unlocked: inner.key.is_some(),
+        public_key: inner
+            .key
+            .as_ref()
+            .map(keyfile::public_key_b64)
+            .or_else(|| file.map(|f| f.public_key)),
+        server_url: inner.server_url.clone(),
+    })
+}
+
+#[tauri::command]
+async fn admin_create_key(state: State<'_, AdminState>, password: String) -> CmdResult<String> {
+    let dir = state.inner.lock().map_err(|_| "poisoned")?.data_dir.clone();
+    if read_key_file(&dir)?.is_some() {
+        return Err("key_exists".into());
+    }
+    let (key, file) = tauri::async_runtime::spawn_blocking(move || {
+        let key = keyfile::generate();
+        keyfile::seal(&key, &password, keyfile::KdfParams::DEFAULT).map(|f| (key, f))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+    .map_err(|e| e.to_string())?;
+    write_key_file(&dir, &file)?;
+    let public = file.public_key.clone();
+    state.inner.lock().map_err(|_| "poisoned")?.key = Some(key);
+    Ok(public)
+}
+
+#[tauri::command]
+async fn admin_unlock(state: State<'_, AdminState>, password: String) -> CmdResult<String> {
+    let dir = state.inner.lock().map_err(|_| "poisoned")?.data_dir.clone();
+    let file = read_key_file(&dir)?.ok_or("no_key")?;
+    let key = tauri::async_runtime::spawn_blocking(move || keyfile::open(&file, &password))
+        .await
+        .map_err(|e| e.to_string())?
+        .map_err(|e| e.to_string())?;
+    let public = keyfile::public_key_b64(&key);
+    state.inner.lock().map_err(|_| "poisoned")?.key = Some(key);
+    Ok(public)
+}
+
+#[tauri::command]
+fn admin_lock(state: State<'_, AdminState>) -> CmdResult<()> {
+    // Dropping the SigningKey zeroizes it.
+    state.inner.lock().map_err(|_| "poisoned")?.key = None;
+    Ok(())
+}
+
+#[tauri::command]
+async fn admin_change_password(state: State<'_, AdminState>, old_password: String, new_password: String) -> CmdResult<()> {
+    let dir = state.inner.lock().map_err(|_| "poisoned")?.data_dir.clone();
+    let file = read_key_file(&dir)?.ok_or("no_key")?;
+    let new_file = tauri::async_runtime::spawn_blocking(move || {
+        let key = keyfile::open(&file, &old_password)?;
+        keyfile::seal(&key, &new_password, keyfile::KdfParams::DEFAULT)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+    .map_err(|e| e.to_string())?;
+    write_key_file(&dir, &new_file)
+}
+
+#[tauri::command]
+fn admin_reset_key(state: State<'_, AdminState>) -> CmdResult<()> {
+    let mut inner = state.inner.lock().map_err(|_| "poisoned")?;
+    inner.key = None;
+    match std::fs::remove_file(key_path(&inner.data_dir)) {
+        Ok(()) => Ok(()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(format!("io: {e}")),
+    }
+}
+
+#[tauri::command]
+fn admin_set_server(state: State<'_, AdminState>, url: String) -> CmdResult<String> {
+    let url = normalize_server_url(&url)?;
+    let mut inner = state.inner.lock().map_err(|_| "poisoned")?;
+    save_config(&inner.data_dir, &Config { server_url: Some(url.clone()) })?;
+    inner.server_url = url.clone();
+    Ok(url)
+}
+
+#[tauri::command]
+async fn admin_request(
+    state: State<'_, AdminState>,
+    method: String,
+    path: String,
+    body: Option<serde_json::Value>,
+) -> CmdResult<Response> {
+    let method = method.to_ascii_uppercase();
+    let m = match method.as_str() {
+        "GET" => reqwest::Method::GET,
+        "POST" => reqwest::Method::POST,
+        "PUT" => reqwest::Method::PUT,
+        "DELETE" => reqwest::Method::DELETE,
+        _ => return Err("invalid_method".into()),
+    };
+    validate_path(&path)?;
+    let (base, key) = {
+        let inner = state.inner.lock().map_err(|_| "poisoned")?;
+        let key = inner.key.as_ref().ok_or("locked")?.clone();
+        (inner.server_url.clone(), key)
+    };
+    if base.is_empty() {
+        return Err("no_server".into());
+    }
+    let url = url::Url::parse(&format!("{base}{path}")).map_err(|_| "invalid_path")?;
+    // Sign the request target exactly as reqwest will send it (after URL normalization).
+    let target = match url.query() {
+        Some(q) => format!("{}?{q}", url.path()),
+        None => url.path().to_string(),
+    };
+    let bytes = match &body {
+        Some(v) => serde_json::to_vec(v).map_err(|e| e.to_string())?,
+        None => Vec::new(),
+    };
+    let h = signing::sign(&key, &method, &target, &bytes);
+    drop(key);
+    let mut req = state
+        .http
+        .request(m, url)
+        .header("X-Admin-Key", h.key)
+        .header("X-Admin-Timestamp", h.timestamp)
+        .header("X-Admin-Nonce", h.nonce)
+        .header("X-Admin-Signature", h.signature)
+        .header("Accept", "application/json");
+    if body.is_some() {
+        req = req.header("Content-Type", "application/json").body(bytes);
+    }
+    let resp = req.send().await.map_err(|e| {
+        if e.is_timeout() {
+            "network: timeout".to_string()
+        } else if e.is_connect() {
+            "network: connect".to_string()
+        } else {
+            format!("network: {e}")
+        }
+    })?;
+    let status = resp.status().as_u16();
+    let text = resp.text().await.map_err(|e| format!("network: {e}"))?;
+    let json = if text.trim().is_empty() {
+        serde_json::Value::Null
+    } else {
+        serde_json::from_str(&text).unwrap_or_else(|_| serde_json::json!({ "raw": text.chars().take(2000).collect::<String>() }))
+    };
+    Ok(Response { status, json })
+}
+
+/// Signs "this account is official" (see signing.rs). The panel sends it to the server with
+/// POST /v1/admin/accounts/{id}/badge; the apps verify it.
+#[tauri::command]
+fn admin_sign_badge(state: State<'_, AdminState>, account_id: String, identity_key: String, label: String) -> CmdResult<signing::Statement> {
+    let inner = state.inner.lock().map_err(|_| "poisoned")?;
+    let key = inner.key.as_ref().ok_or("locked")?;
+    signing::sign_badge(key, &account_id, &identity_key, &label)
+}
+
+/// Signs a notice for one account or for everyone (`*`).
+#[tauri::command]
+fn admin_sign_notice(state: State<'_, AdminState>, target: String, title: String, body: String) -> CmdResult<signing::Statement> {
+    let inner = state.inner.lock().map_err(|_| "poisoned")?;
+    let key = inner.key.as_ref().ok_or("locked")?;
+    signing::sign_notice(key, &target, &title, &body)
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    let http = reqwest::Client::builder()
+        .use_rustls_tls()
+        .https_only(false)
+        .redirect(reqwest::redirect::Policy::none())
+        .timeout(Duration::from_secs(20))
+        .connect_timeout(Duration::from_secs(10))
+        .user_agent(concat!("DialogAdmin/", env!("CARGO_PKG_VERSION")))
+        .build()
+        .expect("http client");
+
+    let app = tauri::Builder::default()
+        .setup(move |app| {
+            let data_dir = match std::env::var_os("DIALOG_ADMIN_DATA_DIR").filter(|v| !v.is_empty()) {
+                Some(d) => PathBuf::from(d),
+                None => app.path().app_data_dir()?,
+            };
+            let cfg = load_config(&data_dir);
+            let server_url = cfg
+                .server_url
+                .and_then(|u| normalize_server_url(&u).ok())
+                .unwrap_or_else(|| DEFAULT_SERVER_URL.to_string());
+            app.manage(AdminState { inner: Mutex::new(Inner { data_dir, server_url, key: None }), http });
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            admin_status,
+            admin_create_key,
+            admin_unlock,
+            admin_lock,
+            admin_change_password,
+            admin_reset_key,
+            admin_set_server,
+            admin_request,
+            admin_sign_badge,
+            admin_sign_notice
+        ])
+        .build(tauri::generate_context!())
+        .expect("error while building Dialog Admin");
+
+    app.run(|handle, event| {
+        if let RunEvent::Exit = event {
+            if let Some(state) = handle.try_state::<AdminState>() {
+                if let Ok(mut inner) = state.inner.lock() {
+                    inner.key = None;
+                }
+            }
+        }
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn server_urls() {
+        assert_eq!(normalize_server_url("https://chat.example.org/").unwrap(), "https://chat.example.org");
+        assert_eq!(normalize_server_url("https://x.org:8443").unwrap(), "https://x.org:8443");
+        assert_eq!(normalize_server_url("http://localhost:8080").unwrap(), "http://localhost:8080");
+        assert_eq!(normalize_server_url("http://127.0.0.1:8080/").unwrap(), "http://127.0.0.1:8080");
+        assert!(normalize_server_url("http://example.org").is_err());
+        assert!(normalize_server_url("ftp://example.org").is_err());
+        assert!(normalize_server_url("https://example.org/api").is_err());
+        assert!(normalize_server_url("https://u:p@example.org").is_err());
+        assert!(normalize_server_url("nonsense").is_err());
+    }
+
+    #[test]
+    fn paths() {
+        assert!(validate_path("/v1/admin/overview").is_ok());
+        assert!(validate_path("/v1/admin/accounts?query=abc&limit=20").is_ok());
+        assert!(validate_path("/v1/accounts").is_err());
+        assert!(validate_path("/v1/admin/../keys").is_err());
+        assert!(validate_path("https://evil/v1/admin/x").is_err());
+        assert!(validate_path("/v1/admin/a b").is_err());
+    }
+}

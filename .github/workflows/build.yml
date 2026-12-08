@@ -1,0 +1,167 @@
+name: Builds
+
+# Windows (MSI + NSIS installer), macOS (universal .app + .dmg) and Linux (.deb, .rpm, AppImage)
+# installers of Dialog Admin. A version tag (v0.1.0, ...) also publishes them as a GitHub
+# release.
+# macOS: signed with the Developer ID certificate and notarized by Apple when the secrets
+# APPLE_CERTIFICATE (base64 .p12), APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY,
+# APPLE_API_KEY, APPLE_API_ISSUER and APPLE_API_KEY_P8 (App Store Connect API key) are set;
+# otherwise an ad-hoc signature. Windows and Linux builds are not code-signed.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: builds-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            rust_targets: x86_64-pc-windows-msvc
+            bundles: msi,nsis
+          - name: macos
+            os: macos-latest
+            target: universal-apple-darwin
+            rust_targets: aarch64-apple-darwin,x86_64-apple-darwin
+            bundles: app,dmg
+          # Ubuntu 22.04: the oldest supported glibc, so the packages run on more distributions.
+          - name: linux
+            os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            rust_targets: x86_64-unknown-linux-gnu
+            bundles: deb,rpm,appimage
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@41ff72655975bd51cab0327fa583b6e92b6d3061 # v4
+        with:
+          version: 10
+      - uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a # v4.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: System dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libssl-dev patchelf file
+      - name: Rust toolchain
+        shell: bash
+        run: |
+          rustup toolchain install 1.94.1 --profile minimal --target "${{ matrix.rust_targets }}"
+          rustup default 1.94.1
+      - uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
+        with:
+          key: ${{ matrix.target }}
+      # Fails if Cargo.lock is not up to date, so the build below uses exactly the locked crates.
+      - name: Fetch locked crates
+        shell: bash
+        run: cargo fetch --locked
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Checks
+        if: runner.os == 'Linux'
+        run: |
+          pnpm typecheck
+          pnpm lint
+          cargo test --locked
+      # Developer ID signing + notarization (tauri build reads these variables), or ad-hoc.
+      - name: macOS signing
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          CERT: ${{ secrets.APPLE_CERTIFICATE }}
+          IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          API_KEY: ${{ secrets.APPLE_API_KEY }}
+          API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          if [ -n "$CERT" ] && [ -n "$API_KEY_P8" ] && [ -n "$IDENTITY" ]; then
+            printf '%s' "$API_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
+            {
+              echo "APPLE_SIGNING_IDENTITY=$IDENTITY"
+              echo "APPLE_API_KEY_PATH=$RUNNER_TEMP/AuthKey.p8"
+              echo "APPLE_API_KEY=$API_KEY"
+              echo "APPLE_API_ISSUER=$API_ISSUER"
+            } >> "$GITHUB_ENV"
+            echo "Developer ID signing and notarization enabled."
+          else
+            echo "APPLE_SIGNING_IDENTITY=-" >> "$GITHUB_ENV"
+            echo "No signing secrets: ad-hoc signature."
+          fi
+      - name: Build
+        shell: bash
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+        run: pnpm tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+      # tauri notarizes the .app; the .dmg around it is notarized and stapled here, so Gatekeeper
+      # also accepts the downloaded disk image.
+      - name: Notarize the disk image
+        if: runner.os == 'macOS' && env.APPLE_API_KEY_PATH != ''
+        shell: bash
+        run: |
+          for dmg in target/${{ matrix.target }}/release/bundle/dmg/*.dmg; do
+            xcrun notarytool submit "$dmg" --key "$APPLE_API_KEY_PATH" --key-id "$APPLE_API_KEY" \
+              --issuer "$APPLE_API_ISSUER" --wait
+            xcrun stapler staple "$dmg"
+          done
+      - name: Collect installers
+        shell: bash
+        run: |
+          mkdir -p dist-installers
+          dir=target/${{ matrix.target }}/release/bundle
+          find "$dir" -maxdepth 2 \( -name '*.msi' -o -name '*.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' \) -exec cp {} dist-installers/ \;
+          # Copies under fixed names, for links to the latest release that do not change
+          # between versions (.../releases/latest/download/<name>).
+          cd dist-installers
+          for f in *; do
+            case "$f" in
+              *x64-setup.exe) cp "$f" Dialog-Admin-windows-x64-setup.exe ;;
+              *universal.dmg) cp "$f" Dialog-Admin-macos-universal.dmg ;;
+              *amd64.AppImage) cp "$f" Dialog-Admin-linux-x86_64.AppImage ;;
+              *amd64.deb) cp "$f" Dialog-Admin-linux-amd64.deb ;;
+            esac
+          done
+          cd ..
+          ls -la dist-installers
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: Dialog-Admin-${{ matrix.name }}
+          path: dist-installers/*
+          if-no-files-found: error
+
+  # Version tags only: the installers become a GitHub release.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download ${{ github.run_id }} -R ${{ github.repository }} -D dist
+          ls -laR dist
+          if gh release view "${{ github.ref_name }}" -R ${{ github.repository }} >/dev/null 2>&1; then
+            gh release upload "${{ github.ref_name }}" -R ${{ github.repository }} --clobber dist/*/*
+          else
+            gh release create "${{ github.ref_name }}" -R ${{ github.repository }} --title "Dialog Admin ${{ github.ref_name }}" --generate-notes dist/*/*
+          fi

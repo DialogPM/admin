@@ -1,0 +1,491 @@
+// Response shapes of the admin API (docs/ADMIN-API.md). Any numeric field may be null.
+
+export type N = number | null;
+
+export interface AdminStatus {
+  has_key: boolean;
+  unlocked: boolean;
+  public_key: string | null;
+  server_url: string;
+}
+
+export interface RawResponse {
+  status: number;
+  json: unknown;
+}
+
+export interface Overview {
+  server: { version: string | null; commit: string | null; started_at: string | null; uptime_s: N; name: string | null };
+  /** `aliases`: aliases that exist; `with_aliases`: accounts with at least one (absent on an older server). */
+  accounts: { total: N; new_24h: N; new_7d: N; banned: N; aliases?: N; with_aliases?: N };
+  devices: { total: N; active_24h: N; active_7d: N; online_now: N };
+  messages: { queued_envelopes: N; queued_bytes: N; oldest_queued_at: string | null };
+  storage: { attachments_count: N; attachments_bytes: N; vault_bytes: N };
+  database: { size_bytes: N };
+  system: {
+    load_avg: [N, N, N] | null;
+    mem_total_bytes: N;
+    mem_available_bytes: N;
+    disk_total_bytes: N;
+    disk_available_bytes: N;
+    cpus: N;
+  };
+  features: {
+    registration_enabled: boolean | null;
+    pow_bits: N;
+    pow_adaptive?: PowAdaptive | null;
+    push_enabled: boolean | null;
+    voip_push_enabled: boolean | null;
+    turn_enabled: boolean | null;
+    groups_v2: boolean | null;
+    max_devices: N;
+  };
+  key_transparency: { log_size: N; last_sequenced_at: string | null };
+  moderation: { open_reports: N; banned_accounts: N };
+  backup: { last_at: string | null; size_bytes: N } | null;
+}
+
+export interface StatsDay {
+  date: string;
+  registrations: N;
+  new_devices: N;
+  envelopes_sent: N;
+  attachments_uploaded: N;
+  /** Call offers (one per call and callee); undefined from servers that do not count them. */
+  calls_started?: N;
+  /** Accounts that connected at least once that day. */
+  active_accounts?: N;
+  /** Times an account started or accepted a call (or joined a group call); undefined from older servers. */
+  call_sessions?: N;
+  /** Distinct accounts with a call session that day (never which ones). */
+  call_accounts?: N;
+  /** The most call sessions one account had that day. */
+  call_sessions_top?: N;
+  /** Sends to a group (one per request: messages, reactions, receipts); undefined from older servers. */
+  group_sends?: N;
+  /** The envelopes of those sends, a part of envelopes_sent. */
+  group_envelopes?: N;
+  /** Bytes of the attachments uploaded that day (encrypted, as stored). */
+  attachment_bytes?: N;
+  /** The most devices connected at the same time that day. */
+  connections_peak?: N;
+  /** Messages bots sent to people; undefined from older servers. */
+  bot_messages?: N;
+  /** Text messages people wrote to bots. */
+  bot_user_messages?: N;
+  /** Buttons of bot messages that people pressed. */
+  bot_callbacks?: N;
+  /** Chats with a bot started for the first time. */
+  bot_starts?: N;
+  /** Distinct bots that sent a message that day (never which ones). */
+  bots_sending?: N;
+  /** Distinct accounts that wrote to a bot, pressed a button or started one that day. */
+  bot_users?: N;
+}
+
+export interface Stats {
+  days: StatsDay[];
+}
+
+export type ReportStatus = "open" | "dismissed" | "banned" | "resolved" | string;
+
+export interface Report {
+  id: string;
+  created_at: string;
+  reporter_account_id: string | null;
+  reported_account_id: string | null;
+  reported_number: string | null;
+  reason: string | null;
+  envelope_count: N;
+  status: ReportStatus;
+  resolved_at: string | null;
+}
+
+export interface Reports {
+  total: number;
+  items: Report[];
+}
+
+export interface AccountSummary {
+  id: string;
+  number: string | null;
+  username: string | null;
+  created_at: string | null;
+  banned_at: string | null;
+  devices: N;
+  /** The systems of its devices, as `GET /platforms` groups them (absent on an older server). */
+  platforms?: string[];
+  /** How many aliases the account has (absent on an older server). */
+  aliases?: N;
+  /** Most recent activity of any of its devices. */
+  last_seen_at?: string | null;
+}
+
+/** One more name that leads to an account, with the name shown to whoever finds it that way. */
+export interface AccountAlias {
+  alias: string;
+  display_name: string | null;
+  created_at: string | null;
+}
+
+/** `GET /accounts`. `filter`: the filters the server applied (absent on a server older than them). */
+export interface AccountList {
+  total?: number;
+  items: AccountSummary[];
+  filter?: { active_hours: number | null; created_since: number | null };
+}
+
+export interface Device {
+  device_id: number;
+  platform: string | null;
+  /** The group of `GET /platforms`: a desktop by its system (absent on an older server). */
+  system?: string | null;
+  created_at: string | null;
+  last_seen_at: string | null;
+}
+
+export interface AccountDetail {
+  id: string;
+  number: string | null;
+  username: string | null;
+  created_at: string | null;
+  banned_at: string | null;
+  ban_reason: string | null;
+  login_approval: boolean | null;
+  totp_enabled: boolean | null;
+  discoverable: boolean | null;
+  /** Last time a device of the account connected (undefined from older servers). */
+  last_active_at?: string | null;
+  /** Days without a connection after which the account is deleted; 0 = never. */
+  inactive_delete_days?: number | null;
+  /** When it is deleted if it stays away; null = never (also for banned accounts). */
+  inactive_delete_at?: string | null;
+  devices: Device[];
+  /** The account's aliases, oldest first (absent on an older server). */
+  aliases?: AccountAlias[];
+  reports_against: N;
+  reports_by: N;
+  /** What a badge is signed over (base64); undefined from servers without operator statements. */
+  identity_key?: string | null;
+  /** The official badge of the account, if it has one. */
+  badge?: { label: string; issued_at: number } | null;
+}
+
+export interface SettingValue<T> {
+  value: T;
+  source: "env" | "override" | "default" | string;
+}
+
+export interface ServerSettings {
+  registration_enabled: SettingValue<boolean>;
+  pow_bits: SettingValue<number>;
+  max_devices: SettingValue<number>;
+  attachment_max_bytes: SettingValue<number>;
+  inactive_device_days: SettingValue<number>;
+  /** Servers before it was a runtime setting omit it. */
+  message_ttl_days?: SettingValue<number>;
+  pow_adaptive?: SettingValue<boolean>;
+  pow_adaptive_threshold?: SettingValue<number>;
+  pow_adaptive_max_bits?: SettingValue<number>;
+  /** App versions announced to the apps ("" = not announced); servers before it omit them. */
+  client_latest_desktop?: SettingValue<string>;
+  client_min_desktop?: SettingValue<string>;
+  client_latest_android?: SettingValue<string>;
+  client_min_android?: SettingValue<string>;
+  client_latest_ios?: SettingValue<string>;
+  client_min_ios?: SettingValue<string>;
+}
+
+export type SettingsPatch = Partial<{
+  registration_enabled: boolean;
+  pow_bits: number;
+  max_devices: number;
+  attachment_max_bytes: number;
+  inactive_device_days: number;
+  message_ttl_days: number;
+  pow_adaptive: boolean;
+  pow_adaptive_threshold: number;
+  pow_adaptive_max_bits: number;
+  client_latest_desktop: string;
+  client_min_desktop: string;
+  client_latest_android: string;
+  client_min_android: string;
+  client_latest_ios: string;
+  client_min_ios: string;
+}>;
+
+/** Adaptive registration proof-of-work (features.pow_adaptive in /overview). */
+export interface PowAdaptive {
+  enabled: boolean;
+  base_bits: number;
+  extra_bits: number;
+  effective_bits: number;
+  threshold_per_hour: number;
+  max_bits: number;
+  registrations_last_hour: number;
+  changed_at: number | null;
+}
+
+export interface SecurityStats {
+  since: string | null;
+  failed_auth_logins: N;
+  failed_totp: N;
+  rate_limited: Record<string, number>;
+  failed_admin_auth: N;
+  pow_rejected: N;
+}
+
+export type LogLevel = "warn" | "error";
+
+export interface LogLine {
+  ts: string;
+  level: string;
+  target: string;
+  message: string;
+}
+
+export interface Logs {
+  items: LogLine[];
+}
+
+export interface CallsStats {
+  turn_enabled: boolean | null;
+  turn_urls_count: N;
+  turn_credentials_issued_24h: N;
+  voip_push_enabled: boolean | null;
+  push_enabled: boolean | null;
+  pushes_sent_24h: N;
+  push_failures_24h: N;
+}
+
+/** A username nobody can take: a name, or a name with * at the start and/or the end. */
+export interface BlockedUsername {
+  pattern: string;
+  created_at: number;
+}
+
+export interface BlockedUsernames {
+  items: BlockedUsername[];
+}
+
+/** What blocking a pattern would take away (the first usernames only). */
+export interface UsernameMatches {
+  pattern: string;
+  count: number;
+  usernames: string[];
+}
+
+/** Accounts per country over a period (daily totals; the server keeps no country per account). */
+export interface CountryStat {
+  /** ISO 3166-1 alpha-2; "ZZ": unknown. */
+  country: string;
+  active_today: number;
+  /** Sum of the daily active accounts over the period (an account counts once per day). */
+  active_days: number;
+  registrations: number;
+  /** Active accounts per day summed over the period, by the system they connected with (absent on an older server). */
+  systems?: Record<string, number>;
+}
+
+export interface Countries {
+  /** false: the server has no GeoIP database (CHATAPP_GEOIP_DB). */
+  enabled: boolean;
+  days: number;
+  items: CountryStat[];
+  attribution: string;
+}
+
+/** A statement signed with the admin key: the time put into it, the key and the signature. */
+export interface Statement {
+  time: number;
+  key: string;
+  signature: string;
+}
+
+export interface Notice {
+  id: number;
+  /** "*" (everyone) or an account id. */
+  target: string;
+  number: string | null;
+  title: string;
+  body: string;
+  created_at: number;
+}
+
+export interface Notices {
+  total: number;
+  items: Notice[];
+}
+
+export interface Badges {
+  items: { account_id: string; label: string; issued_at: number; number: string; username: string | null }[];
+}
+
+/** A bot (API section 22) as the operator sees it: its owner, never its subscribers. */
+export interface AdminBot {
+  id: string;
+  username: string;
+  name: string;
+  about: string;
+  owner_account_id: string;
+  owner_number: string;
+  created_at: number;
+  /** When the operator switched it off; null while it works. */
+  disabled_at: number | null;
+  /** Chats started and not stopped. */
+  subscribers: number;
+  /** Updates its script has not collected. */
+  pending_updates: number;
+}
+
+export interface AdminBots {
+  items: AdminBot[];
+  total: number;
+}
+
+/** Groups of one kind (`GET /v1/admin/groups`): "v1" with the member list on the server, "v2" private groups. */
+export interface GroupKindStat {
+  kind: "v1" | "v2";
+  /** Groups that exist now. */
+  total: number;
+  /** Of those, created today / in the last 7 / 30 UTC days. */
+  new_today: number;
+  new_7d: number;
+  new_30d: number;
+  /** Groups by number of members; `max` null: no upper bound. */
+  sizes: { min: number; max: number | null; groups: number }[];
+}
+
+/** Counts of groups: nothing about a single group, its name, members or creator. */
+/** Files and their total size. */
+export interface FileTotal {
+  files: number;
+  bytes: number;
+}
+
+/** `GET /attachments/summary`: what the stored attachments take up. */
+export interface AttachmentSummary {
+  /** Days a message attachment is kept. */
+  ttl_days: number;
+  /** Hours after which an upload that never completed is removed. */
+  unfinished_hours: number;
+  /** Uploaded files (messages and avatars). */
+  stored: FileTotal;
+  /** Uploads started and not completed, by the size they announced. */
+  unfinished: FileTotal;
+  /** Accounts with at least one uploaded file. */
+  accounts: number;
+  kinds: { message: FileTotal; avatar: FileTotal };
+  /** Uploaded files by size: `from` ≤ size < `to` bytes (`to` null: no upper bound). */
+  sizes: (FileTotal & { from: number; to: number | null })[];
+  /** Files still stored, by the UTC day they were uploaded. */
+  days: (FileTotal & { date: string })[];
+}
+
+export interface AttachmentAccount {
+  account_id: string;
+  number: string | null;
+  username: string | null;
+  files: number;
+  bytes: number;
+  largest: number;
+  first_at: number | null;
+  last_at: number | null;
+}
+
+/** `GET /attachments/accounts`: accounts by the space of their uploaded files. */
+export interface AttachmentAccounts {
+  total: number;
+  items: AttachmentAccount[];
+}
+
+export interface AttachmentFile {
+  account_id: string;
+  number: string | null;
+  username: string | null;
+  kind: "message" | "avatar";
+  size: number;
+  state: "uploaded" | "unfinished";
+  created_at: number;
+  uploaded_at: number | null;
+  /** When the server removes it; null: kept (an avatar). */
+  expires_at: number | null;
+}
+
+/** `GET /attachments`. */
+export interface AttachmentFiles {
+  total: number;
+  items: AttachmentFile[];
+}
+
+export interface Groups {
+  days: number;
+  total: number;
+  new_today: number;
+  new_7d: number;
+  new_30d: number;
+  kinds: GroupKindStat[];
+  /** Groups created per UTC day that still exist. */
+  series: { date: string; v1: number; v2: number }[];
+}
+
+/** Devices and accounts of one platform (`GET /v1/admin/platforms`). */
+export interface PlatformStat {
+  /** "desktop": a desktop app that has not told its system yet (an older version); "other": web and cli. */
+  platform: "android" | "ios" | "windows" | "macos" | "linux" | "desktop" | "other";
+  /** Devices linked now. */
+  devices: number;
+  /** Devices linked in the period that are still linked. */
+  new_devices: number;
+  /** Devices seen in the period. */
+  active_devices: number;
+  /** Accounts with a device of this platform seen in the period (an account on two platforms counts for both). */
+  active_accounts: number;
+}
+
+export interface Platforms {
+  days: number;
+  /** Accounts seen in the period, each counted once. */
+  active_accounts: number;
+  items: PlatformStat[];
+}
+
+/** Ratings of one slice of calls. `stars[0]`: one-star ratings ... `stars[4]`: five-star. */
+export interface CallRatings {
+  total: number;
+  /** null: no ratings. */
+  average: N;
+  stars: number[];
+}
+
+export type CallIssue = "cut" | "echo" | "silent" | "delay" | "noise" | "frozen" | "blurry" | "dropped" | "slow";
+
+/** What people answered when asked to rate a call (`GET /v1/admin/calls/feedback`): daily totals only. */
+export interface CallFeedback extends CallRatings {
+  days: number;
+  audio: CallRatings;
+  video: CallRatings;
+  /** Only the systems that have ratings. */
+  systems: (CallRatings & { system: PlatformStat["platform"] })[];
+  /** By total, at most 30. */
+  versions: { system: PlatformStat["platform"]; version: string; total: number; average: N }[];
+  /** Always all nine. */
+  issues: { issue: CallIssue; count: number }[];
+  /** One entry per UTC day, oldest first. */
+  series: { date: string; total: number; average: N }[];
+}
+
+/** New accounts of a period and how many came back (`eligible_*`: old enough to be judged). */
+export interface RetentionCounts {
+  registered: number;
+  eligible_7: number;
+  retained_7: number;
+  eligible_30: number;
+  retained_30: number;
+}
+
+/** `GET /v1/admin/retention`: by week of registration (Monday to Sunday, UTC), newest first. */
+export interface Retention {
+  weeks: (RetentionCounts & { from: string; to: string })[];
+  total: RetentionCounts;
+}

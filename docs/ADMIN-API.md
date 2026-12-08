@@ -1,0 +1,796 @@
+# Admin API
+
+Operator API of the Dialog server (`server-rs`), used by the Dialog Admin desktop app (this repository; the server is [DialogPM/backend](https://github.com/DialogPM/backend)).
+All routes are under `/v1/admin`, served on the normal listener (behind Caddy); there is no
+extra port.
+
+**What it never reveals.** The server has no message content, so neither does the API. It
+never reveals who talks to whom (no envelope sources or destinations, no group membership,
+no contact data) and never IP addresses (the server does not log them, and the log endpoint
+masks anything that looks like one). It exposes only operational and moderation data:
+counts, settings, reports, and per-account moderation details (number, username, devices'
+platform and timestamps; device names are encrypted and never returned), and what the files
+an account uploaded take up (kind, size and times; never a name, a type, a recipient or the
+id under which a file is fetched).
+
+Code, in the server: `server-rs/src/admin/` (`auth.rs` signatures, `mod.rs` handlers, `moderation.rs`
+ban/unban/logout, `attachments.rs` stored files, `logbuf.rs` log ring), `src/metrics.rs` (counters), `src/settings.rs`
+(runtime settings). Smoke test: `server-rs/tools/admin_smoke.py`.
+
+## Enabling
+
+| Variable | Meaning |
+|---|---|
+| `CHATAPP_ADMIN_PUBLIC_KEYS` | Comma-separated Ed25519 public keys, standard base64 with padding (32 bytes each). **Unset or empty: every `/v1/admin/*` path answers 404** (`{"error":"not_found"}`), exactly like an unknown path. An invalid key is a startup error. |
+| `CHATAPP_BACKUP_STATUS_FILE` | Optional path (inside the container) of a JSON file `{"last_at": <unix ms>, "size_bytes": <n>}` written by the backup script; shown as `backup` in the overview. |
+| `CHATAPP_COMMIT` | Optional commit shown in the overview; otherwise the content of `/app/DEPLOYED_COMMIT` if that file exists; otherwise `null`. |
+
+The server stores no admin secret: only public keys. The private keys stay with the admin
+app. Several keys may be listed (one per admin/device); removing a key from the list and
+restarting revokes it.
+
+## Authentication
+
+Every request carries four headers:
+
+| Header | Value |
+|---|---|
+| `X-Admin-Key` | the signer's public key, standard base64 (must be one of `CHATAPP_ADMIN_PUBLIC_KEYS`) |
+| `X-Admin-Timestamp` | current time, unix **milliseconds**, decimal digits only |
+| `X-Admin-Nonce` | 16–64 characters from `[A-Za-z0-9_-]`, fresh for every request |
+| `X-Admin-Signature` | standard base64 of the 64-byte Ed25519 signature (RFC 8032, pure Ed25519) |
+
+The signature covers this UTF-8 string (fields joined with `\n`, no trailing newline):
+
+```
+"dialog-admin-v1" \n METHOD \n PATH_WITH_QUERY \n TIMESTAMP \n NONCE \n hex(sha256(body))
+```
+
+* `METHOD`: upper case (`GET`, `POST`, `PUT`).
+* `PATH_WITH_QUERY`: the request target exactly as sent on the wire, e.g.
+  `/v1/admin/accounts?query=abc&limit=20` (same percent-encoding, same parameter order; no
+  scheme or host). Sign the string you put in the URL, do not re-encode it afterwards.
+* `TIMESTAMP` / `NONCE`: exactly the header values.
+* `hex(sha256(body))`: lower-case hex of the SHA-256 of the raw body bytes. Empty body (all
+  GETs, bodiless POSTs): `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`.
+
+The server rejects the request with **401** `{"error":"unauthorized","message":"unauthorized"}`
+when a header is missing or malformed, the key is not listed, `|server time − timestamp| >
+60 s`, the signature does not verify (strict verification), or the nonce was already used
+with that key in the last 5 minutes. A rejected request does not consume its nonce. After
+20 failed attempts per minute (all clients together) further failures answer **429**
+`{"error":"rate_limited"}` with `Retry-After`; correctly signed requests are never
+throttled. Keep the client clock in sync (NTP).
+
+Every accepted request is logged at INFO with method, path (without query string) and the
+key fingerprint (first 8 bytes of SHA-256(public key), hex); bodies are never logged.
+
+Admin requests are not retried server-side on database deadlocks (the nonce is single use);
+a 500 may be retried by the client with a new nonce.
+
+**CORS.** While the admin API is enabled, `OPTIONS` preflights on `/v1/admin/*` answer 204
+with `Access-Control-Allow-Origin: *` and allow the `X-Admin-*` and `Content-Type`
+headers, and admin responses carry `Access-Control-Allow-Origin: *`, so a webview may call
+the API directly. (There are no cookies or ambient credentials; the signature is the only
+authorization.)
+
+### Reference implementation
+
+Rust (`server-rs/src/admin/auth.rs`):
+
+```rust
+pub fn sign_admin_request(sk: &ed25519_dalek::SigningKey, method: &str, path_with_query: &str,
+                          ts: i64, nonce: &str, body: &[u8]) -> String {
+    use ed25519_dalek::Signer;
+    let msg = format!("dialog-admin-v1\n{method}\n{path_with_query}\n{ts}\n{nonce}\n{}",
+                      hex::encode(sha2::Sha256::digest(body)));
+    base64::engine::general_purpose::STANDARD.encode(sk.sign(msg.as_bytes()).to_bytes())
+}
+```
+
+Python (`server-rs/tools/admin_smoke.py`, `cryptography` package):
+
+```python
+def sign_admin_request(sk, method, path, ts, nonce, body):
+    msg = "dialog-admin-v1\n%s\n%s\n%d\n%s\n%s" % (method, path, ts, nonce, hashlib.sha256(body).hexdigest())
+    return base64.b64encode(sk.sign(msg.encode())).decode()
+```
+
+### Worked example
+
+Checked by the unit test `admin::auth::tests::worked_example` (and independently with Python
+`cryptography`). **This key is public: never configure it on a real server.**
+
+* Private key seed (32 bytes): `000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f`
+* Public key (`X-Admin-Key`): `A6EHv/POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg=`
+* Fingerprint (logs): `56475aa75463474c`
+
+Example 1: `GET /v1/admin/accounts?query=abc&limit=20`, timestamp `1790000000000`, nonce
+`0123456789abcdef`, empty body. Signed string:
+
+```
+dialog-admin-v1
+GET
+/v1/admin/accounts?query=abc&limit=20
+1790000000000
+0123456789abcdef
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+```
+
+`X-Admin-Signature: Lv+e12xoXB4MjXPbKaOBr/E00DxX1wtfNT5IjT/imxwzYfbeOCLrmJ3wAb1a8WPqGW85ALlOMERdy1wjFvXvBA==`
+
+Example 2: `POST /v1/admin/accounts/0b6c8a52-3c1e-4f0e-9a43-2d4f7d1e8b11/ban`, timestamp
+`1790000000000`, nonce `nonce_example_0002`, body (17 bytes, exactly) `{"reason":"spam"}`.
+Signed string:
+
+```
+dialog-admin-v1
+POST
+/v1/admin/accounts/0b6c8a52-3c1e-4f0e-9a43-2d4f7d1e8b11/ban
+1790000000000
+nonce_example_0002
+0239caecc27b45b72235ca016a0f4bfdb7c5a718d30d32e64cb8804f63d68a16
+```
+
+`X-Admin-Signature: jvGyG9VLxrl9DqRfX5DsCdJb65YP73+z9YH2T/56l+uui8P46e/Umvb/YeHTPe16Zm8UjWtQK6fjEFCpjZkxBg==`
+
+## Conventions
+
+* JSON in and out; send `Content-Type: application/json` with bodies (max 64 KiB).
+* Times are unix milliseconds; dates are UTC.
+* Errors use the server's format: `{"error": "<code>", "message": "<text>"}` — 400
+  `bad_request` (validation), 401 `unauthorized`, 404 `not_found` (unknown account/report,
+  or admin API disabled), 413 `payload_too_large`, 429 `rate_limited`, 500 `internal`.
+* Account ids are UUIDs (lower case).
+
+## Endpoints
+
+### GET /v1/admin/overview
+
+Database aggregates are cached for 10 s (ban/unban/resolve clear the cache).
+
+```json
+{
+  "server":   {"version": "1.0.0", "commit": "abc1234" | null, "started_at": 1790000000000, "uptime_s": 3600, "name": "Dialog"},
+  "accounts": {"total": 120, "new_24h": 3, "new_7d": 11, "banned": 1, "aliases": 14, "with_aliases": 9},
+  "devices":  {"total": 190, "active_24h": 80, "active_7d": 140, "online_now": 42},
+  "messages": {"queued_envelopes": 530, "queued_bytes": 1048576, "oldest_queued_at": 1789990000000 | null},
+  "storage":  {"attachments_count": 900, "attachments_bytes": 734003200, "vault_bytes": 52428800},
+  "database": {"size_bytes": 209715200},
+  "system":   {"load_avg": [0.12, 0.2, 0.18], "mem_total_bytes": 8e9, "mem_available_bytes": 5e9,
+               "disk_total_bytes": 8e10, "disk_available_bytes": 5e10, "cpus": 4},
+  "features": {"registration_enabled": true, "pow_bits": 20, "push_enabled": true, "voip_push_enabled": false,
+               "turn_enabled": true, "groups_v2": false, "max_devices": 6},
+  "key_transparency": {"log_size": 120, "last_sequenced_at": 1789999000000 | null},
+  "moderation": {"open_reports": 2, "banned_accounts": 1},
+  "backup": {"last_at": 1789990000000, "size_bytes": 123456789} | null
+}
+```
+
+`accounts.aliases`: how many aliases exist in all; `accounts.with_aliases`: how many accounts
+have at least one.
+
+* `online_now`: open WebSockets.
+* `system`: Linux `/proc/loadavg`, `/proc/meminfo` and `statvfs("/")` as seen from the
+  container (host load and memory; the disk holding the container's root filesystem). On
+  other systems all fields are `null` except `cpus`.
+* `features.groups_v2`: whether clients create new groups as private v2 groups by default
+  (`CHATAPP_GROUPS_V2_DEFAULT`).
+* `key_transparency.last_sequenced_at`: timestamp of the newest log entry (the account's
+  creation time recorded in the leaf); `null` for an empty log.
+* `backup`: from `CHATAPP_BACKUP_STATUS_FILE`; `null` when unset, missing or not JSON.
+
+### GET /v1/admin/stats?days=30
+
+`days` 1..365 (default 30). One entry per UTC day, oldest first, today last; missing days are
+zeros.
+
+```json
+{"days": [{"date": "2026-10-02", "registrations": 2, "new_devices": 3, "envelopes_sent": 140, "attachments_uploaded": 5,
+           "calls_started": 12, "active_accounts": 21, "call_sessions": 19, "call_accounts": 6, "call_sessions_top": 7,
+           "group_sends": 31, "group_envelopes": 88, "attachment_bytes": 7340032, "connections_peak": 14,
+           "bot_messages": 40, "bot_user_messages": 12, "bot_callbacks": 3, "bot_starts": 1, "bots_sending": 2, "bot_users": 5}]}
+```
+
+* `calls_started`: call offers, one per call (the server sees neither answers nor durations).
+  Most offers arrive by sealed sender, so the server does not know who placed them.
+* `active_accounts`: accounts that connected at least once that day.
+* `call_sessions`: times an app asked for the call servers (`GET /v1/calls/ice`), which it
+  does when its account starts a call, accepts one or joins a group call.
+  `call_accounts`: the distinct accounts among them. `call_sessions_top`: the most sessions a
+  single account had. Together they tell one busy account from many (12 sessions, 2 accounts,
+  top 11) without naming any: the per-account counts of the day live only in the server's
+  memory, under a hash keyed at random at each start, and are dropped when the day ends; only
+  these three totals are written. A restart forgets the day so far: an account may then count
+  twice in `call_accounts` and `call_sessions_top` restarts from the stored value.
+* `group_sends`: sends to a group (`POST /v1/groups/{id}/messages`, both group kinds), one per
+  request whatever it carries: the server cannot tell a message from a reaction, a receipt or
+  a typing notice. `group_envelopes`: the envelopes of those sends (one per recipient device),
+  a part of `envelopes_sent`; the rest is 1:1 traffic, which also carries the copies for the
+  sender's other devices and the group keys handed to each member. Which group is not kept.
+* `attachment_bytes`: bytes of the attachments whose upload completed that day (encrypted and
+  padded, as stored; avatars included). Not backfilled: zero before the server counted it.
+* `connections_peak`: the most devices connected at the same time that day (a device, not an
+  account; devices that stay connected over midnight count for the new day too).
+* Bots (docs/API.md, Bot API), all zero before the server counted them:
+  * `bot_messages`: messages bots sent to people and the server accepted (`sendMessage`,
+    `sendPhoto`, and the owner's test message from the apps, which goes the same way and
+    cannot be told apart). One per message, not per recipient device.
+  * `bot_user_messages`: text messages people wrote to bots. The `/start` the server itself
+    hands the bot at a start is not one. `bot_callbacks`: buttons of bot messages pressed.
+  * `bot_starts`: chats started for the first time (a person and a bot with no chat before);
+    starting again after a stop is not counted.
+  * `bots_sending`: distinct bots among `bot_messages`. `bot_users`: distinct accounts that
+    wrote to a bot, pressed a button or started one (again or for the first time). As with
+    `call_accounts`, which bots and which accounts lives only in memory, under a hash keyed
+    at random at each start, until the day ends; a restart may count one twice that day.
+  * Nothing is stored per bot or per account for this. `GET /bots` already shows, per bot,
+    how many people have it started and how many updates wait for its script.
+
+Counted in memory and written to the `daily_stats` table once a minute (and on each stats
+request / shutdown); no large table is scanned. `envelopes_sent` counts accepted envelopes
+(one per destination device; 1:1, sealed, group and online-only). The migration backfills
+`registrations`, `new_devices` and `attachments_uploaded` from existing rows (devices and
+attachments only as far as they still exist).
+
+### GET /v1/admin/countries?days=30
+
+`days` 1..365 (default 30). Where the accounts connect from, as daily totals.
+
+```json
+{"enabled": true, "days": 30, "attribution": "IP Geolocation by DB-IP (https://db-ip.com)",
+ "items": [{"country": "RO", "active_today": 9, "active_days": 240, "registrations": 31,
+            "systems": {"android": 130, "ios": 40, "windows": 35, "macos": 20, "linux": 10, "desktop": 5, "other": 0}}]}
+```
+
+* `enabled`: false without a country database (`CHATAPP_GEOIP_DB`, `scripts/geoip-update.sh`);
+  nothing is counted then.
+* `country`: ISO 3166-1 alpha-2, `ZZ` for an address the database does not cover. Sorted by
+  `active_days`.
+* `active_today`, `active_days`: accounts counted at their first connection of a UTC day, today
+  and summed over the period (an account active on 5 days counts 5 times). `registrations`:
+  accounts created.
+* `systems`: `active_days` split by the system of the device the account first connected with
+  that day, always the seven groups of `/platforms`. Counted since the server version that
+  added it, so it can add up to less than `active_days`.
+
+The country is looked up from the address of the connection, in memory, in a local file (no
+service is asked) and added to that day's totals in `daily_stats` (`active:<CC>`, `reg:<CC>`,
+`sys:<CC>:<system>`). Neither the address nor the country is stored with an account, a device
+or a log line; VPN and Tor users appear where their exit is. On a small server a total of 1
+can still point at one person for whoever knows the other statistics: treat them as
+operational data.
+
+### GET /v1/admin/platforms?days=30
+
+`days` 1..365 (default 30), the same UTC days as `/stats`. Where the accounts are: devices and
+accounts per platform.
+
+```json
+{
+  "days": 30,
+  "active_accounts": 412,
+  "items": [
+    {"platform": "android", "devices": 520, "new_devices": 61, "active_devices": 402, "active_accounts": 371},
+    {"platform": "ios", "devices": 0, "new_devices": 0, "active_devices": 0, "active_accounts": 0}
+  ]
+}
+```
+
+* `items`: always the seven groups, in this order: `android`, `ios`, `windows`, `macos`,
+  `linux`, `desktop`, `other`; zeros for a group without devices.
+  * `desktop`: desktop devices whose app has not told its system yet (older than the `os`
+    parameter of the delivery socket, docs/API.md section 8). They move to `windows`, `macos`
+    or `linux` at their first connection with a newer app.
+  * `other`: `web` and `cli` devices.
+* `devices`: devices linked now. `new_devices`: those linked in the period (`created_at`) that
+  are still linked, so the sum can be lower than `new_devices` of `/stats`, which counts every
+  link. `active_devices`: those seen in the period (`last_seen_at`).
+* `active_accounts` of an item: accounts with a device of that platform seen in the period.
+  An account with two Android phones counts once for `android`; an account with a phone and a
+  computer counts for both, so the items add up to more than the top-level `active_accounts`
+  (accounts seen in the period, each once).
+
+Computed from the `devices` table at each request (no daily history: a removed device or a
+deleted account leaves the counts). What the server holds for this is the device's `platform`
+(sent at registration, login and linking) and, for a desktop, one of the words `windows`,
+`macos`, `linux`; no version of the system, no model and no user agent.
+
+### GET /v1/admin/groups?days=30
+
+`days` 1..365 (default 30), the same UTC days as `/stats`; it only sets the length of
+`series`. How many groups exist, how many of them are new and how large they are.
+
+```json
+{
+  "days": 30,
+  "total": 141, "new_today": 2, "new_7d": 9, "new_30d": 31,
+  "kinds": [
+    {"kind": "v1", "total": 23, "new_today": 0, "new_7d": 0, "new_30d": 0,
+     "sizes": [{"min": 0, "max": 1, "groups": 2}, {"min": 2, "max": 2, "groups": 6},
+               {"min": 3, "max": 5, "groups": 9}, {"min": 6, "max": 10, "groups": 4},
+               {"min": 11, "max": 50, "groups": 2}, {"min": 51, "max": null, "groups": 0}]},
+    {"kind": "v2", "total": 118, "new_today": 2, "new_7d": 9, "new_30d": 31, "sizes": [ … ]}
+  ],
+  "series": [{"date": "2026-12-05", "v1": 0, "v2": 2}]
+}
+```
+
+* `kinds`: always both, in this order. `v1`: groups whose member list is on the server
+  (`chat_groups`); `v2`: private groups (`groups_v2`, docs/ZKGROUP-DESIGN.md), whose members
+  the server holds only as ciphertexts. The top-level numbers add the two up.
+* `total`: groups that exist now. `new_today`, `new_7d`, `new_30d`: of those, the ones created
+  in the current UTC day and in the last 7 and 30 UTC days (today included).
+* `sizes`: groups by number of members (member rows; pending invitations of a private group
+  are not members), always these six ranges; `max: null` is "or more".
+* `series`: one entry per day of the period, oldest first: the groups created that day.
+
+Counts only, computed at each request from the creation time and the member rows of the group
+tables. No group id, name (the server has none it can read), member, creator or membership of
+an account is read or returned, and nothing new is stored. There is no history: a group
+deleted since (its last member left, or its account was deleted) leaves every number, the past
+days of `series` included.
+
+### GET /v1/admin/attachments/summary?days=30
+
+What the stored attachments take up. Read only, like the two endpoints below; all three use
+only what the `attachments` table already holds (who uploaded, the kind, the size, the
+times). The server has no file name, type, recipient or content: attachments are encrypted on
+the device. Nothing can be downloaded or deleted through the admin API.
+
+```json
+{
+  "ttl_days": 30, "unfinished_hours": 24,
+  "stored":     {"files": 1076, "bytes": 3006477107},
+  "unfinished": {"files": 3, "bytes": 5242880},
+  "accounts": 212,
+  "kinds": {"message": {"files": 870, "bytes": 2986344448}, "avatar": {"files": 206, "bytes": 20132659}},
+  "sizes": [{"from": 0, "to": 1048576, "files": 801, "bytes": 310378496},
+            {"from": 1048576, "to": 10485760, "files": 236, "bytes": 734003200}, …,
+            {"from": 104857600, "to": null, "files": 4, "bytes": 629145600}],
+  "days": [{"date": "2026-12-05", "files": 41, "bytes": 96468992}, …]
+}
+```
+
+* `stored`: the uploaded files; `kinds` and `sizes` split them (`from` ≤ size < `to` bytes;
+  the ranges are under 1 MB, 1–10, 10–50, 50–100 and over 100 MB).
+* `unfinished`: uploads that were started and never completed, with the size they announced;
+  the cleanup job removes them `unfinished_hours` after they were started.
+* `accounts`: accounts with at least one uploaded file.
+* `days` (`days` parameter, 1–365, default 30): the files **still stored**, by the UTC day
+  they were uploaded. Message attachments are removed `ttl_days` after they were created
+  (`CHATAPP_ATTACHMENT_TTL_DAYS`), so older days show only the avatars that remain; for what
+  was uploaded on a day, whether it still exists or not, see `attachments_uploaded` and
+  `attachment_bytes` in `/stats`.
+
+### GET /v1/admin/attachments/accounts?limit=20&offset=0
+
+The accounts by the space their uploaded files take, largest first (`limit` 1–100).
+
+```json
+{"total": 212,
+ "items": [{"account_id": "…", "number": "123456789", "username": "ana" | null,
+            "files": 57, "bytes": 912261120, "largest": 209715200,
+            "first_at": 1788000000000, "last_at": 1789999000000}]}
+```
+
+`first_at` / `last_at`: when the oldest and the newest of the files still stored were
+uploaded.
+
+### GET /v1/admin/attachments?limit=50&offset=0&sort=date&order=desc&account=…&kind=…&state=…
+
+The stored files, one page at a time (`limit` 1–100).
+
+* `sort`: `date` (when the upload was started; default) or `size`; `order`: `desc` (default)
+  or `asc`.
+* `account`: only the files of this account id; `kind`: `message` or `avatar`; `state`:
+  `uploaded` or `unfinished`. `total` is the number of files that pass the filters.
+
+```json
+{"total": 1079,
+ "items": [{"account_id": "…", "number": "123456789", "username": "ana" | null,
+            "kind": "message", "size": 2097152, "state": "uploaded",
+            "created_at": 1789999000000, "uploaded_at": 1789999004000 | null,
+            "expires_at": 1792591000000 | null}]}
+```
+
+`expires_at`: when the cleanup job removes the file: an unfinished upload `unfinished_hours`
+after `created_at`, a message attachment `ttl_days` after it; `null` for an avatar, which
+no job removes (its row goes away with the account). The id under which a file is fetched
+is not returned. The list shows when an account uploaded files and how large they were, but
+not to whom they went: an attachment is not tied to a conversation or a recipient on the
+server.
+
+Sorting by size or by date over all files reads the whole table (it has no index on `size`
+or on `created_at` alone); the table holds only the last `ttl_days` days of message files and
+the avatars, so this stays small. The `account` filter uses the owner index.
+
+### GET /v1/admin/reports?status=open&limit=50&offset=0
+
+`status`: `open` (default), `resolved` or `all`; `limit` 1..500 (default 50); `offset` ≥ 0.
+Newest activity first (`updated_at`).
+
+```json
+{
+  "total": 3,
+  "items": [{
+    "id": 7, "created_at": 1789990000000, "updated_at": 1789995000000,
+    "reporter_account_id": "…uuid…", "reported_account_id": "…uuid…",
+    "reported_number": "4155550123456789" | null,
+    "reason": "spam" | null,
+    "envelope_count": 2, "report_count": 1,
+    "status": "open" | "resolved", "resolved_at": null,
+    "resolution": "dismissed" | "banned" | null, "note": null
+  }]
+}
+```
+
+`reported_number` is null when the account was deleted. `reason` is what the reporting
+client sent (`POST /v1/report` now accepts an optional `reason`: `spam`, `abuse`,
+`harassment`, `illegal`, `other`). `report_count`: how often this reporter reported this
+account. A new report from the same reporter reopens a resolved one.
+(`report_count`, `updated_at`, `resolution` and `note` are additions to the original contract.)
+
+### POST /v1/admin/reports/{id}/resolve
+
+Body `{"action": "dismiss" | "ban", "note"?: string ≤ 500}` → **204**. `dismiss` marks the
+report resolved. `ban` bans the reported account exactly like `POST /accounts/{id}/ban`
+(reason = the note, or `"report <id>"`), which also resolves every open report against that
+account. 404 for an unknown report.
+
+### GET /v1/admin/accounts?query=…&limit=20&offset=0&active_hours=…&created_since=…
+
+Without `query`: every account, newest first, a page at a time (`limit` 1..100, default 20;
+`offset`), and `total` is the number of accounts that pass the filters.
+
+With `query` (≤ 64 chars): matched as exact account number (16 digits), exact username (with
+or without `@`, case-insensitive), or account id prefix (≥ 4 hex/`-` characters); anything
+else is 400. The matches come at once (`offset` is ignored) and `total` is their number.
+
+Filters, alone, together and with or without `query`; both work on what the list already
+shows, nothing more is stored for them:
+
+* `active_hours` (1..8760): only accounts with a device seen in the last that many hours
+  (`devices.last_seen_at`, the `last_seen_at` of the item; written when a device
+  authenticates, at most once a minute, and when its delivery socket closes).
+* `created_since` (unix ms, ≥ 0): only accounts created at or after that moment. The panel
+  sends the admin's local midnight for "registered today".
+
+A value outside the bounds is 400.
+
+```json
+{"total": 91,
+ "items": [{"id": "…uuid…", "number": "4155550123456789", "username": "alice" | null,
+            "created_at": 1789000000000, "banned_at": null, "devices": 2,
+            "platforms": ["android", "macos"], "aliases": 2, "last_seen_at": 1789999000000,
+            "last_active_at": 1789999000000, "inactive_delete_days": 365, "inactive_delete_at": 1821535000000}],
+ "filter": {"active_hours": 24, "created_since": null}}
+```
+
+* `platforms`: the systems of the account's devices, each once, named and ordered as the
+  groups of `GET /platforms` (`android`, `ios`, `windows`, `macos`, `linux`, `desktop` for a
+  desktop app that has not told its system yet, `other` for web and cli); empty for an account
+  without devices.
+* `aliases`: how many aliases the account has (more names that lead to it, docs/API.md); the
+  names themselves come only with the account detail.
+* `last_seen_at`: the most recent `last_seen_at` of its devices (`null` without devices).
+* `filter`: the filters that were applied (`null` for one not asked for). A server older than
+  the filters ignores the two parameters, lists everything and returns no `filter`: that is
+  how a client tells.
+
+### GET /v1/admin/accounts/{id}
+
+```json
+{
+  "id": "…uuid…", "number": "4155550123456789", "username": "alice" | null,
+  "created_at": 1789000000000, "banned_at": null, "ban_reason": null,
+  "login_approval": false, "totp_enabled": true, "discoverable": false,
+  "last_active_at": 1789999000000, "inactive_delete_days": 365, "inactive_delete_at": 1821535000000,
+  "devices": [{"device_id": 1, "platform": "desktop", "system": "macos", "created_at": 1789000000000, "last_seen_at": 1789999000000}],
+  "aliases": [{"alias": "myapp.support", "display_name": "Support for MyApp" | null, "created_at": 1789500000000}],
+  "reports_against": 0, "reports_by": 1
+}
+```
+
+`discoverable`: findable by phone contacts. `last_active_at`: the last time a device of the
+account connected. `inactive_delete_days`: the period chosen by the user after which the
+account is deleted when none of its devices connects (docs/API.md, "Inactive account
+deletion"; 0 = never) and `inactive_delete_at`: when that happens if the account stays away
+(`null`: never, also for a banned account, which is kept). The account list returns the same
+three fields. `system` of a device: its group as in `GET /platforms` (a desktop by its system
+once its app said it, else `desktop`; `other` for web and cli). `aliases`: the account's
+aliases, oldest first, each with the display name shown to whoever finds the account through
+it; like the username they are public names (anyone who looks one up reaches the account),
+but the list shows that they belong to one account, which the apps never show: it is there
+for moderation and support. The aliases' links are not returned. No phone number, device names, profile, contacts
+or groups are returned. 400 for a malformed id, 404 for an unknown account.
+
+### POST /v1/admin/accounts/{id}/ban
+
+Body `{"reason"?: string ≤ 500}` → **204**. Sets `banned_at`/`ban_reason`; all device tokens
+are replaced (sessions dropped), push tokens and pending login requests removed, open
+reports against the account resolved as `banned`, and its open WebSockets closed at once
+(event `{"kind":"account_banned"}`). The banned account cannot log in, link or register
+devices (403 `this account has been banned`). Keys, queued messages and group memberships
+are kept. Banning again updates the reason.
+
+### POST /v1/admin/accounts/{id}/username/remove
+
+Body (optional): `{"block": true}`. Takes the username away from one account, together with
+its username link; nothing is kept reserved for it. The account is otherwise untouched (no
+ban, no sign-out) and can choose another username. With `block` the removed name is added to
+the blocked usernames (as a plain pattern, so its numbered forms are covered too).
+→ `{"username":"admin","blocked":true}`. `400` when the account has no username, `404` for
+an unknown account.
+
+### POST /v1/admin/accounts/{id}/unban
+
+→ **204**. Clears `banned_at` and `ban_reason`; the account must log in again (its old
+tokens were destroyed by the ban).
+
+### POST /v1/admin/accounts/{id}/logout
+
+→ **204**. Unlinks every device, with the same effect as the account deleting them itself:
+device rows (and with them their keys, queued envelopes and push tokens) are deleted,
+pending login requests removed, and open sockets closed. The account can log in again with
+its password.
+
+### Official accounts and notices (operator statements)
+
+"This account is official" and "this comes from the operator" are statements signed with an
+admin key and verified by the apps against the operator keys they pinned from `/v1/info`
+(docs/API.md, "Operator statements"). The request signature above only authorizes the call;
+each statement carries its own signature (`key`: the signing admin key, `signature`: base64
+Ed25519 over the string given below). The server checks it, stores it and passes it on.
+Keep a copy of the admin key: apps pin the operator keys at their first connection, and
+statements signed with a key they did not pin are ignored.
+
+`GET /v1/admin/accounts/{id}` also returns `identity_key` (base64) and
+`badge` (`{"label", "issued_at"}` or `null`).
+
+**POST /v1/admin/accounts/{id}/badge** — body `{"label", "issued_at", "key", "signature"}` → **204**.
+`label`: 1–40 characters on one line. Signed string:
+`dialog-operator-badge-v1\n<account id>\n<identity_key, base64>\n<issued_at, ms>\n<label>`.
+`issued_at` must be the current time (±10 minutes). The badge is bound to the identity key:
+it is not shown for an account whose key changed.
+
+**POST /v1/admin/accounts/{id}/unbadge** → **204** (`404` when the account has no badge).
+
+**GET /v1/admin/badges** → `{"items":[{"account_id","label","issued_at","number","username"}]}`.
+
+**POST /v1/admin/notices** — body `{"target", "title", "body", "created_at", "key", "signature"}`
+→ `{"id": n}`. `target`: `*` (everyone) or an account id; `title`: 1–120 characters on one
+line; `body`: 1–2000 characters. Signed string:
+`dialog-operator-notice-v1\n<target>\n<created_at, ms>\n<hex sha256 of title>\n<hex sha256 of body>`.
+Connected apps are told at once (event `operator_notice`); the others fetch it when they
+connect. No push notification is sent.
+
+**GET /v1/admin/notices?limit=50&offset=0** → `{"total", "items":[{"id","target","number","title","body","created_at"}]}`, newest first.
+
+**POST /v1/admin/notices/{id}/delete** → **204**. The server stops handing the notice out;
+apps that already have it keep it.
+
+### GET /v1/admin/usernames
+
+Usernames nobody can take (names that would pass for the service itself, such as `support`
+or `admin`) → `{"items":[{"pattern":"support","created_at":…}, …]}`, newest first.
+
+A pattern is a username (3–32 characters `a-z 0-9 _ .`), optionally with `*` at the start
+and/or the end:
+
+| pattern | blocks |
+|---|---|
+| `support` | `support` and the same name with a numeric suffix (`support.01`, `support.1234`) |
+| `support*` | every username that starts with `support` |
+| `*admin` | every username that ends with `admin` |
+| `*support*` | every username that contains `support` |
+
+`PUT /v1/account/username` answers `409 conflict` for a blocked name, as for a taken one.
+
+### GET /v1/admin/usernames/matches?pattern=…
+
+What blocking the pattern would take away →
+`{"pattern":"support","count":2,"usernames":["support","support.01"]}` (`pattern` normalized:
+lower case, without `@`; at most 20 usernames). `400` for an invalid pattern.
+
+### POST /v1/admin/usernames/block
+
+Body `{"pattern": "support", "release"?: bool}` → `{"pattern":"support","released":2}`.
+With `release` (default `true`) the accounts that hold a matching username lose it, together
+with their username link; nothing is kept reserved for them. The accounts are otherwise
+untouched (no ban, no sign-out) and can choose another username. With `release: false` the
+current holders keep their name and only new attempts are refused. Blocking a pattern that
+is already blocked is not an error (and releases again). `400` when the pattern matches more
+than 5000 accounts.
+
+### POST /v1/admin/usernames/unblock
+
+Body `{"pattern": "support"}` → **204** (`404` when it is not blocked). The name can be taken
+again by anyone; nobody gets it back automatically.
+
+### GET /v1/admin/bots?q=…
+
+Bots (API section 22) whose username or name contains `q` (all of them when empty), newest
+first, at most 200:
+
+```json
+{ "total": 1, "items": [ { "id": "…", "username": "weather_bot", "name": "Weather", "about": "Rain alerts",
+  "owner_account_id": "…", "owner_number": "1234567890123456", "created_at": 1730000000000,
+  "disabled_at": null, "subscribers": 12, "pending_updates": 0 } ] }
+```
+
+`subscribers`: chats started and not stopped. `pending_updates`: what the bot's script has not
+collected. The list names the owner, never the subscribers, and no message.
+
+### POST /v1/admin/bots/{id}/disable · POST /v1/admin/bots/{id}/enable
+
+Switches a bot off or back on (204; 404 for an unknown id). While off, its token is refused
+(`403`, `"reason": "bot_disabled"`) and nobody can start it or write to it; its name, chats
+and token are kept.
+
+### POST /v1/admin/bots/{id}/delete
+
+Deletes the bot as if its owner had: chats and pending updates go with it, its name becomes
+free, and the people who had started it are told (204).
+
+### GET /v1/admin/settings · PUT /v1/admin/settings
+
+```json
+{
+  "registration_enabled": {"value": true, "source": "env"},
+  "pow_bits":             {"value": 20, "source": "override"},
+  "max_devices":          {"value": 6, "source": "env"},
+  "attachment_max_bytes": {"value": 104857600, "source": "env"},
+  "inactive_device_days": {"value": 30, "source": "env"}
+}
+```
+
+`PUT` takes any non-empty subset, e.g. `{"registration_enabled": false, "pow_bits": 22}`, and
+answers **200** with the full object above. Changes apply immediately (no restart) and are
+stored in `admin_settings`, which overrides the environment at every startup. `null`
+removes an override (back to the env value). Validation (400 on any error, nothing applied):
+
+| Setting | Type | Allowed |
+|---|---|---|
+| `registration_enabled` | boolean | |
+| `pow_bits` | integer | 0..28 (0 = no proof-of-work) |
+| `max_devices` | integer | 1..20 |
+| `attachment_max_bytes` | integer | 1048576..2147483648 (1 MiB..2 GiB) |
+| `inactive_device_days` | integer | 7..365 |
+| `client_latest_desktop`, `client_latest_android`, `client_latest_ios` | string | `major.minor.patch` or `""`: apps older than this offer the update (`client_versions` of `/v1/info`) |
+| `client_min_desktop`, `client_min_android`, `client_min_ios` | string | `major.minor.patch` or `""`: apps older than this must update |
+
+`GET /v1/info` reflects the current values.
+
+### GET /v1/admin/security
+
+Counters since the server started (in memory, reset on restart):
+
+```json
+{"since": 1790000000000, "failed_auth_logins": 4, "failed_totp": 1,
+ "rate_limited": {"login": 3, "dev": 10, "admin_auth": 0}, "failed_admin_auth": 2, "pow_rejected": 0}
+```
+
+`failed_auth_logins`: password logins with a wrong number or password. `failed_totp`: wrong
+two-step codes (login, enable, disable). `rate_limited`: refused requests per rate-limit
+bucket (the first segment of the internal key, e.g. `login`, `prelogin`, `register`, `dev` =
+authenticated requests per device, `admin_auth`). `pow_rejected`: registrations refused for
+a missing, expired or wrong proof-of-work.
+
+### GET /v1/admin/logs?level=warn&limit=200
+
+`level`: `warn` (warnings and errors, default) or `error`; `limit` 1..1000 (default 200).
+Newest first, from an in-memory ring of the last 1000 WARN/ERROR events.
+
+```json
+{"items": [{"ts": 1790000000000, "level": "warn", "target": "chatserver::push", "message": "push failed provider=\"fcm\" error=…"}]}
+```
+
+Messages are sanitized: IPv4 addresses become `x.x.x.x`, IPv6 addresses `x:x::x`, and runs
+of ≥ 32 base64/hex characters (possible tokens) `[redacted]`.
+
+### GET /v1/admin/calls
+
+```json
+{"turn_enabled": true, "turn_urls_count": 2, "turn_credentials_issued_24h": 37,
+ "voip_push_enabled": false, "push_enabled": true, "pushes_sent_24h": 512, "push_failures_24h": 3}
+```
+
+24-hour values are rolling in-memory counters (hourly granularity; reset on restart).
+
+### GET /v1/admin/calls/feedback?days=30
+
+The ratings people gave to calls (`POST /v1/calls/feedback`, docs/API.md), over the last
+`days` days (1 to 365). Only totals exist: the server does not record which account rated,
+nor which call.
+
+```json
+{"days": 30, "total": 6, "average": 4.0, "stars": [1, 0, 0, 2, 3],
+ "audio": {"total": 5, "average": 4.6, "stars": [0, 0, 0, 2, 3]},
+ "video": {"total": 1, "average": 1.0, "stars": [1, 0, 0, 0, 0]},
+ "systems": [{"system": "android", "total": 4, "average": 4.0, "stars": [1, 0, 0, 0, 3]}],
+ "versions": [{"system": "windows", "version": "0.2.18", "total": 2, "average": 4.0}],
+ "issues": [{"issue": "cut", "count": 0}, {"issue": "echo", "count": 2}],
+ "series": [{"date": "2026-12-08", "total": 3, "average": 4.33}]}
+```
+
+* `stars`: how many ratings of one star (first) to five stars (last). `average`: to two
+  decimals, `null` when there are no ratings.
+* `systems`: by the system of the device that sent the rating (the names of
+  `/v1/admin/platforms`), only those that have ratings.
+* `versions`: by system and app version, the most rated first, at most 30.
+* `issues`: all nine, in a fixed order (`cut`, `echo`, `silent`, `delay`, `noise`, `frozen`,
+  `blurry`, `dropped`, `slow`), with how often each was ticked.
+* `series`: one entry per day, oldest first.
+
+### GET /v1/admin/retention?weeks=12
+
+How many new accounts still use the service 7 and 30 days after they registered, by week
+of registration (Monday to Sunday, UTC), newest first; `weeks` 1 to 52. Computed at request
+time from what the server already holds (when each account was created, when any of its
+devices last connected, and the day's count of registrations); nothing is recorded for it.
+
+```json
+{"weeks": [{"from": "2026-11-23", "to": "2026-11-29", "registered": 26,
+            "eligible_7": 26, "retained_7": 8, "eligible_30": 0, "retained_30": 0}],
+ "total": {"registered": 195, "eligible_7": 80, "retained_7": 22, "eligible_30": 27, "retained_30": 6}}
+```
+
+* `registered`: the accounts registered that week, the ones deleted since included.
+* `eligible_7`: those of them registered on days that are more than 7 days old, so that
+  every account of the day has had its 7 days. `retained_7`: how many of those connected
+  7 days or more after they registered. The rate is `retained_7 / eligible_7`; with
+  `eligible_7` 0 it is too early to say. The same for 30.
+* An account that was deleted counts as registered and not retained.
+
+## Backup status
+
+The host's backup script (`/usr/local/sbin/dialog-backup`, run by `scripts/deploy-server.sh`
+and by cron) can publish its result for the overview. Suggested addition at the end of a
+successful run:
+
+```bash
+STATUS_DIR=/var/lib/dialog-backup-status          # mounted read-only into the container
+install -d -m 0755 "$STATUS_DIR"
+SIZE=$(stat -c %s "$BACKUP_FILE")                  # the archive just written
+printf '{"last_at":%s,"size_bytes":%s}\n' "$(date +%s%3N)" "$SIZE" > "$STATUS_DIR/status.json.tmp"
+chmod 0644 "$STATUS_DIR/status.json.tmp"           # readable by the container user (UID 65532)
+mv "$STATUS_DIR/status.json.tmp" "$STATUS_DIR/status.json"   # atomic replace
+```
+
+Mount the directory read-only into the server container (`docker-compose.yml` has this line
+commented out under `server.volumes`; enable it in the host's `docker-compose.override.yml`
+or uncomment it):
+
+```yaml
+      - /var/lib/dialog-backup-status:/run/backup-status:ro
+```
+
+and set `CHATAPP_BACKUP_STATUS_FILE=/run/backup-status/status.json` in `.env`. Mount the
+directory, not the file: the atomic `mv` replaces the file's inode, which a single-file bind
+mount would not follow.
+
+Likewise `scripts/deploy-server.sh` writes the deployed commit to
+`/srv/dialog/src/DEPLOYED_COMMIT`; mount it at `/app/DEPLOYED_COMMIT` (commented line in
+`docker-compose.yml`) or set `CHATAPP_COMMIT` to show it in the overview.
+
+## Database
+
+Migration `0016_admin.sql` adds `admin_settings`, `daily_stats` (backfilled),
+`accounts.ban_reason`, `spam_reports.reason/resolution/resolution_note`, and indexes on
+`accounts.created_at`, `devices.last_seen_at` and `spam_reports(resolved_at, updated_at)`.
+Migration `0018_blocked_usernames.sql` adds `blocked_usernames`.
+Migration `0019_activity_stats.sql` adds `accounts.stats_day`.
+Migration `0020_operator_statements.sql` adds `operator_badges` and `operator_notices`.
+
+## Testing
+
+* Unit tests (`cd server-rs && cargo test`): signature verification (valid, wrong key,
+  wrong signer, stale timestamp, replayed nonce, tampered body/path/query/method/timestamp,
+  malformed headers, the worked example), settings validation, log sanitizing, counters.
+* Against a running server with a throw-away database and
+  `CHATAPP_ADMIN_PUBLIC_KEYS=A6EHv/POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg=`,
+  `CHATAPP_REGISTRATION_POW_BITS=0`: `python3 server-rs/tools/admin_smoke.py http://127.0.0.1:8097`
+  (registers accounts, reports, bans, logs out, changes and restores settings).
+* End to end (`scripts/test-e2e.sh --test e2e_platforms`, `--test e2e_admin_accounts`): the
+  platform statistics, the filters and systems of the account list, the group statistics.
