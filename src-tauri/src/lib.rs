@@ -13,13 +13,18 @@ use ed25519_dalek::SigningKey;
 use serde::{Deserialize, Serialize};
 use tauri::{Manager, RunEvent, State};
 
-/// No server until the admin enters the address of theirs (setup and unlock screens).
-pub const DEFAULT_SERVER_URL: &str = "";
+/// The official Dialog server: the one the app starts with. An admin of another server enters
+/// its address (setup and unlock screens, settings); that address is kept next to this one,
+/// so switching between the two never loses either.
+pub const DEFAULT_SERVER_URL: &str = "https://chat.dialog.pm";
 const CONFIG_FILE: &str = "config.json";
 
 struct Inner {
     data_dir: PathBuf,
     server_url: String,
+    /// The last address entered that is not the official one ("" when none): kept while the
+    /// official server is the one in use.
+    other_server_url: String,
     /// Present only while unlocked. `SigningKey` zeroizes its secret on drop.
     key: Option<SigningKey>,
 }
@@ -32,6 +37,8 @@ pub struct AdminState {
 #[derive(Serialize, Deserialize, Default)]
 struct Config {
     server_url: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    other_server_url: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -40,6 +47,9 @@ pub struct Status {
     unlocked: bool,
     public_key: Option<String>,
     server_url: String,
+    default_server_url: &'static str,
+    /// The admin's own server, when one was entered ("" when none).
+    other_server_url: String,
 }
 
 #[derive(Serialize)]
@@ -96,6 +106,19 @@ fn save_config(dir: &Path, cfg: &Config) -> CmdResult<()> {
     write_private(&dir.join(CONFIG_FILE), &serde_json::to_vec_pretty(cfg).map_err(|e| e.to_string())?)
 }
 
+/// The server in use and the admin's other server ("" when none) of a saved configuration.
+/// A configuration written before the two were kept apart has only the one in use: when it
+/// is not the official server, it is also the other one.
+fn servers_of(cfg: &Config) -> (String, String) {
+    let valid = |u: &Option<String>| u.as_deref().and_then(|u| normalize_server_url(u).ok());
+    let current = valid(&cfg.server_url).unwrap_or_else(|| DEFAULT_SERVER_URL.to_string());
+    let other = valid(&cfg.other_server_url)
+        .or_else(|| Some(current.clone()))
+        .filter(|o| o != DEFAULT_SERVER_URL)
+        .unwrap_or_default();
+    (current, other)
+}
+
 /// Accepts `https://host[:port]`, or plain http only for localhost / 127.0.0.1 / [::1].
 /// Returns the normalized origin without a trailing slash.
 pub fn normalize_server_url(input: &str) -> CmdResult<String> {
@@ -147,6 +170,8 @@ fn admin_status(state: State<'_, AdminState>) -> CmdResult<Status> {
             .map(keyfile::public_key_b64)
             .or_else(|| file.map(|f| f.public_key)),
         server_url: inner.server_url.clone(),
+        default_server_url: DEFAULT_SERVER_URL,
+        other_server_url: inner.other_server_url.clone(),
     })
 }
 
@@ -218,8 +243,14 @@ fn admin_reset_key(state: State<'_, AdminState>) -> CmdResult<()> {
 fn admin_set_server(state: State<'_, AdminState>, url: String) -> CmdResult<String> {
     let url = normalize_server_url(&url)?;
     let mut inner = state.inner.lock().map_err(|_| "poisoned")?;
-    save_config(&inner.data_dir, &Config { server_url: Some(url.clone()) })?;
+    // Choosing the official server keeps the other address; a new other address replaces it.
+    let other = if url == DEFAULT_SERVER_URL { inner.other_server_url.clone() } else { url.clone() };
+    save_config(
+        &inner.data_dir,
+        &Config { server_url: Some(url.clone()), other_server_url: Some(other.clone()).filter(|o| !o.is_empty()) },
+    )?;
     inner.server_url = url.clone();
+    inner.other_server_url = other;
     Ok(url)
 }
 
@@ -325,11 +356,8 @@ pub fn run() {
                 None => app.path().app_data_dir()?,
             };
             let cfg = load_config(&data_dir);
-            let server_url = cfg
-                .server_url
-                .and_then(|u| normalize_server_url(&u).ok())
-                .unwrap_or_else(|| DEFAULT_SERVER_URL.to_string());
-            app.manage(AdminState { inner: Mutex::new(Inner { data_dir, server_url, key: None }), http });
+            let (server_url, other_server_url) = servers_of(&cfg);
+            app.manage(AdminState { inner: Mutex::new(Inner { data_dir, server_url, other_server_url, key: None }), http });
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -361,6 +389,22 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_other_server_is_kept() {
+        let cfg = |a: Option<&str>, b: Option<&str>| Config { server_url: a.map(str::to_string), other_server_url: b.map(str::to_string) };
+        // Nothing saved: the official server, and no other.
+        assert_eq!(servers_of(&cfg(None, None)), (DEFAULT_SERVER_URL.to_string(), String::new()));
+        // An older configuration with a server of the admin's own.
+        assert_eq!(servers_of(&cfg(Some("https://my.example.org"), None)), ("https://my.example.org".into(), "https://my.example.org".into()));
+        // Back on the official server, the other one is still there.
+        assert_eq!(
+            servers_of(&cfg(Some(DEFAULT_SERVER_URL), Some("https://my.example.org/"))),
+            (DEFAULT_SERVER_URL.to_string(), "https://my.example.org".into())
+        );
+        assert_eq!(servers_of(&cfg(Some("nonsense"), Some("also nonsense"))), (DEFAULT_SERVER_URL.to_string(), String::new()));
+        assert_eq!(normalize_server_url(DEFAULT_SERVER_URL).unwrap(), DEFAULT_SERVER_URL);
+    }
 
     #[test]
     fn server_urls() {

@@ -57,10 +57,16 @@
     "step3": "Restart the server so it reads the new variable:",
     "step4": "Come back here and press Refresh."
   },
+  "server": {
+    "label": "Server",
+    "official": "official server",
+    "change": "Change",
+    "officialOption": "The official Dialog server",
+    "otherOption": "Another server (yours)"
+  },
   "unlock": {
     "title": "Unlock",
     "body": "Enter the password of your admin key.",
-    "serverHint": "The server to manage. You can change it here: the same key works with any server that lists its public key.",
     "submit": "Unlock",
     "keyFingerprint": "Key"
   },

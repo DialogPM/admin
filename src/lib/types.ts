@@ -7,6 +7,10 @@ export interface AdminStatus {
   unlocked: boolean;
   public_key: string | null;
   server_url: string;
+  /** The official server, which the app starts with. */
+  default_server_url: string;
+  /** The admin's own server, kept while the official one is in use ("" when none). */
+  other_server_url: string;
 }
 
 export interface RawResponse {

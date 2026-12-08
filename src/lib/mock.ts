@@ -25,7 +25,10 @@ interface Persisted {
   publicKey: string | null;
   password: string | null;
   serverUrl: string;
+  otherUrl?: string;
 }
+
+const OFFICIAL_SERVER = "https://chat.dialog.pm";
 
 function loadPersisted(): Persisted {
   try {
@@ -34,7 +37,7 @@ function loadPersisted(): Persisted {
   } catch {
     /* ignore */
   }
-  return { publicKey: null, password: null, serverUrl: "https://chat.example.org" };
+  return { publicKey: null, password: null, serverUrl: OFFICIAL_SERVER };
 }
 
 let persisted = loadPersisted();
@@ -714,7 +717,10 @@ function route(method: Method, path: string, body: unknown): RawResponse {
 export const mockBackend: Backend = {
   async status(): Promise<AdminStatus> {
     await delay(60);
-    return { has_key: !!persisted.publicKey, unlocked, public_key: persisted.publicKey, server_url: persisted.serverUrl };
+    return { has_key: !!persisted.publicKey, unlocked, public_key: persisted.publicKey, server_url: persisted.serverUrl,
+      default_server_url: OFFICIAL_SERVER,
+      other_server_url: persisted.otherUrl ?? (persisted.serverUrl !== OFFICIAL_SERVER ? persisted.serverUrl : ""),
+    };
   },
   async createKey(password) {
     await delay(700);
@@ -757,7 +763,7 @@ export const mockBackend: Backend = {
     const local = ["localhost", "127.0.0.1", "[::1]"].includes(u.hostname);
     if (u.protocol !== "https:" && !(u.protocol === "http:" && local)) throw "https_required";
     if (u.pathname !== "/" || u.search || u.hash || u.username) throw "url_path_not_allowed";
-    persisted = { ...persisted, serverUrl: u.origin };
+    persisted = { ...persisted, serverUrl: u.origin, otherUrl: u.origin === OFFICIAL_SERVER ? persisted.otherUrl : u.origin };
     persist();
     return u.origin;
   },

@@ -1,5 +1,5 @@
-import { ActionIcon, Alert, Button, Code, CopyButton, Group, Loader, Text, Tooltip } from "@mantine/core";
-import type { ReactNode } from "react";
+import { ActionIcon, Alert, Button, Code, CopyButton, Group, Loader, Radio, Stack, Text, TextInput, Tooltip } from "@mantine/core";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { AdminError } from "../lib/api";
 import { useNow } from "../lib/hooks";
@@ -252,5 +252,77 @@ export function PasswordStrength({ value, problems }: { value: string; problems:
         </ul>
       )}
     </div>
+  );
+}
+
+const host = (url: string) => url.replace(/^https?:\/\//, "");
+
+/** The server to manage: the official one unless the admin chooses "Change" and enters the
+ *  address of another. `value` is the address that will be used; the other address stays
+ *  saved in the app whichever of the two is chosen. */
+export function ServerChoice({
+  value,
+  onChange,
+  error,
+}: {
+  value: string;
+  onChange: (url: string) => void;
+  error?: string | null;
+}) {
+  const { t } = useTranslation();
+  const official = useSession((s) => s.status?.default_server_url) ?? "";
+  const saved = useSession((s) => s.status?.other_server_url) ?? "";
+  const [open, setOpen] = useState(false);
+  const [other, setOther] = useState(saved || (value !== official ? value : ""));
+  const useOther = value !== official;
+
+  if (!open && !error) {
+    return (
+      <div>
+        <div className="field-label">{t("server.label")}</div>
+        <Group gap="sm" justify="space-between" wrap="nowrap">
+          <Text size="sm" className="mono" style={{ wordBreak: "break-all" }}>
+            {host(value)}
+            {!useOther && (
+              <Text span size="xs" c="dimmed" ml={8} style={{ fontFamily: "var(--mantine-font-family)" }}>
+                {t("server.official")}
+              </Text>
+            )}
+          </Text>
+          <Button variant="subtle" size="compact-sm" onClick={() => setOpen(true)}>
+            {t("server.change")}
+          </Button>
+        </Group>
+      </div>
+    );
+  }
+
+  return (
+    <Radio.Group
+      label={t("server.label")}
+      value={useOther ? "other" : "official"}
+      onChange={(v) => onChange(v === "official" ? official : other)}
+    >
+      <Stack gap="xs" mt={6}>
+        <Radio value="official" label={`${t("server.officialOption")} (${host(official)})`} />
+        <Radio value="other" label={t("server.otherOption")} />
+        {useOther && (
+          <TextInput
+            aria-label={t("server.otherOption")}
+            description={t("setup.serverHint")}
+            placeholder="https://chat.example.org"
+            value={other}
+            onChange={(e) => {
+              setOther(e.currentTarget.value);
+              onChange(e.currentTarget.value);
+            }}
+            error={error ?? undefined}
+            spellCheck={false}
+            autoCapitalize="off"
+            autoFocus
+          />
+        )}
+      </Stack>
+    </Radio.Group>
   );
 }

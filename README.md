@@ -39,7 +39,8 @@ the installer ("More info", then "Run anyway").
 
 ## Connect it to your server
 
-1. Open the app, enter the address of your server (`https://chat.example.org`) and choose a
+1. Open the app. It starts on the official Dialog server: press **Change**, choose "Another
+   server" and enter the address of yours (`https://chat.example.org`). Then choose a
    password. The app creates the key and shows its **public key**.
 2. On the server, add that public key to `.env` and restart the server:
 
@@ -52,8 +53,8 @@ the installer ("More info", then "Run anyway").
    address of the server answers 404, as if it did not exist.
 3. Back in the app, continue. From now on it asks for the password when it starts.
 
-The address of the server can be changed on the unlock screen and in the app's settings: the
-same key works with every server that lists its public key.
+The server can be changed on the unlock screen and in the app's settings, and the address
+you entered stays saved. The same key works with every server that lists its public key.
 
 ## The API
 

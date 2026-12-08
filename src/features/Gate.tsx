@@ -1,9 +1,9 @@
 // First run (create the key) and later runs (unlock it with the password).
-import { Alert, Button, PasswordInput, Stack, Text, TextInput } from "@mantine/core";
+import { Alert, Button, PasswordInput, Stack, Text } from "@mantine/core";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "../components/Icon";
-import { KeyInstructions, PasswordStrength } from "../components/ui";
+import { KeyInstructions, PasswordStrength, ServerChoice } from "../components/ui";
 import { backend, USE_MOCK } from "../lib/api";
 import { localError } from "../lib/errors";
 import { usePasswordPair } from "../lib/password";
@@ -93,16 +93,7 @@ export function SetupScreen() {
             <li>{t("setup.point2")}</li>
             <li>{t("setup.point3")}</li>
           </ul>
-          <TextInput
-            label={t("setup.server")}
-            description={t("setup.serverHint")}
-            placeholder="https://chat.example.org"
-            value={server}
-            onChange={(e) => setServer(e.currentTarget.value)}
-            spellCheck={false}
-            autoCapitalize="off"
-            required
-          />
+          <ServerChoice value={server} onChange={setServer} />
           <PasswordInput
             label={t("setup.password")}
             description={t("setup.passwordHint")}
@@ -143,7 +134,11 @@ export function UnlockScreen() {
   const refresh = useSession((s) => s.refreshStatus);
   const [password, setPassword] = useState("");
   // The same key works with any server that lists its public key: the server can be changed here.
-  const [server, setServer] = useState(status?.server_url ?? "");
+  const [server, setServerValue] = useState(status?.server_url ?? "");
+  const setServer = (url: string) => {
+    setServerValue(url);
+    setServerError(null);
+  };
   const [serverError, setServerError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -157,7 +152,7 @@ export function UnlockScreen() {
     try {
       if (server.trim() !== status?.server_url) {
         try {
-          setServer(await backend.setServer(server));
+          setServerValue(await backend.setServer(server));
         } catch (err) {
           setServerError(localError(t, err));
           return;
@@ -183,16 +178,7 @@ export function UnlockScreen() {
               {t("unlock.body")}
             </Text>
           </div>
-          <TextInput
-            label={t("setup.server")}
-            description={t("unlock.serverHint")}
-            placeholder="https://chat.example.org"
-            value={server}
-            onChange={(e) => setServer(e.currentTarget.value)}
-            error={serverError ?? undefined}
-            spellCheck={false}
-            autoCapitalize="off"
-          />
+          <ServerChoice value={server} onChange={setServer} error={serverError} />
           <PasswordInput
             label={t("setup.password")}
             value={password}

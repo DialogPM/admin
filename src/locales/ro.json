@@ -57,10 +57,16 @@
     "step3": "Repornește serverul ca să citească noua variabilă:",
     "step4": "Revino aici și apasă Reîmprospătează."
   },
+  "server": {
+    "label": "Server",
+    "official": "serverul oficial",
+    "change": "Schimbă",
+    "officialOption": "Serverul oficial Dialog",
+    "otherOption": "Alt server (al tău)"
+  },
   "unlock": {
     "title": "Deblochează",
     "body": "Introdu parola cheii tale de admin.",
-    "serverHint": "Serverul pe care îl administrezi. Îl poți schimba aici: aceeași cheie merge cu orice server care are trecută cheia ei publică.",
     "submit": "Deblochează",
     "keyFingerprint": "Cheie"
   },

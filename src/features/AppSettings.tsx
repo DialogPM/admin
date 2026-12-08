@@ -1,10 +1,10 @@
-import { Alert, Button, Group, Modal, PasswordInput, SegmentedControl, Stack, Text, TextInput } from "@mantine/core";
+import { Alert, Button, Group, Modal, PasswordInput, SegmentedControl, Stack, Text } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "../components/Icon";
-import { Card, Copyable, KeyInstructions, PageHeader, PasswordStrength } from "../components/ui";
+import { Card, Copyable, KeyInstructions, PageHeader, PasswordStrength, ServerChoice } from "../components/ui";
 import { setLanguage, type LanguageCode } from "../i18n";
 import { backend } from "../lib/api";
 import { useAppearance, type ThemePref } from "../lib/appearance";
@@ -82,16 +82,16 @@ export function AppSettings() {
       <Card title={t("app.server")} icon="server">
         <form onSubmit={(e) => void saveServer(e)}>
           <Group align="flex-end" gap="sm">
-            <TextInput
-              style={{ flex: 1, minWidth: 260 }}
-              value={server}
-              onChange={(e) => setServer(e.currentTarget.value)}
-              error={serverErr ?? undefined}
-              description={t("setup.serverHint")}
-              spellCheck={false}
-              autoCapitalize="off"
-              aria-label={t("app.server")}
-            />
+            <div style={{ flex: 1, minWidth: 260 }}>
+              <ServerChoice
+                value={server}
+                onChange={(url) => {
+                  setServer(url);
+                  setServerErr(null);
+                }}
+                error={serverErr}
+              />
+            </div>
             <Button type="submit" disabled={!server || server === status?.server_url}>
               {t("common.save")}
             </Button>
