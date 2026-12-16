@@ -21,7 +21,7 @@ function Shell({ children }: { children: ReactNode }) {
             <div className="gate-title">Dialog Admin</div>
             <div className="gate-sub">{t("gate.tagline")}</div>
           </div>
-          <div style={{ marginLeft: "auto" }}>
+          <div style={{ marginInlineStart: "auto" }}>
             <LanguageSwitch compact />
           </div>
         </div>

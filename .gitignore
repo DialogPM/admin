@@ -2,5 +2,5 @@ node_modules
 dist
 *.local
 .vite
-src-tauri/gen
+src-tauri/gen/schemas
 target

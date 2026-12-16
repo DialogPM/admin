@@ -127,15 +127,15 @@ function CountriesTable({ c }: { c: Countries }) {
   const total = c.items.reduce((a, i) => a + i.active_days, 0);
   return (
     <>
-      <Table verticalSpacing="xs">
+      <Table className="stack" verticalSpacing="xs">
         <Table.Thead>
           <Table.Tr>
             <Table.Th>{t("dash.country")}</Table.Th>
             <Table.Th w="34%" />
-            <Table.Th ta="right">{t("dash.share")}</Table.Th>
-            <Table.Th ta="right">{t("dash.activeToday")}</Table.Th>
-            <Table.Th ta="right">{t("dash.activeAvg")}</Table.Th>
-            <Table.Th ta="right">{t("dash.newAccounts")}</Table.Th>
+            <Table.Th ta="end">{t("dash.share")}</Table.Th>
+            <Table.Th ta="end">{t("dash.activeToday")}</Table.Th>
+            <Table.Th ta="end">{t("dash.activeAvg")}</Table.Th>
+            <Table.Th ta="end">{t("dash.newAccounts")}</Table.Th>
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
@@ -147,12 +147,12 @@ function CountriesTable({ c }: { c: Countries }) {
                   <i style={{ width: `${(i.active_days / max) * 100}%` }} />
                 </div>
               </Table.Td>
-              <Table.Td ta="right">{total ? `${fmtNum((i.active_days / total) * 100, 1)}%` : DASH}</Table.Td>
-              <Table.Td ta="right" fw={600}>
+              <Table.Td ta="end">{total ? `${fmtNum((i.active_days / total) * 100, 1)}%` : DASH}</Table.Td>
+              <Table.Td ta="end" fw={600}>
                 {fmtNum(i.active_today)}
               </Table.Td>
-              <Table.Td ta="right">{fmtNum(i.active_days / c.days, 1)}</Table.Td>
-              <Table.Td ta="right">{fmtNum(i.registrations)}</Table.Td>
+              <Table.Td ta="end">{fmtNum(i.active_days / c.days, 1)}</Table.Td>
+              <Table.Td ta="end">{fmtNum(i.registrations)}</Table.Td>
             </Table.Tr>
           ))}
         </Table.Tbody>
@@ -180,7 +180,7 @@ function RetentionView({ r }: { r: Retention }) {
   const cell = (kept: number, eligible: number, registered: number) => {
     if (eligible <= 0)
       return (
-        <Table.Td ta="right" c="dimmed">
+        <Table.Td ta="end" c="dimmed">
           {DASH}{" "}
           <Text span size="xs">
             {t("dash.ret.tooEarly")}
@@ -189,7 +189,7 @@ function RetentionView({ r }: { r: Retention }) {
       );
     const partial = eligible < registered;
     return (
-      <Table.Td ta="right" title={partial ? t("dash.ret.partialHint", { x: fmtNum(eligible), y: fmtNum(registered) }) : undefined}>
+      <Table.Td ta="end" title={partial ? t("dash.ret.partialHint", { x: fmtNum(eligible), y: fmtNum(registered) }) : undefined}>
         <Text span inherit fw={600} c={partial ? "dimmed" : undefined}>
           {share(kept, eligible)}
         </Text>{" "}
@@ -214,9 +214,9 @@ function RetentionView({ r }: { r: Retention }) {
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{t("dash.ret.week")}</Table.Th>
-              <Table.Th ta="right">{t("dash.ret.newAccounts")}</Table.Th>
-              <Table.Th ta="right">{t("dash.ret.col7")}</Table.Th>
-              <Table.Th ta="right">{t("dash.ret.col30")}</Table.Th>
+              <Table.Th ta="end">{t("dash.ret.newAccounts")}</Table.Th>
+              <Table.Th ta="end">{t("dash.ret.col7")}</Table.Th>
+              <Table.Th ta="end">{t("dash.ret.col30")}</Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
@@ -225,7 +225,7 @@ function RetentionView({ r }: { r: Retention }) {
                 <Table.Td style={{ whiteSpace: "nowrap" }}>
                   {fmtDay(w.from)} – {fmtDay(w.to)}
                 </Table.Td>
-                <Table.Td ta="right">{fmtNum(w.registered)}</Table.Td>
+                <Table.Td ta="end">{fmtNum(w.registered)}</Table.Td>
                 {cell(w.retained_7, w.eligible_7, w.registered)}
                 {cell(w.retained_30, w.eligible_30, w.registered)}
               </Table.Tr>
@@ -265,9 +265,9 @@ function GroupsView({ g }: { g: Groups }) {
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{t("dash.groupKind")}</Table.Th>
-              <Table.Th ta="right">{t("dash.groupsTotal")}</Table.Th>
+              <Table.Th ta="end">{t("dash.groupsTotal")}</Table.Th>
               {sizes.map((s) => (
-                <Table.Th key={s.min} ta="right">
+                <Table.Th key={s.min} ta="end">
                   {sizeLabel(s)}
                 </Table.Th>
               ))}
@@ -277,11 +277,11 @@ function GroupsView({ g }: { g: Groups }) {
             {kinds.map((k) => (
               <Table.Tr key={k.kind}>
                 <Table.Td>{t(`dash.groupKindName.${k.kind}`)}</Table.Td>
-                <Table.Td ta="right" fw={600}>
+                <Table.Td ta="end" fw={600}>
                   {fmtNum(k.total)}
                 </Table.Td>
                 {k.sizes.map((s) => (
-                  <Table.Td key={s.min} ta="right">
+                  <Table.Td key={s.min} ta="end">
                     {fmtNum(s.groups)}
                   </Table.Td>
                 ))}
@@ -313,16 +313,16 @@ function CountrySystems({ c }: { c: Countries }) {
       <div className="chart-head">
         <span>{t("dash.countrySystems")}</span>
       </div>
-      <Table verticalSpacing="xs">
+      <Table className="stack" verticalSpacing="xs">
         <Table.Thead>
           <Table.Tr>
             <Table.Th>{t("dash.country")}</Table.Th>
             {cols.map((s) => (
-              <Table.Th key={s} ta="right">
+              <Table.Th key={s} ta="end">
                 {t(`acc.system.${s}`)}
               </Table.Th>
             ))}
-            <Table.Th ta="right">{t("dash.countrySystemsTotal")}</Table.Th>
+            <Table.Th ta="end">{t("dash.countrySystemsTotal")}</Table.Th>
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
@@ -332,12 +332,12 @@ function CountrySystems({ c }: { c: Countries }) {
               {cols.map((s) => {
                 const n = r.systems[s] ?? 0;
                 return (
-                  <Table.Td key={s} ta="right" c={n ? undefined : "dimmed"} title={fmtNum(n)}>
+                  <Table.Td key={s} ta="end" c={n ? undefined : "dimmed"} title={fmtNum(n)}>
                     {n ? `${fmtNum((n / r.total) * 100, 0)}%` : DASH}
                   </Table.Td>
                 );
               })}
-              <Table.Td ta="right" fw={600}>
+              <Table.Td ta="end" fw={600}>
                 {fmtNum(r.total)}
               </Table.Td>
             </Table.Tr>
@@ -381,16 +381,16 @@ function PlatformsTable({ p }: { p: Platforms }) {
       {linked === 0 ? (
         <Empty text={t("dash.platformsEmpty")} icon="info" />
       ) : (
-        <Table verticalSpacing="xs">
+        <Table className="stack" verticalSpacing="xs">
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{t("dash.platform")}</Table.Th>
               <Table.Th w="30%" />
-              <Table.Th ta="right">{t("dash.platformActive")}</Table.Th>
-              <Table.Th ta="right">{t("dash.share")}</Table.Th>
-              <Table.Th ta="right">{t("dash.platformNew")}</Table.Th>
-              <Table.Th ta="right">{t("dash.share")}</Table.Th>
-              <Table.Th ta="right">{t("dash.platformDevices")}</Table.Th>
+              <Table.Th ta="end">{t("dash.platformActive")}</Table.Th>
+              <Table.Th ta="end">{t("dash.share")}</Table.Th>
+              <Table.Th ta="end">{t("dash.platformNew")}</Table.Th>
+              <Table.Th ta="end">{t("dash.share")}</Table.Th>
+              <Table.Th ta="end">{t("dash.platformDevices")}</Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
@@ -402,15 +402,15 @@ function PlatformsTable({ p }: { p: Platforms }) {
                     <i style={{ width: `${(i.active_accounts / max) * 100}%` }} />
                   </div>
                 </Table.Td>
-                <Table.Td ta="right" fw={600}>
+                <Table.Td ta="end" fw={600}>
                   {fmtNum(i.active_accounts)}
                 </Table.Td>
-                <Table.Td ta="right">{share(i.active_accounts, active)}</Table.Td>
-                <Table.Td ta="right" fw={600}>
+                <Table.Td ta="end">{share(i.active_accounts, active)}</Table.Td>
+                <Table.Td ta="end" fw={600}>
                   {fmtNum(i.new_devices)}
                 </Table.Td>
-                <Table.Td ta="right">{share(i.new_devices, fresh)}</Table.Td>
-                <Table.Td ta="right">{fmtNum(i.devices)}</Table.Td>
+                <Table.Td ta="end">{share(i.new_devices, fresh)}</Table.Td>
+                <Table.Td ta="end">{fmtNum(i.devices)}</Table.Td>
               </Table.Tr>
             ))}
           </Table.Tbody>
@@ -418,11 +418,11 @@ function PlatformsTable({ p }: { p: Platforms }) {
             <Table.Tr>
               <Table.Th>{t("dash.platformTotal")}</Table.Th>
               <Table.Th />
-              <Table.Th ta="right">{fmtNum(active)}</Table.Th>
+              <Table.Th ta="end">{fmtNum(active)}</Table.Th>
               <Table.Th />
-              <Table.Th ta="right">{fmtNum(fresh)}</Table.Th>
+              <Table.Th ta="end">{fmtNum(fresh)}</Table.Th>
               <Table.Th />
-              <Table.Th ta="right">{fmtNum(linked)}</Table.Th>
+              <Table.Th ta="end">{fmtNum(linked)}</Table.Th>
             </Table.Tr>
           </Table.Tfoot>
         </Table>

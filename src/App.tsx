@@ -1,6 +1,6 @@
 import { UpdateBanner } from "./components/ui";
 import { Loader, Tooltip, UnstyledButton } from "@mantine/core";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon, type IconName } from "./components/Icon";
 import { AccountDrawer, Accounts } from "./features/Accounts";
@@ -16,6 +16,7 @@ import { Bots } from "./features/Bots";
 import { Usernames } from "./features/Usernames";
 import { backend, USE_MOCK } from "./lib/api";
 import { useAppearance } from "./lib/appearance";
+import { useStackedTableLabels } from "./lib/hooks";
 import { useSession, type Page } from "./lib/session";
 
 const NAV: { page: Page; icon: IconName }[] = [
@@ -60,29 +61,62 @@ function Shell() {
   const scheme = useAppearance((s) => s.scheme);
   const setTheme = useAppearance((s) => s.setTheme);
 
+  useStackedTableLabels();
+  // Phones: the sidebar is a drawer opened from the top bar.
+  const [navOpen, setNavOpen] = useState(false);
+  useEffect(() => {
+    if (!navOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setNavOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [navOpen]);
+  const go = (p: Page) => {
+    setPage(p);
+    setNavOpen(false);
+  };
+
   const lock = async () => {
     await backend.lock();
     await refresh();
   };
 
   const navItem = (p: Page, icon: IconName) => (
-    <UnstyledButton key={p} className={`nav-item${page === p ? " active" : ""}`} onClick={() => setPage(p)} aria-current={page === p ? "page" : undefined}>
+    <UnstyledButton key={p} className={`nav-item${page === p ? " active" : ""}`} onClick={() => go(p)} aria-current={page === p ? "page" : undefined}>
       <Icon name={icon} size={19} />
       <span>{t(`nav.${p}`)}</span>
     </UnstyledButton>
   );
 
   return (
-    <div className="shell">
-      <aside className="sidebar">
+    <div className={`shell${navOpen ? " nav-open" : ""}`}>
+      <header className="topbar">
+        <UnstyledButton className="icon-btn" onClick={() => setNavOpen(true)} aria-label={t("app.menu")} aria-expanded={navOpen} aria-controls="sidebar">
+          <Icon name="menu" size={22} />
+        </UnstyledButton>
+        <img src="/icon.svg" alt="" width={28} height={28} style={{ borderRadius: 8 }} />
+        <div className="topbar-title" title={status?.server_url}>
+          {status?.server_url.replace(/^https?:\/\//, "")}
+        </div>
+        {USE_MOCK && <div className="mock-badge">{t("gate.mockShort")}</div>}
+        <UnstyledButton className="icon-btn" onClick={() => void lock()} aria-label={t("app.lockNow")}>
+          <Icon name="lock" size={20} />
+        </UnstyledButton>
+      </header>
+      <div className="nav-backdrop" onClick={() => setNavOpen(false)} aria-hidden />
+      <aside className="sidebar" id="sidebar">
         <div className="brand">
           <img src="/icon.svg" alt="" width={34} height={34} />
-          <div style={{ minWidth: 0 }}>
+          <div className="brand-text">
             <div className="brand-name">Dialog Admin</div>
             <div className="brand-server" title={status?.server_url}>
               {status?.server_url.replace(/^https?:\/\//, "")}
             </div>
           </div>
+          <UnstyledButton className="icon-btn nav-close" onClick={() => setNavOpen(false)} aria-label={t("common.close")}>
+            <Icon name="x" size={20} />
+          </UnstyledButton>
         </div>
         <nav className="nav">{NAV.map((n) => navItem(n.page, n.icon))}</nav>
         <div className="nav-bottom">

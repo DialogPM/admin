@@ -81,6 +81,23 @@ pnpm tauri build        # installers in target/release/bundle/
 pnpm dev:mock           # the interface in a browser, with made-up data and no server
 ```
 
+### On an Android phone
+
+The panel also fits a phone's screen, and the same code builds as an Android app. There is no
+Android file in the releases yet: build it yourself, with the Android SDK and NDK installed
+and a JDK 21 as `JAVA_HOME`.
+
+```
+pnpm tauri android build --apk --target aarch64            # release package, unsigned
+pnpm tauri android build --debug --apk --target aarch64    # installs as it is, for trying out
+```
+
+The packages are in `src-tauri/gen/android/app/build/outputs/`. A release package has to be
+signed before a phone installs it: put a `keystore.properties` with `keyAlias`, `password` and
+`storeFile` in `src-tauri/gen/android/` and the build signs it. The admin key is kept as on a
+computer: sealed with your password, in the app's private storage, and left out of backups.
+The Android app does not update itself.
+
 ## License
 
 AGPL-3.0-only, see [LICENSE](LICENSE). Offered as it is; requests are welcome as issues and

@@ -596,6 +596,7 @@
     "auto": "Automată",
     "language": "Limbă",
     "toggleTheme": "Luminos / întunecat",
+    "menu": "Meniu",
     "about": "Despre",
     "keySecurity": "Cererile sunt semnate cu Ed25519 în stratul nativ al aplicației; interfața nu are niciodată acces la cheia privată."
   },

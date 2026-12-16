@@ -79,13 +79,13 @@ export function Moderation() {
       {q.data && q.data.items.length > 0 && (
         <div className="card table-card">
           <Table.ScrollContainer minWidth={820}>
-            <Table verticalSpacing="sm" highlightOnHover>
+            <Table className="stack" verticalSpacing="sm" highlightOnHover>
               <Table.Thead>
                 <Table.Tr>
                   <Table.Th>{t("mod.date")}</Table.Th>
                   <Table.Th>{t("mod.reported")}</Table.Th>
                   <Table.Th>{t("mod.reason")}</Table.Th>
-                  <Table.Th ta="right">{t("mod.messages")}</Table.Th>
+                  <Table.Th ta="end">{t("mod.messages")}</Table.Th>
                   <Table.Th>{t("mod.reporter")}</Table.Th>
                   <Table.Th>{t("mod.status")}</Table.Th>
                   <Table.Th />
@@ -115,7 +115,7 @@ export function Moderation() {
                     <Table.Td>
                       <span className="pill tone-neutral">{r.reason ? t(`mod.reasons.${r.reason}`, { defaultValue: r.reason }) : "—"}</span>
                     </Table.Td>
-                    <Table.Td ta="right">{fmtNum(r.envelope_count)}</Table.Td>
+                    <Table.Td ta="end">{fmtNum(r.envelope_count)}</Table.Td>
                     <Table.Td>
                       {r.reporter_account_id ? (
                         <Anchor component="button" className="mono" size="sm" onClick={() => openAccount(r.reporter_account_id)}>

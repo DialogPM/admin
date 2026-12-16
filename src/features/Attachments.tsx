@@ -71,7 +71,7 @@ export function Attachments() {
     setPage(1);
   };
   const sortHead = (s: Sort, label: string, right = false) => (
-    <Table.Th ta={right ? "right" : undefined} aria-sort={sort === s ? (desc ? "descending" : "ascending") : undefined}>
+    <Table.Th ta={right ? "end" : undefined} aria-sort={sort === s ? (desc ? "descending" : "ascending") : undefined}>
       <UnstyledButton onClick={() => sortBy(s)} fw={600} fz="inherit" c="inherit" title={t("att.sortHint")}>
         {label} {sort === s ? (desc ? "↓" : "↑") : "↕"}
       </UnstyledButton>
@@ -141,20 +141,20 @@ export function Attachments() {
               <Table.Thead>
                 <Table.Tr>
                   <Table.Th>{t("att.size")}</Table.Th>
-                  <Table.Th ta="right">{t("att.fileCount")}</Table.Th>
-                  <Table.Th ta="right">{t("att.space")}</Table.Th>
-                  <Table.Th ta="right">{t("att.share")}</Table.Th>
+                  <Table.Th ta="end">{t("att.fileCount")}</Table.Th>
+                  <Table.Th ta="end">{t("att.space")}</Table.Th>
+                  <Table.Th ta="end">{t("att.share")}</Table.Th>
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>
                 {s.sizes.map((r) => (
                   <Table.Tr key={r.from}>
                     <Table.Td>{sizeLabel(r)}</Table.Td>
-                    <Table.Td ta="right">{fmtNum(r.files)}</Table.Td>
-                    <Table.Td ta="right" fw={600}>
+                    <Table.Td ta="end">{fmtNum(r.files)}</Table.Td>
+                    <Table.Td ta="end" fw={600}>
                       {fmtBytes(r.bytes)}
                     </Table.Td>
-                    <Table.Td ta="right" c={r.bytes ? undefined : "dimmed"}>
+                    <Table.Td ta="end" c={r.bytes ? undefined : "dimmed"}>
                       {s.stored.bytes ? `${fmtNum((r.bytes / s.stored.bytes) * 100, 0)}%` : DASH}
                     </Table.Td>
                   </Table.Tr>
@@ -171,14 +171,14 @@ export function Attachments() {
         {accounts.data && accounts.data.items.length === 0 && <Empty text={t("att.none")} icon="file" />}
         {accounts.data && accounts.data.items.length > 0 && (
           <Table.ScrollContainer minWidth={760}>
-            <Table verticalSpacing="xs" highlightOnHover>
+            <Table className="stack" verticalSpacing="xs" highlightOnHover>
               <Table.Thead>
                 <Table.Tr>
                   <Table.Th>{t("att.account")}</Table.Th>
                   <Table.Th>{t("acc.username")}</Table.Th>
-                  <Table.Th ta="right">{t("att.fileCount")}</Table.Th>
-                  <Table.Th ta="right">{t("att.space")}</Table.Th>
-                  <Table.Th ta="right">{t("att.largest")}</Table.Th>
+                  <Table.Th ta="end">{t("att.fileCount")}</Table.Th>
+                  <Table.Th ta="end">{t("att.space")}</Table.Th>
+                  <Table.Th ta="end">{t("att.largest")}</Table.Th>
                   <Table.Th>{t("att.first")}</Table.Th>
                   <Table.Th>{t("att.last")}</Table.Th>
                   <Table.Th />
@@ -193,14 +193,14 @@ export function Attachments() {
                       </Anchor>
                     </Table.Td>
                     <Table.Td>{a.username ? `@${a.username}` : DASH}</Table.Td>
-                    <Table.Td ta="right">{fmtNum(a.files)}</Table.Td>
-                    <Table.Td ta="right" fw={600}>
+                    <Table.Td ta="end">{fmtNum(a.files)}</Table.Td>
+                    <Table.Td ta="end" fw={600}>
                       {fmtBytes(a.bytes)}
                     </Table.Td>
-                    <Table.Td ta="right">{fmtBytes(a.largest)}</Table.Td>
+                    <Table.Td ta="end">{fmtBytes(a.largest)}</Table.Td>
                     <Table.Td>{at(a.first_at)}</Table.Td>
                     <Table.Td>{at(a.last_at)}</Table.Td>
-                    <Table.Td ta="right">
+                    <Table.Td ta="end">
                       <Anchor
                         component="button"
                         size="sm"
@@ -277,7 +277,7 @@ export function Attachments() {
         {files.data && files.data.items.length === 0 && <Empty text={t("att.none")} icon="file" />}
         {files.data && files.data.items.length > 0 && (
           <Table.ScrollContainer minWidth={760}>
-            <Table verticalSpacing="xs" highlightOnHover>
+            <Table className="stack" verticalSpacing="xs" highlightOnHover>
               <Table.Thead>
                 <Table.Tr>
                   <Table.Th>{t("att.account")}</Table.Th>
@@ -297,7 +297,7 @@ export function Attachments() {
                       </Anchor>
                     </Table.Td>
                     <Table.Td>{t(`att.kind.${f.kind}`, { defaultValue: f.kind })}</Table.Td>
-                    <Table.Td ta="right" fw={600}>
+                    <Table.Td ta="end" fw={600}>
                       {fmtBytes(f.size)}
                     </Table.Td>
                     <Table.Td>

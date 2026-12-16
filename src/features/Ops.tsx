@@ -46,7 +46,7 @@ export function Security() {
                   <Table.Tr>
                     <Table.Th>{t("sec.bucket")}</Table.Th>
                     <Table.Th w="50%" />
-                    <Table.Th ta="right">{t("sec.count")}</Table.Th>
+                    <Table.Th ta="end">{t("sec.count")}</Table.Th>
                   </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
@@ -58,7 +58,7 @@ export function Security() {
                           <i style={{ width: `${(n / max) * 100}%` }} />
                         </div>
                       </Table.Td>
-                      <Table.Td ta="right" fw={600}>
+                      <Table.Td ta="end" fw={600}>
                         {fmtNum(n)}
                       </Table.Td>
                     </Table.Tr>
@@ -134,14 +134,14 @@ export function Calls() {
           )}
           {who.length > 0 && (
             <Card title={t("calls.who")} icon="users">
-              <Table verticalSpacing="xs">
+              <Table className="stack" verticalSpacing="xs">
                 <Table.Thead>
                   <Table.Tr>
                     <Table.Th>{t("calls.day")}</Table.Th>
-                    <Table.Th ta="right">{t("calls.started")}</Table.Th>
-                    <Table.Th ta="right">{t("calls.sessions")}</Table.Th>
-                    <Table.Th ta="right">{t("calls.accounts")}</Table.Th>
-                    <Table.Th ta="right">{t("calls.top")}</Table.Th>
+                    <Table.Th ta="end">{t("calls.started")}</Table.Th>
+                    <Table.Th ta="end">{t("calls.sessions")}</Table.Th>
+                    <Table.Th ta="end">{t("calls.accounts")}</Table.Th>
+                    <Table.Th ta="end">{t("calls.top")}</Table.Th>
                   </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
@@ -151,12 +151,12 @@ export function Calls() {
                     return (
                       <Table.Tr key={d.date}>
                         <Table.Td>{d.date}</Table.Td>
-                        <Table.Td ta="right">{fmtNum(d.calls_started ?? 0)}</Table.Td>
-                        <Table.Td ta="right">{fmtNum(sessions)}</Table.Td>
-                        <Table.Td ta="right" fw={600}>
+                        <Table.Td ta="end">{fmtNum(d.calls_started ?? 0)}</Table.Td>
+                        <Table.Td ta="end">{fmtNum(sessions)}</Table.Td>
+                        <Table.Td ta="end" fw={600}>
                           {fmtNum(d.call_accounts ?? 0)}
                         </Table.Td>
-                        <Table.Td ta="right">{sessions ? t("calls.topShare", { n: fmtNum(top), pct: fmtNum((top / sessions) * 100, 0) }) : DASH}</Table.Td>
+                        <Table.Td ta="end">{sessions ? t("calls.topShare", { n: fmtNum(top), pct: fmtNum((top / sessions) * 100, 0) }) : DASH}</Table.Td>
                       </Table.Tr>
                     );
                   })}
@@ -228,10 +228,10 @@ function CallQuality({ f }: { f: CallFeedback }) {
                         <i style={{ width: `${(count / maxStars) * 100}%` }} />
                       </div>
                     </Table.Td>
-                    <Table.Td ta="right" w={64} fw={600}>
+                    <Table.Td ta="end" w={64} fw={600}>
                       {fmtNum(count)}
                     </Table.Td>
-                    <Table.Td ta="right" w={64} c="dimmed">
+                    <Table.Td ta="end" w={64} c="dimmed">
                       {`${fmtNum((count / f.total) * 100, 0)}%`}
                     </Table.Td>
                   </Table.Tr>
@@ -257,7 +257,7 @@ function CallQuality({ f }: { f: CallFeedback }) {
                         <i style={{ width: `${(i.count / maxIssue) * 100}%` }} />
                       </div>
                     </Table.Td>
-                    <Table.Td ta="right" w={64} fw={600}>
+                    <Table.Td ta="end" w={64} fw={600}>
                       {fmtNum(i.count)}
                     </Table.Td>
                   </Table.Tr>
@@ -275,16 +275,16 @@ function CallQuality({ f }: { f: CallFeedback }) {
               <Table.Thead>
                 <Table.Tr>
                   <Table.Th>{t("calls.fb.system")}</Table.Th>
-                  <Table.Th ta="right">{t("calls.fb.ratings")}</Table.Th>
-                  <Table.Th ta="right">{t("calls.fb.average")}</Table.Th>
+                  <Table.Th ta="end">{t("calls.fb.ratings")}</Table.Th>
+                  <Table.Th ta="end">{t("calls.fb.average")}</Table.Th>
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>
                 {f.systems.map((s) => (
                   <Table.Tr key={s.system}>
                     <Table.Td>{t(`acc.system.${s.system}`, { defaultValue: s.system })}</Table.Td>
-                    <Table.Td ta="right">{fmtNum(s.total)}</Table.Td>
-                    <Table.Td ta="right" fw={600}>
+                    <Table.Td ta="end">{fmtNum(s.total)}</Table.Td>
+                    <Table.Td ta="end" fw={600}>
                       {rating(s.average)}
                     </Table.Td>
                   </Table.Tr>
@@ -303,8 +303,8 @@ function CallQuality({ f }: { f: CallFeedback }) {
                 <Table.Tr>
                   <Table.Th>{t("calls.fb.system")}</Table.Th>
                   <Table.Th>{t("calls.fb.version")}</Table.Th>
-                  <Table.Th ta="right">{t("calls.fb.ratings")}</Table.Th>
-                  <Table.Th ta="right">{t("calls.fb.average")}</Table.Th>
+                  <Table.Th ta="end">{t("calls.fb.ratings")}</Table.Th>
+                  <Table.Th ta="end">{t("calls.fb.average")}</Table.Th>
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>
@@ -312,8 +312,8 @@ function CallQuality({ f }: { f: CallFeedback }) {
                   <Table.Tr key={`${v.system} ${v.version}`}>
                     <Table.Td>{t(`acc.system.${v.system}`, { defaultValue: v.system })}</Table.Td>
                     <Table.Td className="mono">{v.version}</Table.Td>
-                    <Table.Td ta="right">{fmtNum(v.total)}</Table.Td>
-                    <Table.Td ta="right" fw={600}>
+                    <Table.Td ta="end">{fmtNum(v.total)}</Table.Td>
+                    <Table.Td ta="end" fw={600}>
                       {rating(v.average)}
                     </Table.Td>
                   </Table.Tr>

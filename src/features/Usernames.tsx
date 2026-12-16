@@ -104,7 +104,7 @@ export function Usernames() {
       {q.data && items.length === 0 && <Empty text={t("names.empty")} icon="ban" />}
       {items.length > 0 && (
         <div className="card table-card">
-          <Table verticalSpacing="sm" highlightOnHover>
+          <Table className="stack" verticalSpacing="sm" highlightOnHover>
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>{t("names.name")}</Table.Th>
@@ -129,7 +129,7 @@ export function Usernames() {
                       <span>{fmtRelative(isoOf(i.created_at))}</span>
                     </Tooltip>
                   </Table.Td>
-                  <Table.Td ta="right">
+                  <Table.Td ta="end">
                     <Tooltip label={t("names.unblock")}>
                       <ActionIcon variant="subtle" color="gray" onClick={() => unblock(i.pattern)} aria-label={t("names.unblock")}>
                         <Icon name="trash" size={17} />

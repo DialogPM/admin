@@ -282,10 +282,10 @@ export function ServerChoice({
       <div>
         <div className="field-label">{t("server.label")}</div>
         <Group gap="sm" justify="space-between" wrap="nowrap">
-          <Text size="sm" className="mono" style={{ wordBreak: "break-all" }}>
+          <Text size="sm" className="mono" style={{ wordBreak: "break-all", unicodeBidi: "normal" }}>
             {host(value)}
             {!useOther && (
-              <Text span size="xs" c="dimmed" ml={8} style={{ fontFamily: "var(--mantine-font-family)" }}>
+              <Text span size="xs" c="dimmed" ms={8} style={{ fontFamily: "var(--mantine-font-family)" }}>
                 {t("server.official")}
               </Text>
             )}

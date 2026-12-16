@@ -327,6 +327,18 @@ button {
   font-family: var(--mono);
 }
 
+/* Keys, ids and other technical text read left to right in a right-to-left language too. */
+.mono,
+code,
+.device-id {
+  unicode-bidi: plaintext;
+}
+
+.logs,
+.chart {
+  direction: ltr;
+}
+
 .strength {
   display: flex;
   gap: 4px;
@@ -351,7 +363,7 @@ button {
 
 .rules {
   margin: 8px 0 0;
-  padding-left: 18px;
+  padding-inline-start: 18px;
   font-size: 12px;
   color: var(--danger);
 }
@@ -365,7 +377,7 @@ button {
 
 .bullets {
   margin: 0;
-  padding-left: 18px;
+  padding-inline-start: 18px;
   font-size: 13.5px;
   color: var(--muted);
   display: grid;
@@ -427,7 +439,7 @@ button {
 
 .steps ol {
   margin: 0;
-  padding-left: 20px;
+  padding-inline-start: 20px;
   display: grid;
   gap: 10px;
   font-size: 13.5px;
@@ -1135,6 +1147,8 @@ button.kpi:hover {
 .log-ts {
   color: var(--faint);
   white-space: nowrap;
+  /* A date written in a right-to-left language keeps its own order. */
+  unicode-bidi: plaintext;
 }
 
 .log-lvl {
@@ -1161,13 +1175,14 @@ button.kpi:hover {
   word-break: break-word;
 }
 
-@media (max-width: 1000px) {
+/* Narrow windows: the sidebar is a rail of icons. */
+@media (min-width: 768px) and (max-width: 1000px) {
   .shell {
     grid-template-columns: 72px minmax(0, 1fr);
   }
   .nav-item span,
-  .brand > div,
-  .mock-badge {
+  .brand-text,
+  .sidebar .mock-badge {
     display: none;
   }
   .nav-actions {
@@ -1175,6 +1190,393 @@ button.kpi:hover {
   }
   .page {
     padding: 20px 18px;
+  }
+}
+
+/* --------------------------------------------------------------- phones */
+
+.topbar,
+.nav-backdrop,
+.nav-close {
+  display: none;
+}
+
+.brand-text {
+  min-width: 0;
+  flex: 1;
+}
+
+@media (max-width: 767px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--pane);
+    border-bottom: 1px solid var(--line);
+    padding: calc(var(--safe-top) + 4px) calc(var(--safe-right) + 6px) 4px calc(var(--safe-left) + 6px);
+  }
+
+  .topbar-title {
+    flex: 1;
+    min-width: 0;
+    font-weight: 700;
+    font-size: 16.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar .mock-badge {
+    margin: 0;
+  }
+
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+
+  /* The sidebar slides in over the page. */
+  .sidebar {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 150;
+    width: min(304px, 86vw);
+    border-radius: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: calc(var(--safe-top) + 12px) 10px calc(var(--safe-bottom) + 12px);
+    padding-inline-start: calc(var(--safe-left) + 10px);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.25);
+    transform: translateX(-105%);
+    visibility: hidden;
+    transition:
+      transform 0.22s ease,
+      visibility 0s linear 0.22s;
+  }
+
+  [dir="rtl"] .sidebar {
+    padding-inline-start: calc(var(--safe-right) + 10px);
+    transform: translateX(105%);
+  }
+
+  .nav-open .sidebar {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.22s ease;
+  }
+
+  .nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 140;
+    background: rgba(8, 10, 10, 0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+
+  .nav-open .nav-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .nav-close {
+    display: grid;
+  }
+
+  .brand {
+    padding-bottom: 12px;
+  }
+
+  .nav-item {
+    height: 46px;
+    font-size: 15px;
+  }
+
+  .nav-bottom {
+    padding-top: 12px;
+  }
+
+  .main-scroll {
+    padding-bottom: var(--safe-bottom);
+    padding-inline: var(--safe-left) var(--safe-right);
+  }
+
+  .page {
+    padding: 16px 14px 18px;
+    gap: 14px;
+  }
+
+  .page-head {
+    flex-wrap: wrap;
+    gap: 10px 12px;
+  }
+
+  .page-head > :first-child {
+    flex: 1 1 100%;
+  }
+
+  .page-head > .mantine-Group-root {
+    flex-wrap: wrap;
+    margin-inline-start: auto;
+    max-width: 100%;
+  }
+
+  .page-head h1 {
+    font-size: 21px;
+  }
+
+  .privacy {
+    padding: 10px 14px 16px;
+    align-items: flex-start;
+  }
+
+  .card {
+    padding: 14px;
+  }
+
+  .card-head {
+    flex-wrap: wrap;
+  }
+
+  .kpi {
+    padding: 12px 13px;
+  }
+
+  .kpi-value {
+    font-size: 21px;
+  }
+
+  .kpi-hint {
+    white-space: normal;
+  }
+
+  .gate {
+    padding: calc(var(--safe-top) + 14px) 12px calc(var(--safe-bottom) + 14px);
+    place-items: start center;
+  }
+
+  .gate-card {
+    padding: 20px 16px;
+    border-radius: var(--r-card);
+    gap: 18px;
+  }
+
+  .gate-brand {
+    flex-wrap: wrap;
+  }
+
+  .form-row {
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+
+  .form-row > :first-child {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+
+  .form-row-ctl {
+    max-width: 100%;
+    margin-inline-start: auto;
+  }
+
+  .kv-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .center-pad,
+  .empty {
+    padding: 32px 14px;
+  }
+
+  /* Touch targets. */
+  .mantine-Button-root {
+    min-height: 40px;
+  }
+
+  .mantine-ActionIcon-root {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .mantine-Input-input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .mantine-SegmentedControl-label {
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mantine-SegmentedControl-root {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .mantine-Pagination-control {
+    min-width: 38px;
+    height: 38px;
+  }
+
+  .mantine-Modal-content,
+  .mantine-Drawer-content {
+    padding-bottom: var(--safe-bottom);
+  }
+
+  .mantine-Drawer-header {
+    padding-top: calc(var(--safe-top) + var(--mantine-spacing-md));
+  }
+
+  .mantine-Notifications-root[data-position^="top"] {
+    top: calc(var(--safe-top) + 8px);
+  }
+
+  /* Tables: none is wider than the page. The wide ones (`table.stack`) become one block per
+     row, each value next to the name of its column (useStackedTableLabels); the others scroll
+     inside their card if they have to. */
+  .card,
+  .chart-box {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .card:has(> table:not(.stack)),
+  .chart-box:has(> table:not(.stack)) {
+    overflow-x: auto;
+  }
+
+  .card table:not(.stack) .mantine-Table-th,
+  .card table:not(.stack) .mantine-Table-td {
+    padding-inline: 5px;
+  }
+
+  /* Long column names break (hyphenated in the page's language) before the table scrolls. */
+  .card table:not(.stack) .mantine-Table-th {
+    white-space: normal;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+
+  [class*="mantine-TableScrollContainer"]:has(table.stack),
+  [class*="mantine-TableScrollContainer"]:has(table.stack) > div {
+    min-width: 0 !important;
+    overflow: visible;
+  }
+
+  table.stack,
+  table.stack tbody,
+  table.stack tfoot,
+  table.stack tr,
+  table.stack td,
+  table.stack tfoot th {
+    display: block;
+    width: auto !important;
+  }
+
+  table.stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  table.stack tr {
+    padding: 10px 8px;
+  }
+
+  table.stack td,
+  table.stack tfoot th {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    padding: 4px 0;
+    text-align: end !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    min-height: 0;
+  }
+
+  table.stack td::before,
+  table.stack tfoot th::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    max-width: 46%;
+    margin-inline-end: auto;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 500;
+    font-family: var(--font);
+    text-align: start;
+  }
+
+  table.stack td[data-label=""]::before,
+  table.stack td:not([data-label])::before,
+  table.stack tfoot th[data-label=""]::before {
+    display: none;
+  }
+
+  /* Cells without a column name: a bar takes the whole line, buttons go to the end. */
+  table.stack td[data-label=""],
+  table.stack td:not([data-label]) {
+    justify-content: flex-end;
+  }
+
+  table.stack td > .bar {
+    flex: 1;
+    align-self: center;
+  }
+
+  table.stack td:empty,
+  table.stack tfoot th:empty {
+    display: none;
+  }
+
+  table.stack td .mantine-Group-root {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  table.stack td .mantine-Text-root {
+    max-width: none;
+  }
+
+  table.stack tfoot tr {
+    font-weight: 700;
+  }
+
+  /* Links in a row (an account, its files) are tall enough to touch. */
+  table.stack td .mantine-Anchor-root {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+  }
+
+  /* Logs: when and where on one line, the message under it. */
+  .log-line {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: 2px 10px;
+    padding: 6px 12px;
+  }
+
+  .log-msg {
+    grid-column: 1 / -1;
   }
 }
 

@@ -1,6 +1,7 @@
 import i18n from "../i18n";
 
-const locale = () => (i18n.language === "ro" ? "ro-RO" : "en-GB");
+/** English uses the British formats (24-hour clock, day before month), as before. */
+const locale = () => (i18n.language === "en" ? "en-GB" : i18n.language);
 
 export const DASH = "—";
 

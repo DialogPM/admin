@@ -591,6 +591,7 @@
     "auto": "Automatic",
     "language": "Language",
     "toggleTheme": "Light / dark",
+    "menu": "Menu",
     "about": "About",
     "keySecurity": "Requests are signed with Ed25519 in the app's native layer; the interface never has access to the private key."
   },

@@ -68,3 +68,37 @@ export function useNow(ms = 1000): number {
   }, [ms]);
   return now;
 }
+
+/**
+ * Phones show the wide tables (`table.stack`) as one block per row, each value next to the name
+ * of its column (styles.css). This copies the column names from the table's head onto its cells
+ * (`data-label`), and keeps them right as rows and the language change.
+ */
+export function useStackedTableLabels(): void {
+  useEffect(() => {
+    let frame = 0;
+    const label = () => {
+      frame = 0;
+      for (const table of document.querySelectorAll<HTMLTableElement>("table.stack")) {
+        const heads = [...table.querySelectorAll("thead th")].map((th) => th.textContent?.trim() ?? "");
+        for (const row of table.querySelectorAll("tbody tr, tfoot tr")) {
+          [...row.children].forEach((cell, i) => {
+            const text = heads[i] ?? "";
+            if (cell.getAttribute("data-label") !== text) cell.setAttribute("data-label", text);
+          });
+        }
+      }
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(label);
+    };
+    // Attributes are not watched, so setting the labels does not call this again.
+    const observer = new MutationObserver(schedule);
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    schedule();
+    return () => {
+      observer.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+}

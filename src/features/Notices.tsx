@@ -134,7 +134,7 @@ export function Notices() {
       {q.data && q.data.items.length === 0 && <Empty text={t("notices.empty")} icon="bell" />}
       {q.data && q.data.items.length > 0 && (
         <div className="card table-card">
-          <Table verticalSpacing="sm">
+          <Table className="stack" verticalSpacing="sm">
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>{t("notices.sent")}</Table.Th>
@@ -168,7 +168,7 @@ export function Notices() {
                       {n.body}
                     </Text>
                   </Table.Td>
-                  <Table.Td ta="right">
+                  <Table.Td ta="end">
                     <Tooltip label={t("notices.delete")}>
                       <ActionIcon variant="subtle" color="gray" onClick={() => remove(n.id)} aria-label={t("notices.delete")}>
                         <Icon name="trash" size={17} />
@@ -207,7 +207,7 @@ export function Notices() {
                       {b.username ? ` · @${b.username}` : ""}
                     </Button>
                   </Table.Td>
-                  <Table.Td ta="right" c="dimmed">
+                  <Table.Td ta="end" c="dimmed">
                     {fmtRelative(isoOf(b.issued_at))}
                   </Table.Td>
                 </Table.Tr>

@@ -79,16 +79,16 @@ export function Accounts() {
       {!tooShort && q.data && q.data.items.length > 0 && (
         <div className="card table-card">
           <Table.ScrollContainer minWidth={900}>
-            <Table verticalSpacing="sm" highlightOnHover>
+            <Table className="stack" verticalSpacing="sm" highlightOnHover>
               <Table.Thead>
                 <Table.Tr>
                   <Table.Th>{t("acc.number")}</Table.Th>
                   <Table.Th>{t("acc.username")}</Table.Th>
                   <Table.Th>{t("acc.id")}</Table.Th>
                   <Table.Th>{t("acc.created")}</Table.Th>
-                  <Table.Th ta="right">{t("acc.devices")}</Table.Th>
+                  <Table.Th ta="end">{t("acc.devices")}</Table.Th>
                   <Table.Th>{t("acc.systems")}</Table.Th>
-                  <Table.Th ta="right">{t("acc.aliases")}</Table.Th>
+                  <Table.Th ta="end">{t("acc.aliases")}</Table.Th>
                   <Table.Th>{t("acc.lastSeen")}</Table.Th>
                   <Table.Th>{t("acc.status")}</Table.Th>
                 </Table.Tr>
@@ -104,9 +104,9 @@ export function Accounts() {
                     <Table.Td>{a.username ? `@${a.username}` : DASH}</Table.Td>
                     <Table.Td className="mono">{shortId(a.id)}</Table.Td>
                     <Table.Td>{a.created_at ? fmtDateTime(a.created_at) : DASH}</Table.Td>
-                    <Table.Td ta="right">{fmtNum(a.devices)}</Table.Td>
+                    <Table.Td ta="end">{fmtNum(a.devices)}</Table.Td>
                     <Table.Td>{a.platforms?.length ? a.platforms.map((p) => t(`acc.system.${p}`, { defaultValue: p })).join(", ") : DASH}</Table.Td>
-                    <Table.Td ta="right" c={a.aliases ? undefined : "dimmed"}>
+                    <Table.Td ta="end" c={a.aliases ? undefined : "dimmed"}>
                       {a.aliases == null ? DASH : fmtNum(a.aliases)}
                     </Table.Td>
                     <Table.Td>{a.last_seen_at ? fmtRelative(a.last_seen_at) : DASH}</Table.Td>

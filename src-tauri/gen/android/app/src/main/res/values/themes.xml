@@ -1,0 +1,7 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Theme.dialog_admin" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Behind the status and gesture bars: the color of the panel's panes. -->
+        <item name="android:windowBackground">@color/pane</item>
+    </style>
+</resources>

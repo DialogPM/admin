@@ -66,12 +66,12 @@ export function Bots() {
       {q.data && items.length === 0 && <Empty text={t(query ? "bots.noMatch" : "bots.empty")} icon="search" />}
       {items.length > 0 && (
         <div className="card table-card">
-          <Table verticalSpacing="sm" highlightOnHover>
+          <Table className="stack" verticalSpacing="sm" highlightOnHover>
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>{t("bots.bot")}</Table.Th>
                 <Table.Th>{t("bots.owner")}</Table.Th>
-                <Table.Th ta="right">{t("bots.subscribers")}</Table.Th>
+                <Table.Th ta="end">{t("bots.subscribers")}</Table.Th>
                 <Table.Th>{t("bots.created")}</Table.Th>
                 <Table.Th>{t("bots.state")}</Table.Th>
                 <Table.Th />
@@ -98,7 +98,7 @@ export function Bots() {
                       {b.owner_number}
                     </Anchor>
                   </Table.Td>
-                  <Table.Td ta="right">
+                  <Table.Td ta="end">
                     <Tooltip label={t("bots.pending", { n: fmtNum(b.pending_updates) })}>
                       <span>{fmtNum(b.subscribers)}</span>
                     </Tooltip>

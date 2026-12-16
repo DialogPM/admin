@@ -353,15 +353,20 @@ pub fn run() {
     // Signed self-updates, in the builds and copies that have them (updater.rs).
     let mut context = tauri::generate_context!();
     let updates = updater::configure(&mut context);
+    #[allow(unused_mut)]
     let mut builder = tauri::Builder::default();
+    #[cfg(desktop)]
     if updates {
         builder = builder.plugin(updater::plugin());
     }
     let app = builder
         .setup(move |app| {
+            #[cfg(desktop)]
             if updates {
                 updater::spawn_check(app.handle().clone());
             }
+            #[cfg(mobile)]
+            let _ = updates;
             let data_dir = match std::env::var_os("DIALOG_ADMIN_DATA_DIR").filter(|v| !v.is_empty()) {
                 Some(d) => PathBuf::from(d),
                 None => app.path().app_data_dir()?,

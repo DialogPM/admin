@@ -1,11 +1,11 @@
-import { Alert, Button, Group, Modal, PasswordInput, SegmentedControl, Stack, Text } from "@mantine/core";
+import { Alert, Button, Group, Modal, PasswordInput, SegmentedControl, Select, Stack, Text } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "../components/Icon";
 import { Card, Copyable, KeyInstructions, PageHeader, PasswordStrength, ServerChoice } from "../components/ui";
-import { setLanguage, type LanguageCode } from "../i18n";
+import { LANGUAGES, setLanguage, type LanguageCode } from "../i18n";
 import { backend } from "../lib/api";
 import { useAppearance, type ThemePref } from "../lib/appearance";
 import { usePasswordPair } from "../lib/password";
@@ -14,16 +14,19 @@ import { checkForUpdate, startUpdater, useUpdater } from "../lib/updater";
 import { localError } from "../lib/errors";
 
 export function LanguageSwitch({ compact }: { compact?: boolean }) {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   return (
-    <SegmentedControl
+    <Select
       size={compact ? "xs" : "sm"}
-      value={i18n.language === "en" ? "en" : "ro"}
-      onChange={(v) => setLanguage(v as LanguageCode)}
-      data={[
-        { value: "ro", label: compact ? "RO" : "Română" },
-        { value: "en", label: compact ? "EN" : "English" },
-      ]}
+      w={compact ? 150 : 220}
+      aria-label={t("app.language")}
+      value={i18n.language}
+      onChange={(v) => v && setLanguage(v as LanguageCode)}
+      data={LANGUAGES.map((l) => ({ value: l.code, label: l.label }))}
+      allowDeselect={false}
+      checkIconPosition="right"
+      maxDropdownHeight={320}
+      comboboxProps={{ withinPortal: true }}
     />
   );
 }
