@@ -79,7 +79,10 @@
     "title": "Odblokuj",
     "body": "Wpisz hasło swojego klucza administratora.",
     "submit": "Odblokuj",
-    "keyFingerprint": "Klucz"
+    "keyFingerprint": "Klucz",
+    "touchId": "Odblokuj przez Touch ID",
+    "remember": "Zapamiętaj na tym Macu i odblokowuj przez Touch ID",
+    "touchIdReason": "odblokować klucz administratora"
   },
   "password": {
     "strength": "Siła",
@@ -112,7 +115,11 @@
     "url_path_not_allowed": "Wpisz tylko adres serwera, bez ścieżki",
     "key_exists": "Klucz już istnieje",
     "no_key": "Brak klucza na tym komputerze",
-    "corrupt_key_file": "Plik klucza jest uszkodzony"
+    "corrupt_key_file": "Plik klucza jest uszkodzony",
+    "touch_id_failed": "Touch ID nie rozpoznał odcisku palca. Wpisz hasło.",
+    "touch_id_changed": "Odciski palców na tym Macu zmieniły się, więc Touch ID został wyłączony. Wpisz hasło.",
+    "touch_id_missing": "Klucza nie ma już w Pęku kluczy. Wpisz hasło.",
+    "touch_id_unsupported": "Touch ID nie jest dostępny na tym komputerze."
   },
   "privacy": {
     "notice": "Serwer nie przechowuje treści wiadomości, grafu społecznego ani adresów IP; ten panel pokazuje tylko dane operacyjne."
@@ -603,7 +610,8 @@
     "toggleTheme": "Jasny / ciemny",
     "menu": "Menu",
     "about": "Informacje",
-    "keySecurity": "Żądania są podpisywane Ed25519 w natywnej warstwie aplikacji; interfejs nigdy nie ma dostępu do klucza prywatnego."
+    "keySecurity": "Żądania są podpisywane Ed25519 w natywnej warstwie aplikacji; interfejs nigdy nie ma dostępu do klucza prywatnego.",
+    "touchIdHint": "Klucz administratora jest też przechowywany w Pęku kluczy tego Maca i otwiera się każdym zapisanym na nim odciskiem palca. Hasło nadal działa."
   },
   "bots": {
     "subtitle": "Boty utworzone przez konta. Wyłącz lub usuń te, które podszywają się pod serwis albo wysyłają to, o co nikt nie prosił.",

@@ -79,7 +79,10 @@
     "title": "Avaa lukitus",
     "body": "Anna ylläpitoavaimesi salasana.",
     "submit": "Avaa",
-    "keyFingerprint": "Avain"
+    "keyFingerprint": "Avain",
+    "touchId": "Avaa Touch ID:llä",
+    "remember": "Muista tällä Macilla ja avaa Touch ID:llä",
+    "touchIdReason": "avata ylläpitoavaimen"
   },
   "password": {
     "strength": "Vahvuus",
@@ -112,7 +115,11 @@
     "url_path_not_allowed": "Anna vain palvelimen osoite ilman polkua",
     "key_exists": "Avain on jo olemassa",
     "no_key": "Tällä tietokoneella ei ole avainta",
-    "corrupt_key_file": "Avaintiedosto on vahingoittunut"
+    "corrupt_key_file": "Avaintiedosto on vahingoittunut",
+    "touch_id_failed": "Touch ID ei tunnistanut sormenjälkeä. Anna salasana.",
+    "touch_id_changed": "Tämän Macin sormenjäljet ovat muuttuneet, joten Touch ID poistettiin käytöstä. Anna salasana.",
+    "touch_id_missing": "Avain ei ole enää Avainnipussa. Anna salasana.",
+    "touch_id_unsupported": "Touch ID ei ole käytettävissä tässä tietokoneessa."
   },
   "privacy": {
     "notice": "Palvelin ei säilytä viestien sisältöä, sosiaalista verkostoa eikä IP-osoitteita; tämä paneeli näyttää vain käyttötietoja."
@@ -593,7 +600,8 @@
     "toggleTheme": "Vaalea / tumma",
     "menu": "Valikko",
     "about": "Tietoja",
-    "keySecurity": "Pyynnöt allekirjoitetaan Ed25519:llä sovelluksen natiivikerroksessa; käyttöliittymä ei koskaan pääse käsiksi yksityiseen avaimeen."
+    "keySecurity": "Pyynnöt allekirjoitetaan Ed25519:llä sovelluksen natiivikerroksessa; käyttöliittymä ei koskaan pääse käsiksi yksityiseen avaimeen.",
+    "touchIdHint": "Ylläpitoavain säilytetään myös tämän Macin Avainnipussa, ja sen voi avata millä tahansa Maciin tallennetulla sormenjäljellä. Salasana toimii edelleen."
   },
   "bots": {
     "subtitle": "Tilien luomat botit. Poista käytöstä tai poista ne, jotka esiintyvät palveluna tai lähettävät pyytämätöntä sisältöä.",

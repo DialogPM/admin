@@ -21,6 +21,11 @@ export interface Backend {
   changePassword(oldPassword: string, newPassword: string): Promise<void>;
   resetKey(): Promise<void>;
   setServer(url: string): Promise<string>;
+  /** Turns "unlock with Touch ID" on (the key must be unlocked). `reason` is the line of the system prompt. */
+  touchIdEnable(reason: string): Promise<void>;
+  touchIdDisable(): Promise<void>;
+  /** Unlocks with a fingerprint instead of the password. */
+  touchIdUnlock(reason: string): Promise<string>;
   request(method: Method, path: string, body?: unknown): Promise<RawResponse>;
   /** Signs "this account is official" with the admin key (the apps verify it). */
   signBadge(accountId: string, identityKey: string, label: string): Promise<Statement>;
@@ -47,6 +52,9 @@ const tauriBackend: Backend = {
   changePassword: (oldPassword, newPassword) => invoke("admin_change_password", { oldPassword, newPassword }),
   resetKey: () => invoke("admin_reset_key"),
   setServer: (url) => invoke("admin_set_server", { url }),
+  touchIdEnable: (reason) => invoke("admin_touch_id_enable", { reason }),
+  touchIdDisable: () => invoke("admin_touch_id_disable"),
+  touchIdUnlock: (reason) => invoke("admin_touch_id_unlock", { reason }),
   request: (method, path, body) => invoke("admin_request", { method, path, body: body ?? null }),
   signBadge: (accountId, identityKey, label) => invoke("admin_sign_badge", { accountId, identityKey, label }),
   signNotice: (target, title, body) => invoke("admin_sign_notice", { target, title, body }),

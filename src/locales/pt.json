@@ -79,7 +79,10 @@
     "title": "Desbloquear",
     "body": "Digite a senha da sua chave de administrador.",
     "submit": "Desbloquear",
-    "keyFingerprint": "Chave"
+    "keyFingerprint": "Chave",
+    "touchId": "Desbloquear com Touch ID",
+    "remember": "Lembrar neste Mac e desbloquear com Touch ID",
+    "touchIdReason": "desbloquear a chave de administrador"
   },
   "password": {
     "strength": "Força",
@@ -112,7 +115,11 @@
     "url_path_not_allowed": "Digite só o endereço do servidor, sem caminho",
     "key_exists": "Já existe uma chave",
     "no_key": "Nenhuma chave neste computador",
-    "corrupt_key_file": "O arquivo da chave está danificado"
+    "corrupt_key_file": "O arquivo da chave está danificado",
+    "touch_id_failed": "O Touch ID não reconheceu a impressão digital. Digite a senha.",
+    "touch_id_changed": "As impressões digitais deste Mac mudaram, por isso o Touch ID foi desativado. Digite a senha.",
+    "touch_id_missing": "A chave não está mais nas Chaves. Digite a senha.",
+    "touch_id_unsupported": "O Touch ID não está disponível neste computador."
   },
   "privacy": {
     "notice": "O servidor não guarda conteúdo de mensagens, grafo social nem endereços IP; este painel mostra apenas dados operacionais."
@@ -593,7 +600,8 @@
     "toggleTheme": "Claro / escuro",
     "menu": "Menu",
     "about": "Sobre",
-    "keySecurity": "As requisições são assinadas com Ed25519 na camada nativa do app; a interface nunca tem acesso à chave privada."
+    "keySecurity": "As requisições são assinadas com Ed25519 na camada nativa do app; a interface nunca tem acesso à chave privada.",
+    "touchIdHint": "A chave de administrador também fica guardada nas Chaves deste Mac e abre com qualquer impressão digital registrada nele. A senha continua funcionando."
   },
   "bots": {
     "subtitle": "Bots criados pelas contas. Desative ou apague os que se passam pelo serviço ou enviam o que ninguém pediu.",

@@ -79,7 +79,10 @@
     "title": "Sblocca",
     "body": "Inserisci la password della tua chiave di amministrazione.",
     "submit": "Sblocca",
-    "keyFingerprint": "Chiave"
+    "keyFingerprint": "Chiave",
+    "touchId": "Sblocca con Touch ID",
+    "remember": "Ricorda su questo Mac e sblocca con Touch ID",
+    "touchIdReason": "sbloccare la chiave di amministrazione"
   },
   "password": {
     "strength": "Robustezza",
@@ -112,7 +115,11 @@
     "url_path_not_allowed": "Inserisci solo l'indirizzo del server, senza percorso",
     "key_exists": "Esiste già una chiave",
     "no_key": "Nessuna chiave su questo computer",
-    "corrupt_key_file": "Il file della chiave è danneggiato"
+    "corrupt_key_file": "Il file della chiave è danneggiato",
+    "touch_id_failed": "Touch ID non ha riconosciuto l'impronta. Inserisci la password.",
+    "touch_id_changed": "Le impronte su questo Mac sono cambiate, quindi Touch ID è stato disattivato. Inserisci la password.",
+    "touch_id_missing": "La chiave non è più nel Portachiavi. Inserisci la password.",
+    "touch_id_unsupported": "Touch ID non è disponibile su questo computer."
   },
   "privacy": {
     "notice": "Il server non conserva contenuti dei messaggi, grafo sociale né indirizzi IP; questo pannello mostra solo dati operativi."
@@ -593,7 +600,8 @@
     "toggleTheme": "Chiaro / scuro",
     "menu": "Menu",
     "about": "Informazioni",
-    "keySecurity": "Le richieste sono firmate con Ed25519 nel livello nativo dell'app; l'interfaccia non ha mai accesso alla chiave privata."
+    "keySecurity": "Le richieste sono firmate con Ed25519 nel livello nativo dell'app; l'interfaccia non ha mai accesso alla chiave privata.",
+    "touchIdHint": "La chiave di amministrazione viene conservata anche nel Portachiavi di questo Mac e si apre con qualsiasi impronta registrata. La password continua a funzionare."
   },
   "bots": {
     "subtitle": "Bot creati dagli account. Disattiva o elimina quelli che si spacciano per il servizio o inviano ciò che nessuno ha chiesto.",

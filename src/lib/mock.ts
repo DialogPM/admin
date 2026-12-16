@@ -42,6 +42,8 @@ function loadPersisted(): Persisted {
 
 let persisted = loadPersisted();
 let unlocked = false;
+/** "Unlock with Touch ID" in the mock: on until the page reloads, and every fingerprint matches. */
+let touchId = false;
 
 function persist() {
   try {
@@ -720,6 +722,8 @@ export const mockBackend: Backend = {
     return { has_key: !!persisted.publicKey, unlocked, public_key: persisted.publicKey, server_url: persisted.serverUrl,
       default_server_url: OFFICIAL_SERVER,
       other_server_url: persisted.otherUrl ?? (persisted.serverUrl !== OFFICIAL_SERVER ? persisted.serverUrl : ""),
+      touch_id_available: true,
+      touch_id_enabled: touchId && !!persisted.publicKey,
     };
   },
   async createKey(password) {
@@ -751,7 +755,23 @@ export const mockBackend: Backend = {
   async resetKey() {
     persisted = { ...persisted, publicKey: null, password: null };
     unlocked = false;
+    touchId = false;
     persist();
+  },
+  async touchIdEnable() {
+    await delay(400);
+    if (!unlocked) throw "locked";
+    touchId = true;
+  },
+  async touchIdDisable() {
+    touchId = false;
+  },
+  async touchIdUnlock() {
+    await delay(400);
+    if (!persisted.publicKey) throw "no_key";
+    if (!touchId) throw "touch_id_missing";
+    unlocked = true;
+    return persisted.publicKey;
   },
   async setServer(url) {
     let u: URL;

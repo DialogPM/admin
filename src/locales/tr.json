@@ -79,7 +79,10 @@
     "title": "Kilidi aç",
     "body": "Yönetici anahtarınızın parolasını girin.",
     "submit": "Kilidi aç",
-    "keyFingerprint": "Anahtar"
+    "keyFingerprint": "Anahtar",
+    "touchId": "Touch ID ile kilidi aç",
+    "remember": "Bu Mac'te hatırla ve Touch ID ile kilidi aç",
+    "touchIdReason": "yönetici anahtarının kilidini açmak"
   },
   "password": {
     "strength": "Güç",
@@ -112,7 +115,11 @@
     "url_path_not_allowed": "Yalnızca sunucu adresini girin, yol olmadan",
     "key_exists": "Zaten bir anahtar var",
     "no_key": "Bu bilgisayarda anahtar yok",
-    "corrupt_key_file": "Anahtar dosyası bozuk"
+    "corrupt_key_file": "Anahtar dosyası bozuk",
+    "touch_id_failed": "Touch ID parmak izini tanımadı. Parolayı girin.",
+    "touch_id_changed": "Bu Mac'teki parmak izleri değişti, bu yüzden Touch ID kapatıldı. Parolayı girin.",
+    "touch_id_missing": "Anahtar artık Anahtar Zinciri'nde değil. Parolayı girin.",
+    "touch_id_unsupported": "Touch ID bu bilgisayarda kullanılamıyor."
   },
   "privacy": {
     "notice": "Sunucu mesaj içeriği, sosyal ağ grafiği veya IP adresi tutmaz; bu panel yalnızca işletimsel verileri gösterir."
@@ -593,7 +600,8 @@
     "toggleTheme": "Açık / koyu",
     "menu": "Menü",
     "about": "Hakkında",
-    "keySecurity": "İstekler uygulamanın yerel katmanında Ed25519 ile imzalanır; arayüzün özel anahtara hiçbir zaman erişimi olmaz."
+    "keySecurity": "İstekler uygulamanın yerel katmanında Ed25519 ile imzalanır; arayüzün özel anahtara hiçbir zaman erişimi olmaz.",
+    "touchIdHint": "Yönetici anahtarı bu Mac'in Anahtar Zinciri'nde de saklanır ve Mac'e kayıtlı herhangi bir parmak iziyle açılır. Parola çalışmaya devam eder."
   },
   "bots": {
     "subtitle": "Hesapların oluşturduğu botlar. Hizmetin kendisi gibi görünenleri veya kimsenin istemediği şeyleri gönderenleri kapatın ya da silin.",

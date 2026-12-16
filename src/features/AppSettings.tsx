@@ -1,4 +1,4 @@
-import { Alert, Button, Group, Modal, PasswordInput, SegmentedControl, Select, Stack, Text } from "@mantine/core";
+import { Alert, Button, Group, Modal, PasswordInput, SegmentedControl, Select, Stack, Switch, Text } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { useEffect, useState, type FormEvent } from "react";
@@ -11,7 +11,7 @@ import { useAppearance, type ThemePref } from "../lib/appearance";
 import { usePasswordPair } from "../lib/password";
 import { useSession } from "../lib/session";
 import { checkForUpdate, startUpdater, useUpdater } from "../lib/updater";
-import { localError } from "../lib/errors";
+import { localError, touchIdCancelled } from "../lib/errors";
 
 export function LanguageSwitch({ compact }: { compact?: boolean }) {
   const { i18n, t } = useTranslation();
@@ -98,6 +98,19 @@ export function AppSettings() {
     await refresh();
   };
 
+  const [touchBusy, setTouchBusy] = useState(false);
+  const setTouchId = async (on: boolean) => {
+    setTouchBusy(true);
+    try {
+      await (on ? backend.touchIdEnable(t("unlock.touchIdReason")) : backend.touchIdDisable());
+    } catch (err) {
+      if (!touchIdCancelled(err)) notifications.show({ color: "red", message: localError(t, err) });
+    } finally {
+      await refresh().catch(() => undefined);
+      setTouchBusy(false);
+    }
+  };
+
   const reset = () =>
     modals.openConfirmModal({
       title: t("app.resetTitle"),
@@ -167,6 +180,22 @@ export function AppSettings() {
               {t("app.resetKey")}
             </Button>
           </Group>
+          {status?.touch_id_available && (
+            <div className="form-rows">
+              <div className="form-row">
+                <div className="form-row-text">
+                  <div className="form-row-label">{t("unlock.touchId")}</div>
+                  <div className="form-row-hint">{t("app.touchIdHint")}</div>
+                </div>
+                <Switch
+                  checked={status.touch_id_enabled}
+                  disabled={touchBusy}
+                  onChange={(e) => void setTouchId(e.currentTarget.checked)}
+                  aria-label={t("unlock.touchId")}
+                />
+              </div>
+            </div>
+          )}
         </Stack>
       </Card>
 

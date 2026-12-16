@@ -1,11 +1,12 @@
 // First run (create the key) and later runs (unlock it with the password).
-import { Alert, Button, PasswordInput, Stack, Text } from "@mantine/core";
+import { Alert, Button, Checkbox, PasswordInput, Stack, Text } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "../components/Icon";
 import { KeyInstructions, PasswordStrength, ServerChoice, UpdateBanner } from "../components/ui";
 import { backend, USE_MOCK } from "../lib/api";
-import { localError } from "../lib/errors";
+import { localError, touchIdCancelled } from "../lib/errors";
 import { usePasswordPair } from "../lib/password";
 import { useSession } from "../lib/session";
 import { LanguageSwitch } from "./AppSettings";
@@ -143,6 +144,39 @@ export function UnlockScreen() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [remember, setRemember] = useState(false);
+  const [touchBusy, setTouchBusy] = useState(false);
+  const touchId = status?.touch_id_enabled ?? false;
+
+  /** Saves the server typed on this screen, if it is another one. False when it was refused. */
+  const applyServer = async () => {
+    if (server.trim() === status?.server_url) return true;
+    try {
+      setServerValue(await backend.setServer(server));
+      return true;
+    } catch (err) {
+      setServerError(localError(t, err));
+      return false;
+    }
+  };
+
+  const withTouchId = async () => {
+    if (busy || touchBusy || !server.trim()) return;
+    setTouchBusy(true);
+    setError(null);
+    setServerError(null);
+    try {
+      if (!(await applyServer())) return;
+      await backend.touchIdUnlock(t("unlock.touchIdReason"));
+      await refresh();
+    } catch (err) {
+      if (!touchIdCancelled(err)) setError(localError(t, err));
+      // A changed fingerprint set turns the option off: show the screen without the button.
+      await refresh().catch(() => undefined);
+    } finally {
+      setTouchBusy(false);
+    }
+  };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -151,16 +185,15 @@ export function UnlockScreen() {
     setError(null);
     setServerError(null);
     try {
-      if (server.trim() !== status?.server_url) {
-        try {
-          setServerValue(await backend.setServer(server));
-        } catch (err) {
-          setServerError(localError(t, err));
-          return;
-        }
-      }
+      if (!(await applyServer())) return;
       await backend.unlock(password);
       setPassword("");
+      if (remember) {
+        // The panel opens either way; a fingerprint that was not given is said, not hidden.
+        await backend.touchIdEnable(t("unlock.touchIdReason")).catch((err: unknown) => {
+          if (!touchIdCancelled(err)) notifications.show({ color: "red", message: localError(t, err) });
+        });
+      }
       await refresh();
     } catch (err) {
       setError(localError(t, err));
@@ -180,6 +213,18 @@ export function UnlockScreen() {
             </Text>
           </div>
           <ServerChoice value={server} onChange={setServer} error={serverError} />
+          {touchId && (
+            <Button
+              size="md"
+              variant="light"
+              disabled={!server.trim() || busy}
+              loading={touchBusy}
+              leftSection={<Icon name="fingerprint" size={18} />}
+              onClick={() => void withTouchId()}
+            >
+              {t("unlock.touchId")}
+            </Button>
+          )}
           <PasswordInput
             label={t("setup.password")}
             value={password}
@@ -188,7 +233,17 @@ export function UnlockScreen() {
             autoFocus
             autoComplete="current-password"
           />
-          <Button type="submit" size="md" disabled={!password || !server.trim()} loading={busy} leftSection={<Icon name="unlock" size={18} />}>
+          {!touchId && status?.touch_id_available && (
+            <Checkbox label={t("unlock.remember")} checked={remember} onChange={(e) => setRemember(e.currentTarget.checked)} />
+          )}
+          <Button
+            type="submit"
+            size="md"
+            variant={touchId ? "default" : undefined}
+            disabled={!password || !server.trim() || touchBusy}
+            loading={busy}
+            leftSection={<Icon name="unlock" size={18} />}
+          >
             {t("unlock.submit")}
           </Button>
           {busy && (

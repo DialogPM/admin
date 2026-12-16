@@ -79,7 +79,10 @@
     "title": "解锁",
     "body": "输入管理员密钥的密码。",
     "submit": "解锁",
-    "keyFingerprint": "密钥"
+    "keyFingerprint": "密钥",
+    "touchId": "使用触控 ID 解锁",
+    "remember": "在这台 Mac 上记住，并使用触控 ID 解锁",
+    "touchIdReason": "解锁管理员密钥"
   },
   "password": {
     "strength": "强度",
@@ -112,7 +115,11 @@
     "url_path_not_allowed": "只需输入服务器地址，不要带路径",
     "key_exists": "密钥已存在",
     "no_key": "此计算机上没有密钥",
-    "corrupt_key_file": "密钥文件已损坏"
+    "corrupt_key_file": "密钥文件已损坏",
+    "touch_id_failed": "触控 ID 未能识别指纹。请输入密码。",
+    "touch_id_changed": "这台 Mac 上的指纹已更改，触控 ID 已关闭。请输入密码。",
+    "touch_id_missing": "钥匙串中已没有该密钥。请输入密码。",
+    "touch_id_unsupported": "这台电脑无法使用触控 ID。"
   },
   "privacy": {
     "notice": "服务器不保存任何消息内容、社交关系或 IP 地址；此面板仅显示运维数据。"
@@ -588,7 +595,8 @@
     "toggleTheme": "浅色 / 深色",
     "menu": "菜单",
     "about": "关于",
-    "keySecurity": "请求在应用的原生层中使用 Ed25519 签名；界面永远无法访问私钥。"
+    "keySecurity": "请求在应用的原生层中使用 Ed25519 签名；界面永远无法访问私钥。",
+    "touchIdHint": "管理员密钥同时保存在这台 Mac 的钥匙串中，任何已在本机录入的指纹都能打开。密码仍然可用。"
   },
   "bots": {
     "subtitle": "由账户创建的机器人。关闭或删除冒充服务或发送无人请求内容的机器人。",

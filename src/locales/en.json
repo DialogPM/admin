@@ -79,7 +79,10 @@
     "title": "Unlock",
     "body": "Enter the password of your admin key.",
     "submit": "Unlock",
-    "keyFingerprint": "Key"
+    "keyFingerprint": "Key",
+    "touchId": "Unlock with Touch ID",
+    "remember": "Remember on this Mac and unlock with Touch ID",
+    "touchIdReason": "unlock the admin key"
   },
   "password": {
     "strength": "Strength",
@@ -112,7 +115,11 @@
     "url_path_not_allowed": "Enter only the server address, without a path",
     "key_exists": "A key already exists",
     "no_key": "No key on this computer",
-    "corrupt_key_file": "The key file is damaged"
+    "corrupt_key_file": "The key file is damaged",
+    "touch_id_failed": "Touch ID did not recognise the fingerprint. Enter the password.",
+    "touch_id_changed": "The fingerprints on this Mac changed, so Touch ID was turned off. Enter the password.",
+    "touch_id_missing": "The key is no longer in the Keychain. Enter the password.",
+    "touch_id_unsupported": "Touch ID is not available on this computer."
   },
   "privacy": {
     "notice": "The server holds no message content, social graph or IP addresses; this panel shows only operational data."
@@ -593,7 +600,8 @@
     "toggleTheme": "Light / dark",
     "menu": "Menu",
     "about": "About",
-    "keySecurity": "Requests are signed with Ed25519 in the app's native layer; the interface never has access to the private key."
+    "keySecurity": "Requests are signed with Ed25519 in the app's native layer; the interface never has access to the private key.",
+    "touchIdHint": "The admin key is also kept in the Keychain of this Mac and opens with any fingerprint enrolled on it. The password still works."
   },
   "bots": {
     "subtitle": "Bots created by accounts. Switch off or delete the ones that pass for the service or send what nobody asked for.",

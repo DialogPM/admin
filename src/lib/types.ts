@@ -11,6 +11,10 @@ export interface AdminStatus {
   default_server_url: string;
   /** The admin's own server, kept while the official one is in use ("" when none). */
   other_server_url: string;
+  /** This computer can unlock with Touch ID (a Mac with a fingerprint enrolled). */
+  touch_id_available: boolean;
+  /** "Unlock with Touch ID" is on: the key is also in the Keychain of this Mac. */
+  touch_id_enabled: boolean;
 }
 
 /** The app's own signed update (src-tauri/src/updater.rs). */

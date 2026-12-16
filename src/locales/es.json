@@ -79,7 +79,10 @@
     "title": "Desbloquear",
     "body": "Introduce la contraseña de tu clave de administración.",
     "submit": "Desbloquear",
-    "keyFingerprint": "Clave"
+    "keyFingerprint": "Clave",
+    "touchId": "Desbloquear con Touch ID",
+    "remember": "Recordar en este Mac y desbloquear con Touch ID",
+    "touchIdReason": "desbloquear la clave de administración"
   },
   "password": {
     "strength": "Seguridad",
@@ -112,7 +115,11 @@
     "url_path_not_allowed": "Introduce solo la dirección del servidor, sin ruta",
     "key_exists": "Ya existe una clave",
     "no_key": "No hay ninguna clave en esta computadora",
-    "corrupt_key_file": "El archivo de la clave está dañado"
+    "corrupt_key_file": "El archivo de la clave está dañado",
+    "touch_id_failed": "Touch ID no reconoció la huella. Introduce la contraseña.",
+    "touch_id_changed": "Las huellas de este Mac han cambiado, por eso se desactivó Touch ID. Introduce la contraseña.",
+    "touch_id_missing": "La clave ya no está en el Llavero. Introduce la contraseña.",
+    "touch_id_unsupported": "Touch ID no está disponible en este ordenador."
   },
   "privacy": {
     "notice": "El servidor no guarda contenido de mensajes, grafo social ni direcciones IP; este panel solo muestra datos operativos."
@@ -593,7 +600,8 @@
     "toggleTheme": "Claro / oscuro",
     "menu": "Menú",
     "about": "Acerca de",
-    "keySecurity": "Las solicitudes se firman con Ed25519 en la capa nativa de la app; la interfaz nunca tiene acceso a la clave privada."
+    "keySecurity": "Las solicitudes se firman con Ed25519 en la capa nativa de la app; la interfaz nunca tiene acceso a la clave privada.",
+    "touchIdHint": "La clave de administración también se guarda en el Llavero de este Mac y se abre con cualquier huella registrada en él. La contraseña sigue funcionando."
   },
   "bots": {
     "subtitle": "Bots creados por las cuentas. Desactiva o elimina los que se hacen pasar por el servicio o envían lo que nadie pidió.",

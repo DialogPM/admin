@@ -79,7 +79,10 @@
     "title": "Mở khóa",
     "body": "Nhập mật khẩu của khóa quản trị.",
     "submit": "Mở khóa",
-    "keyFingerprint": "Khóa"
+    "keyFingerprint": "Khóa",
+    "touchId": "Mở khóa bằng Touch ID",
+    "remember": "Ghi nhớ trên máy Mac này và mở khóa bằng Touch ID",
+    "touchIdReason": "mở khóa khóa quản trị"
   },
   "password": {
     "strength": "Độ mạnh",
@@ -112,7 +115,11 @@
     "url_path_not_allowed": "Chỉ nhập địa chỉ máy chủ, không kèm đường dẫn",
     "key_exists": "Đã có một khóa",
     "no_key": "Không có khóa nào trên máy tính này",
-    "corrupt_key_file": "Tệp khóa bị hỏng"
+    "corrupt_key_file": "Tệp khóa bị hỏng",
+    "touch_id_failed": "Touch ID không nhận ra dấu vân tay. Hãy nhập mật khẩu.",
+    "touch_id_changed": "Dấu vân tay trên máy Mac này đã thay đổi nên Touch ID đã bị tắt. Hãy nhập mật khẩu.",
+    "touch_id_missing": "Khóa không còn trong Chuỗi khóa. Hãy nhập mật khẩu.",
+    "touch_id_unsupported": "Touch ID không khả dụng trên máy tính này."
   },
   "privacy": {
     "notice": "Máy chủ không lưu nội dung tin nhắn, mạng quan hệ hay địa chỉ IP; bảng này chỉ hiển thị dữ liệu vận hành."
@@ -588,7 +595,8 @@
     "toggleTheme": "Sáng / tối",
     "menu": "Trình đơn",
     "about": "Giới thiệu",
-    "keySecurity": "Các yêu cầu được ký bằng Ed25519 trong lớp gốc (native) của ứng dụng; giao diện không bao giờ truy cập được khóa riêng."
+    "keySecurity": "Các yêu cầu được ký bằng Ed25519 trong lớp gốc (native) của ứng dụng; giao diện không bao giờ truy cập được khóa riêng.",
+    "touchIdHint": "Khóa quản trị cũng được lưu trong Chuỗi khóa của máy Mac này và mở được bằng bất kỳ dấu vân tay nào đã đăng ký trên máy. Mật khẩu vẫn dùng được."
   },
   "bots": {
     "subtitle": "Bot do các tài khoản tạo. Tắt hoặc xóa những bot mạo danh dịch vụ hoặc gửi những thứ không ai yêu cầu.",

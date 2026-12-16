@@ -1,8 +1,10 @@
 //! Dialog Admin: Tauri shell. The Ed25519 admin key lives only here (Rust memory, zeroized on
-//! lock and on drop); the web UI never sees it. Every call to the server's admin API goes
+//! lock and on drop; in the Keychain too when the admin turned Touch ID on, quick.rs); the web
+//! UI never sees it. Every call to the server's admin API goes
 //! through [`admin_request`], which signs it (signing.rs).
 
 pub mod keyfile;
+pub mod quick;
 pub mod signing;
 pub mod updater;
 
@@ -28,6 +30,18 @@ struct Inner {
     other_server_url: String,
     /// Present only while unlocked. `SigningKey` zeroizes its secret on drop.
     key: Option<SigningKey>,
+    /// Set while "unlock with Touch ID" is on (quick.rs).
+    touch_id: Option<TouchId>,
+    /// The name of this app's items in the system keyring: the bundle identifier.
+    keyring_service: String,
+}
+
+/// "Unlock with Touch ID" as saved in the configuration: which key is in the Keychain and
+/// which fingerprints were enrolled when the admin turned the option on. Nothing secret.
+#[derive(Serialize, Deserialize, Clone, PartialEq, Eq, Debug)]
+struct TouchId {
+    public_key: String,
+    fingerprints: String,
 }
 
 pub struct AdminState {
@@ -40,6 +54,8 @@ struct Config {
     server_url: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     other_server_url: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    touch_id: Option<TouchId>,
 }
 
 #[derive(Serialize)]
@@ -51,6 +67,10 @@ pub struct Status {
     default_server_url: &'static str,
     /// The admin's own server, when one was entered ("" when none).
     other_server_url: String,
+    /// This computer can unlock with Touch ID (a Mac with a fingerprint enrolled).
+    touch_id_available: bool,
+    /// The admin turned "unlock with Touch ID" on for the key of this computer.
+    touch_id_enabled: bool,
 }
 
 #[derive(Serialize)]
@@ -105,6 +125,18 @@ fn load_config(dir: &Path) -> Config {
 fn save_config(dir: &Path, cfg: &Config) -> CmdResult<()> {
     std::fs::create_dir_all(dir).map_err(|e| format!("io: {e}"))?;
     write_private(&dir.join(CONFIG_FILE), &serde_json::to_vec_pretty(cfg).map_err(|e| e.to_string())?)
+}
+
+/// Saves what `inner` holds of the configuration.
+fn persist(inner: &Inner) -> CmdResult<()> {
+    save_config(
+        &inner.data_dir,
+        &Config {
+            server_url: Some(inner.server_url.clone()),
+            other_server_url: Some(inner.other_server_url.clone()).filter(|o| !o.is_empty()),
+            touch_id: inner.touch_id.clone(),
+        },
+    )
 }
 
 /// The server in use and the admin's other server ("" when none) of a saved configuration.
@@ -162,14 +194,14 @@ pub fn validate_path(path: &str) -> CmdResult<()> {
 fn admin_status(state: State<'_, AdminState>) -> CmdResult<Status> {
     let inner = state.inner.lock().map_err(|_| "poisoned")?;
     let file = read_key_file(&inner.data_dir)?;
+    let public_key = inner.key.as_ref().map(keyfile::public_key_b64).or_else(|| file.as_ref().map(|f| f.public_key.clone()));
+    let touch_id_available = quick::available();
     Ok(Status {
         has_key: file.is_some(),
         unlocked: inner.key.is_some(),
-        public_key: inner
-            .key
-            .as_ref()
-            .map(keyfile::public_key_b64)
-            .or_else(|| file.map(|f| f.public_key)),
+        touch_id_available,
+        touch_id_enabled: touch_id_available && public_key.is_some() && inner.touch_id.as_ref().map(|t| &t.public_key) == public_key.as_ref(),
+        public_key,
         server_url: inner.server_url.clone(),
         default_server_url: DEFAULT_SERVER_URL,
         other_server_url: inner.other_server_url.clone(),
@@ -233,6 +265,11 @@ async fn admin_change_password(state: State<'_, AdminState>, old_password: Strin
 fn admin_reset_key(state: State<'_, AdminState>) -> CmdResult<()> {
     let mut inner = state.inner.lock().map_err(|_| "poisoned")?;
     inner.key = None;
+    // The copy in the Keychain goes with the key.
+    if let Some(t) = inner.touch_id.take() {
+        let _ = quick::forget(&inner.keyring_service, &t.public_key);
+        let _ = persist(&inner);
+    }
     match std::fs::remove_file(key_path(&inner.data_dir)) {
         Ok(()) => Ok(()),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
@@ -246,13 +283,72 @@ fn admin_set_server(state: State<'_, AdminState>, url: String) -> CmdResult<Stri
     let mut inner = state.inner.lock().map_err(|_| "poisoned")?;
     // Choosing the official server keeps the other address; a new other address replaces it.
     let other = if url == DEFAULT_SERVER_URL { inner.other_server_url.clone() } else { url.clone() };
-    save_config(
-        &inner.data_dir,
-        &Config { server_url: Some(url.clone()), other_server_url: Some(other.clone()).filter(|o| !o.is_empty()) },
-    )?;
-    inner.server_url = url.clone();
-    inner.other_server_url = other;
+    let before = (std::mem::replace(&mut inner.server_url, url.clone()), std::mem::replace(&mut inner.other_server_url, other));
+    if let Err(e) = persist(&inner) {
+        (inner.server_url, inner.other_server_url) = before;
+        return Err(e);
+    }
     Ok(url)
+}
+
+/// Turns "unlock with Touch ID" on: asks for a fingerprint, then keeps the unlocked key in
+/// the Keychain (quick.rs). `reason` is the line of the system prompt, in the app's language.
+#[tauri::command]
+async fn admin_touch_id_enable(state: State<'_, AdminState>, reason: String) -> CmdResult<()> {
+    let (service, key) = {
+        let inner = state.inner.lock().map_err(|_| "poisoned")?;
+        (inner.keyring_service.clone(), inner.key.as_ref().ok_or("locked")?.clone())
+    };
+    let public_key = keyfile::public_key_b64(&key);
+    let pk = public_key.clone();
+    let fingerprints = tauri::async_runtime::spawn_blocking(move || quick::enable(&service, &pk, &key, &reason))
+        .await
+        .map_err(|e| e.to_string())?
+        .map_err(|e| e.to_string())?;
+    let mut inner = state.inner.lock().map_err(|_| "poisoned")?;
+    inner.touch_id = Some(TouchId { public_key, fingerprints });
+    persist(&inner)
+}
+
+/// Turns it off and deletes the key from the Keychain. Works locked too.
+#[tauri::command]
+fn admin_touch_id_disable(state: State<'_, AdminState>) -> CmdResult<()> {
+    let mut inner = state.inner.lock().map_err(|_| "poisoned")?;
+    let Some(t) = inner.touch_id.take() else { return Ok(()) };
+    let removed = quick::forget(&inner.keyring_service, &t.public_key).map_err(|e| e.to_string());
+    persist(&inner)?;
+    removed
+}
+
+/// Unlocks with a fingerprint instead of the password.
+#[tauri::command]
+async fn admin_touch_id_unlock(state: State<'_, AdminState>, reason: String) -> CmdResult<String> {
+    let (dir, service, saved) = {
+        let inner = state.inner.lock().map_err(|_| "poisoned")?;
+        (inner.data_dir.clone(), inner.keyring_service.clone(), inner.touch_id.clone())
+    };
+    let file = read_key_file(&dir)?.ok_or("no_key")?;
+    let saved = saved.filter(|t| t.public_key == file.public_key).ok_or_else(|| quick::QuickError::Missing.to_string())?;
+    let public_key = file.public_key;
+    let pk = public_key.clone();
+    let result = tauri::async_runtime::spawn_blocking(move || quick::unlock(&service, &pk, &saved.fingerprints, &reason))
+        .await
+        .map_err(|e| e.to_string())?;
+    let mut inner = state.inner.lock().map_err(|_| "poisoned")?;
+    match result {
+        Ok(key) => {
+            inner.key = Some(key);
+            Ok(public_key)
+        }
+        Err(e) => {
+            // Nothing left to unlock with: the option is off until the admin turns it on again.
+            if matches!(e, quick::QuickError::Changed | quick::QuickError::Missing) {
+                inner.touch_id = None;
+                let _ = persist(&inner);
+            }
+            Err(e.to_string())
+        }
+    }
 }
 
 #[tauri::command]
@@ -373,7 +469,11 @@ pub fn run() {
             };
             let cfg = load_config(&data_dir);
             let (server_url, other_server_url) = servers_of(&cfg);
-            app.manage(AdminState { inner: Mutex::new(Inner { data_dir, server_url, other_server_url, key: None }), http });
+            let keyring_service = app.config().identifier.clone();
+            app.manage(AdminState {
+                inner: Mutex::new(Inner { data_dir, server_url, other_server_url, key: None, touch_id: cfg.touch_id, keyring_service }),
+                http,
+            });
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -387,6 +487,9 @@ pub fn run() {
             admin_request,
             admin_sign_badge,
             admin_sign_notice,
+            admin_touch_id_enable,
+            admin_touch_id_disable,
+            admin_touch_id_unlock,
             updater::update_status,
             updater::update_check,
             updater::update_install
@@ -411,7 +514,7 @@ mod tests {
 
     #[test]
     fn the_other_server_is_kept() {
-        let cfg = |a: Option<&str>, b: Option<&str>| Config { server_url: a.map(str::to_string), other_server_url: b.map(str::to_string) };
+        let cfg = |a: Option<&str>, b: Option<&str>| Config { server_url: a.map(str::to_string), other_server_url: b.map(str::to_string), touch_id: None };
         // Nothing saved: the official server, and no other.
         assert_eq!(servers_of(&cfg(None, None)), (DEFAULT_SERVER_URL.to_string(), String::new()));
         // An older configuration with a server of the admin's own.

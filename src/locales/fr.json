@@ -79,7 +79,10 @@
     "title": "Déverrouiller",
     "body": "Saisissez le mot de passe de votre clé d'administration.",
     "submit": "Déverrouiller",
-    "keyFingerprint": "Clé"
+    "keyFingerprint": "Clé",
+    "touchId": "Déverrouiller avec Touch ID",
+    "remember": "Mémoriser sur ce Mac et déverrouiller avec Touch ID",
+    "touchIdReason": "déverrouiller la clé d'administration"
   },
   "password": {
     "strength": "Robustesse",
@@ -112,7 +115,11 @@
     "url_path_not_allowed": "Saisissez seulement l'adresse du serveur, sans chemin",
     "key_exists": "Une clé existe déjà",
     "no_key": "Aucune clé sur cet ordinateur",
-    "corrupt_key_file": "Le fichier de la clé est endommagé"
+    "corrupt_key_file": "Le fichier de la clé est endommagé",
+    "touch_id_failed": "Touch ID n'a pas reconnu l'empreinte. Saisissez le mot de passe.",
+    "touch_id_changed": "Les empreintes de ce Mac ont changé, Touch ID a donc été désactivé. Saisissez le mot de passe.",
+    "touch_id_missing": "La clé n'est plus dans le Trousseau. Saisissez le mot de passe.",
+    "touch_id_unsupported": "Touch ID n'est pas disponible sur cet ordinateur."
   },
   "privacy": {
     "notice": "Le serveur ne conserve ni contenu de message, ni graphe social, ni adresse IP ; ce panneau n'affiche que des données d'exploitation."
@@ -593,7 +600,8 @@
     "toggleTheme": "Clair / sombre",
     "menu": "Menu",
     "about": "À propos",
-    "keySecurity": "Les requêtes sont signées avec Ed25519 dans la couche native de l'application ; l'interface n'a jamais accès à la clé privée."
+    "keySecurity": "Les requêtes sont signées avec Ed25519 dans la couche native de l'application ; l'interface n'a jamais accès à la clé privée.",
+    "touchIdHint": "La clé d'administration est aussi conservée dans le Trousseau de ce Mac et s'ouvre avec n'importe quelle empreinte enregistrée. Le mot de passe fonctionne toujours."
   },
   "bots": {
     "subtitle": "Bots créés par les comptes. Désactivez ou supprimez ceux qui se font passer pour le service ou envoient ce que personne n'a demandé.",

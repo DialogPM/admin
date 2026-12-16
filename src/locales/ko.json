@@ -79,7 +79,10 @@
     "title": "잠금 해제",
     "body": "관리자 키의 비밀번호를 입력하세요.",
     "submit": "잠금 해제",
-    "keyFingerprint": "키"
+    "keyFingerprint": "키",
+    "touchId": "Touch ID로 잠금 해제",
+    "remember": "이 Mac에 기억하고 Touch ID로 잠금 해제",
+    "touchIdReason": "관리자 키 잠금 해제"
   },
   "password": {
     "strength": "강도",
@@ -112,7 +115,11 @@
     "url_path_not_allowed": "경로 없이 서버 주소만 입력하세요",
     "key_exists": "키가 이미 있습니다",
     "no_key": "이 컴퓨터에 키가 없습니다",
-    "corrupt_key_file": "키 파일이 손상되었습니다"
+    "corrupt_key_file": "키 파일이 손상되었습니다",
+    "touch_id_failed": "Touch ID가 지문을 인식하지 못했습니다. 비밀번호를 입력하세요.",
+    "touch_id_changed": "이 Mac의 지문이 변경되어 Touch ID를 껐습니다. 비밀번호를 입력하세요.",
+    "touch_id_missing": "키가 더 이상 키체인에 없습니다. 비밀번호를 입력하세요.",
+    "touch_id_unsupported": "이 컴퓨터에서는 Touch ID를 사용할 수 없습니다."
   },
   "privacy": {
     "notice": "서버는 메시지 내용, 소셜 관계, IP 주소를 보관하지 않으며, 이 패널은 운영 데이터만 표시합니다."
@@ -588,7 +595,8 @@
     "toggleTheme": "라이트 / 다크",
     "menu": "메뉴",
     "about": "정보",
-    "keySecurity": "요청은 앱의 네이티브 계층에서 Ed25519로 서명되며, 화면 쪽은 개인 키에 절대 접근할 수 없습니다."
+    "keySecurity": "요청은 앱의 네이티브 계층에서 Ed25519로 서명되며, 화면 쪽은 개인 키에 절대 접근할 수 없습니다.",
+    "touchIdHint": "관리자 키는 이 Mac의 키체인에도 보관되며, 등록된 어떤 지문으로도 열 수 있습니다. 비밀번호는 계속 사용할 수 있습니다."
   },
   "bots": {
     "subtitle": "계정이 만든 봇입니다. 서비스를 사칭하거나 아무도 원하지 않는 것을 보내는 봇은 끄거나 삭제하세요.",

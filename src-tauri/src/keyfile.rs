@@ -1,6 +1,7 @@
 //! The admin key on disk (`admin-key.json`).
 //!
-//! The OS is treated as hostile: no keychain. The 32-byte Ed25519 secret is encrypted with
+//! The OS is treated as hostile: no keychain, unless the admin turns "unlock with Touch ID"
+//! on (quick.rs). The 32-byte Ed25519 secret is encrypted with
 //! AES-256-GCM under a key derived from the admin's password with Argon2id. The public key is
 //! stored in clear (it is not secret and the UI shows it before unlocking) and is bound to the
 //! ciphertext as associated data, so swapping it in the file makes decryption fail.

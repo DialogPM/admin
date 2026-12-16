@@ -79,7 +79,10 @@
     "title": "Buka kunci",
     "body": "Masukkan kata sandi kunci admin Anda.",
     "submit": "Buka kunci",
-    "keyFingerprint": "Kunci"
+    "keyFingerprint": "Kunci",
+    "touchId": "Buka kunci dengan Touch ID",
+    "remember": "Ingat di Mac ini dan buka kunci dengan Touch ID",
+    "touchIdReason": "membuka kunci admin"
   },
   "password": {
     "strength": "Kekuatan",
@@ -112,7 +115,11 @@
     "url_path_not_allowed": "Masukkan alamat server saja, tanpa path",
     "key_exists": "Kunci sudah ada",
     "no_key": "Tidak ada kunci di komputer ini",
-    "corrupt_key_file": "File kunci rusak"
+    "corrupt_key_file": "File kunci rusak",
+    "touch_id_failed": "Touch ID tidak mengenali sidik jari. Masukkan kata sandi.",
+    "touch_id_changed": "Sidik jari di Mac ini berubah, jadi Touch ID dimatikan. Masukkan kata sandi.",
+    "touch_id_missing": "Kunci tidak lagi ada di Rantai Kunci. Masukkan kata sandi.",
+    "touch_id_unsupported": "Touch ID tidak tersedia di komputer ini."
   },
   "privacy": {
     "notice": "Server tidak menyimpan isi pesan, jaringan sosial, maupun alamat IP; panel ini hanya menampilkan data operasional."
@@ -588,7 +595,8 @@
     "toggleTheme": "Terang / gelap",
     "menu": "Menu",
     "about": "Tentang",
-    "keySecurity": "Permintaan ditandatangani dengan Ed25519 di lapisan native aplikasi; antarmuka tidak pernah memiliki akses ke kunci privat."
+    "keySecurity": "Permintaan ditandatangani dengan Ed25519 di lapisan native aplikasi; antarmuka tidak pernah memiliki akses ke kunci privat.",
+    "touchIdHint": "Kunci admin juga disimpan di Rantai Kunci Mac ini dan terbuka dengan sidik jari mana pun yang terdaftar di sini. Kata sandi tetap berfungsi."
   },
   "bots": {
     "subtitle": "Bot yang dibuat oleh akun. Matikan atau hapus bot yang menyamar sebagai layanan atau mengirim hal yang tidak diminta siapa pun.",

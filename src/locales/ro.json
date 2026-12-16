@@ -79,7 +79,10 @@
     "title": "Deblochează",
     "body": "Introdu parola cheii tale de admin.",
     "submit": "Deblochează",
-    "keyFingerprint": "Cheie"
+    "keyFingerprint": "Cheie",
+    "touchId": "Deblochează cu Touch ID",
+    "remember": "Reține pe acest Mac și deblochează cu Touch ID",
+    "touchIdReason": "deblocheze cheia de admin"
   },
   "password": {
     "strength": "Putere",
@@ -112,7 +115,11 @@
     "url_path_not_allowed": "Introdu doar adresa serverului, fără cale",
     "key_exists": "Există deja o cheie",
     "no_key": "Nu există nicio cheie pe acest calculator",
-    "corrupt_key_file": "Fișierul cheii este deteriorat"
+    "corrupt_key_file": "Fișierul cheii este deteriorat",
+    "touch_id_failed": "Touch ID nu a recunoscut amprenta. Introdu parola.",
+    "touch_id_changed": "Amprentele de pe acest Mac s-au schimbat, așa că Touch ID a fost oprit. Introdu parola.",
+    "touch_id_missing": "Cheia nu mai este în Keychain. Introdu parola.",
+    "touch_id_unsupported": "Touch ID nu este disponibil pe acest computer."
   },
   "privacy": {
     "notice": "Serverul nu deține conținutul mesajelor, graful social sau adrese IP; acest panou afișează doar date operaționale."
@@ -598,7 +605,8 @@
     "toggleTheme": "Luminos / întunecat",
     "menu": "Meniu",
     "about": "Despre",
-    "keySecurity": "Cererile sunt semnate cu Ed25519 în stratul nativ al aplicației; interfața nu are niciodată acces la cheia privată."
+    "keySecurity": "Cererile sunt semnate cu Ed25519 în stratul nativ al aplicației; interfața nu are niciodată acces la cheia privată.",
+    "touchIdHint": "Cheia de admin se păstrează și în Keychain-ul acestui Mac și se deschide cu orice amprentă înregistrată pe el. Parola merge în continuare."
   },
   "bots": {
     "subtitle": "Boții creați de conturi. Oprește-i sau șterge-i pe cei care se dau drept serviciul sau trimit ce nu a cerut nimeni.",

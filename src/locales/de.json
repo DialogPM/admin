@@ -79,7 +79,10 @@
     "title": "Entsperren",
     "body": "Geben Sie das Passwort Ihres Admin-Schlüssels ein.",
     "submit": "Entsperren",
-    "keyFingerprint": "Schlüssel"
+    "keyFingerprint": "Schlüssel",
+    "touchId": "Mit Touch ID entsperren",
+    "remember": "Auf diesem Mac merken und mit Touch ID entsperren",
+    "touchIdReason": "den Admin-Schlüssel entsperren"
   },
   "password": {
     "strength": "Stärke",
@@ -112,7 +115,11 @@
     "url_path_not_allowed": "Geben Sie nur die Serveradresse ein, ohne Pfad",
     "key_exists": "Es gibt bereits einen Schlüssel",
     "no_key": "Kein Schlüssel auf diesem Computer",
-    "corrupt_key_file": "Die Schlüsseldatei ist beschädigt"
+    "corrupt_key_file": "Die Schlüsseldatei ist beschädigt",
+    "touch_id_failed": "Touch ID hat den Fingerabdruck nicht erkannt. Geben Sie das Passwort ein.",
+    "touch_id_changed": "Die Fingerabdrücke auf diesem Mac haben sich geändert, deshalb wurde Touch ID ausgeschaltet. Geben Sie das Passwort ein.",
+    "touch_id_missing": "Der Schlüssel ist nicht mehr im Schlüsselbund. Geben Sie das Passwort ein.",
+    "touch_id_unsupported": "Touch ID ist auf diesem Computer nicht verfügbar."
   },
   "privacy": {
     "notice": "Der Server speichert keine Nachrichteninhalte, keinen sozialen Graphen und keine IP-Adressen; dieses Panel zeigt nur Betriebsdaten."
@@ -593,7 +600,8 @@
     "toggleTheme": "Hell / dunkel",
     "menu": "Menü",
     "about": "Über",
-    "keySecurity": "Anfragen werden in der nativen Schicht der App mit Ed25519 signiert; die Oberfläche hat nie Zugriff auf den privaten Schlüssel."
+    "keySecurity": "Anfragen werden in der nativen Schicht der App mit Ed25519 signiert; die Oberfläche hat nie Zugriff auf den privaten Schlüssel.",
+    "touchIdHint": "Der Admin-Schlüssel liegt zusätzlich im Schlüsselbund dieses Macs und lässt sich mit jedem hier registrierten Fingerabdruck öffnen. Das Passwort funktioniert weiterhin."
   },
   "bots": {
     "subtitle": "Von Konten erstellte Bots. Schalten Sie diejenigen ab oder löschen Sie sie, die sich als der Dienst ausgeben oder Unerwünschtes senden.",

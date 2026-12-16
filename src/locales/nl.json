@@ -79,7 +79,10 @@
     "title": "Ontgrendelen",
     "body": "Voer het wachtwoord van je beheersleutel in.",
     "submit": "Ontgrendelen",
-    "keyFingerprint": "Sleutel"
+    "keyFingerprint": "Sleutel",
+    "touchId": "Ontgrendelen met Touch ID",
+    "remember": "Onthouden op deze Mac en ontgrendelen met Touch ID",
+    "touchIdReason": "de beheersleutel ontgrendelen"
   },
   "password": {
     "strength": "Sterkte",
@@ -112,7 +115,11 @@
     "url_path_not_allowed": "Voer alleen het serveradres in, zonder pad",
     "key_exists": "Er bestaat al een sleutel",
     "no_key": "Geen sleutel op deze computer",
-    "corrupt_key_file": "Het sleutelbestand is beschadigd"
+    "corrupt_key_file": "Het sleutelbestand is beschadigd",
+    "touch_id_failed": "Touch ID herkende de vingerafdruk niet. Voer het wachtwoord in.",
+    "touch_id_changed": "De vingerafdrukken op deze Mac zijn gewijzigd, daarom is Touch ID uitgeschakeld. Voer het wachtwoord in.",
+    "touch_id_missing": "De sleutel staat niet meer in de Sleutelhanger. Voer het wachtwoord in.",
+    "touch_id_unsupported": "Touch ID is niet beschikbaar op deze computer."
   },
   "privacy": {
     "notice": "De server bewaart geen berichtinhoud, sociale graaf of IP-adressen; dit paneel toont alleen operationele gegevens."
@@ -593,7 +600,8 @@
     "toggleTheme": "Licht / donker",
     "menu": "Menu",
     "about": "Over",
-    "keySecurity": "Verzoeken worden met Ed25519 ondertekend in de native laag van de app; de interface heeft nooit toegang tot de privésleutel."
+    "keySecurity": "Verzoeken worden met Ed25519 ondertekend in de native laag van de app; de interface heeft nooit toegang tot de privésleutel.",
+    "touchIdHint": "De beheersleutel wordt ook bewaard in de Sleutelhanger van deze Mac en opent met elke vingerafdruk die erop is geregistreerd. Het wachtwoord blijft werken."
   },
   "bots": {
     "subtitle": "Bots die door accounts zijn aangemaakt. Schakel de bots uit of verwijder ze die zich voordoen als de dienst of sturen wat niemand vroeg.",
