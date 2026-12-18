@@ -149,6 +149,7 @@ function AccountView({ id }: { id: string }) {
   const { t } = useTranslation();
   const version = useSession((s) => s.version);
   const bump = useSession((s) => s.bump);
+  const openAccount = useSession((s) => s.openAccount);
   const q = useAdminQuery<AccountDetail>(`/v1/admin/accounts/${encodeURIComponent(id)}`, null, version);
   const [banOpen, setBanOpen] = useState(false);
   const [reason, setReason] = useState("");
@@ -193,6 +194,21 @@ function AccountView({ id }: { id: string }) {
     }
   };
 
+  // The drawer closes before the lists reload: the deleted account can no longer be read.
+  const remove = async () => {
+    setBusy(true);
+    try {
+      await adminCall("POST", `/v1/admin/accounts/${encodeURIComponent(id)}/delete`);
+      notifications.show({ color: "brand", message: t("acc.deleted") });
+      openAccount(null);
+      bump();
+    } catch (e) {
+      notifyError(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   if (q.error) return <ApiErrorAlert error={q.error} onRetry={q.reload} />;
   const a = q.data;
   if (!a) return <Loading />;
@@ -204,6 +220,14 @@ function AccountView({ id }: { id: string }) {
       children: <Text size="sm">{t("acc.unbanBody", { label })}</Text>,
       labels: { confirm: t("acc.unban"), cancel: t("common.cancel") },
       onConfirm: () => void act("unban", undefined, t("acc.unbanned")),
+    });
+  const confirmDelete = () =>
+    modals.openConfirmModal({
+      title: t("acc.deleteTitle"),
+      children: <Text size="sm">{t("acc.deleteBody", { label })}</Text>,
+      labels: { confirm: t("acc.delete"), cancel: t("common.cancel") },
+      confirmProps: { color: "red" },
+      onConfirm: () => void remove(),
     });
   const confirmLogout = () =>
     modals.openConfirmModal({
@@ -347,6 +371,9 @@ function AccountView({ id }: { id: string }) {
         )}
         <Button variant="default" onClick={confirmLogout} loading={busy} disabled={a.devices.length === 0} leftSection={<Icon name="logout" size={16} />}>
           {t("acc.logout")}
+        </Button>
+        <Button color="red" variant="light" onClick={confirmDelete} loading={busy} leftSection={<Icon name="trash" size={16} />}>
+          {t("acc.delete")}
         </Button>
         {a.username && (
           <Button

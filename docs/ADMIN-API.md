@@ -514,6 +514,16 @@ reports against the account resolved as `banned`, and its open WebSockets closed
 devices (403 `this account has been banned`). Keys, queued messages and group memberships
 are kept. Banning again updates the reason.
 
+### POST /v1/admin/accounts/{id}/delete
+
+No body → **204**. Deletes the account for good, exactly as its owner could from the app
+(`DELETE /v1/account`), without the password: its devices are signed out and wipe themselves
+(event `{"kind":"account_deleted"}`), its queued messages, keys, profile, vault and files are
+removed and it leaves its groups. The account number stays retired and the username stays
+reserved for a while, as after any deletion. Unlike an account deleted for inactivity, it
+cannot be restored with the recovery phrase. 400 for a malformed id, 404 for an unknown
+account.
+
 ### POST /v1/admin/accounts/{id}/username/remove
 
 Body (optional): `{"block": true}`. Takes the username away from one account, together with

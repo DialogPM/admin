@@ -599,7 +599,7 @@ function route(method: Method, path: string, body: unknown): RawResponse {
     if (b.block && !blockedNames.some((x) => x.pattern === username)) blockedNames.unshift({ pattern: username, created_at: Date.now() });
     return ok({ username, blocked: !!b.block });
   }
-  m = p.match(/^\/accounts\/([^/]+)(\/(ban|unban|logout))?$/);
+  m = p.match(/^\/accounts\/([^/]+)(\/(ban|unban|logout|delete))?$/);
   if (m) {
     const a = accounts.find((x) => x.id === m![1]);
     if (!a) return err(404, "not_found", "account not found");
@@ -614,6 +614,10 @@ function route(method: Method, path: string, body: unknown): RawResponse {
     if (method === "POST" && m[3] === "unban") {
       a.banned_at = null;
       a.ban_reason = null;
+      return ok({ ok: true });
+    }
+    if (method === "POST" && m[3] === "delete") {
+      accounts.splice(accounts.indexOf(a), 1);
       return ok({ ok: true });
     }
     if (method === "POST" && m[3] === "logout") return ok({ ok: true, devices_logged_out: a.devices.length });
