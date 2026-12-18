@@ -55,7 +55,16 @@
     "step2": "Bu satırı ekleyin (birden fazla anahtar virgülle ayrılır):",
     "step2hint": "Burada yalnızca açık anahtar var; gizli değildir.",
     "step3": "Yeni değişkeni okuması için sunucuyu yeniden başlatın:",
-    "step4": "Buraya dönüp Yenile'ye basın."
+    "step4": "Buraya dönüp Yenile'ye basın.",
+    "haveKey": "Başka bir cihazda anahtarım var",
+    "scanTitle": "Anahtar kodunu tara",
+    "scanBody": "Anahtarın zaten bulunduğu cihazda Ayarlar → Yönetici anahtarı → Başka bir cihaza ekle yolunu açın, ardından kamerayı koda doğrultun.",
+    "scanCamera": "Kamerayı aç",
+    "scanPhoto": "Kodun bir resmini seç",
+    "scanNotFound": "Resimde kod bulunamadı.",
+    "scanNoCamera": "Kamera açılamadı.",
+    "scanDone": "Anahtar eklendi. Diğer cihazda kullandığınız parolayı girin.",
+    "back": "Geri"
   },
   "server": {
     "label": "Sunucu",
@@ -119,7 +128,8 @@
     "touch_id_failed": "Touch ID parmak izini tanımadı. Parolayı girin.",
     "touch_id_changed": "Bu Mac'teki parmak izleri değişti, bu yüzden Touch ID kapatıldı. Parolayı girin.",
     "touch_id_missing": "Anahtar artık Anahtar Zinciri'nde değil. Parolayı girin.",
-    "touch_id_unsupported": "Touch ID bu bilgisayarda kullanılamıyor."
+    "touch_id_unsupported": "Touch ID bu bilgisayarda kullanılamıyor.",
+    "invalid_key_code": "Bu bir Dialog Admin anahtar kodu değil."
   },
   "privacy": {
     "notice": "Sunucu mesaj içeriği, sosyal ağ grafiği veya IP adresi tutmaz; bu panel yalnızca işletimsel verileri gösterir."
@@ -610,7 +620,13 @@
     "menu": "Menü",
     "about": "Hakkında",
     "keySecurity": "İstekler uygulamanın yerel katmanında Ed25519 ile imzalanır; arayüzün özel anahtara hiçbir zaman erişimi olmaz.",
-    "touchIdHint": "Yönetici anahtarı bu Mac'in Anahtar Zinciri'nde de saklanır ve Mac'e kayıtlı herhangi bir parmak iziyle açılır. Parola çalışmaya devam eder."
+    "touchIdHint": "Yönetici anahtarı bu Mac'in Anahtar Zinciri'nde de saklanır ve Mac'e kayıtlı herhangi bir parmak iziyle açılır. Parola çalışmaya devam eder.",
+    "toDevice": "Başka bir cihaza ekle",
+    "toDeviceBody": "Diğer cihazda Dialog Admin'i açın, “Başka bir cihazda anahtarım var” seçeneğini seçin ve bu kodu tarayın. Kod, anahtarı parolanızla şifrelenmiş olarak içerir: orada aynı parolayı yazarsınız.",
+    "newAccountSound": "Yeni hesap sesi",
+    "newAccountSoundHint": "Biri kaydolduğunda her seferinde çift bip sesi. Bu panel açık ve kilidi açık olduğu sürece çalışır.",
+    "newAccountSoundTest": "Çal",
+    "newAccountToast": "Yeni hesaplar: {{n}}"
   },
   "bots": {
     "subtitle": "Hesapların oluşturduğu botlar. Hizmetin kendisi gibi görünenleri veya kimsenin istemediği şeyleri gönderenleri kapatın ya da silin.",

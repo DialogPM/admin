@@ -4,10 +4,12 @@ import { notifications } from "@mantine/notifications";
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "../components/Icon";
+import { KeyQrModal } from "../components/KeyTransfer";
 import { Card, Copyable, KeyInstructions, PageHeader, PasswordStrength, ServerChoice } from "../components/ui";
 import { LANGUAGES, setLanguage, type LanguageCode } from "../i18n";
 import { backend } from "../lib/api";
 import { useAppearance, type ThemePref } from "../lib/appearance";
+import { playNewAccountSound, useNewAccountSound } from "../lib/newAccounts";
 import { usePasswordPair } from "../lib/password";
 import { useSession } from "../lib/session";
 import { checkForUpdate, startUpdater, useUpdater } from "../lib/updater";
@@ -98,6 +100,9 @@ export function AppSettings() {
     await refresh();
   };
 
+  const [qrOpen, setQrOpen] = useState(false);
+  const sound = useNewAccountSound((s) => s.on);
+  const setSound = useNewAccountSound((s) => s.setOn);
   const [touchBusy, setTouchBusy] = useState(false);
   const setTouchId = async (on: boolean) => {
     setTouchBusy(true);
@@ -133,6 +138,7 @@ export function AppSettings() {
 
   return (
     <div className="page">
+      <KeyQrModal opened={qrOpen} onClose={() => setQrOpen(false)} />
       <PageHeader title={t("nav.settings")} subtitle={t("app.subtitle")} />
 
       <Card title={t("app.server")} icon="server">
@@ -175,6 +181,9 @@ export function AppSettings() {
             </Button>
             <Button variant="default" leftSection={<Icon name="lock" size={16} />} onClick={() => void lock()}>
               {t("app.lockNow")}
+            </Button>
+            <Button variant="default" leftSection={<Icon name="key" size={16} />} onClick={() => setQrOpen(true)}>
+              {t("app.toDevice")}
             </Button>
             <Button color="red" variant="light" leftSection={<Icon name="trash" size={16} />} onClick={reset}>
               {t("app.resetKey")}
@@ -220,6 +229,18 @@ export function AppSettings() {
               <div className="form-row-label">{t("app.language")}</div>
             </div>
             <LanguageSwitch />
+          </div>
+          <div className="form-row">
+            <div className="form-row-text">
+              <div className="form-row-label">{t("app.newAccountSound")}</div>
+              <div className="form-row-hint">{t("app.newAccountSoundHint")}</div>
+            </div>
+            <Group gap="sm" wrap="nowrap">
+              <Button variant="default" size="xs" onClick={playNewAccountSound}>
+                {t("app.newAccountSoundTest")}
+              </Button>
+              <Switch checked={sound} onChange={(e) => setSound(e.currentTarget.checked)} aria-label={t("app.newAccountSound")} />
+            </Group>
           </div>
         </div>
       </Card>

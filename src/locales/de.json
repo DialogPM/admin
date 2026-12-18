@@ -55,7 +55,16 @@
     "step2": "Fügen Sie diese Zeile hinzu (mehrere Schlüssel durch Kommas trennen):",
     "step2hint": "Hier steht nur der öffentliche Schlüssel; er ist nicht geheim.",
     "step3": "Starten Sie den Server neu, damit er die neue Variable liest:",
-    "step4": "Kehren Sie hierher zurück und klicken Sie auf Aktualisieren."
+    "step4": "Kehren Sie hierher zurück und klicken Sie auf Aktualisieren.",
+    "haveKey": "Ich habe einen Schlüssel auf einem anderen Gerät",
+    "scanTitle": "Schlüsselcode scannen",
+    "scanBody": "Öffne auf dem Gerät, das den Schlüssel bereits hat, Einstellungen → Admin-Schlüssel → Auf anderem Gerät hinzufügen und richte dann die Kamera auf den Code.",
+    "scanCamera": "Kamera öffnen",
+    "scanPhoto": "Bild des Codes auswählen",
+    "scanNotFound": "Im Bild wurde kein Code gefunden.",
+    "scanNoCamera": "Die Kamera konnte nicht geöffnet werden.",
+    "scanDone": "Schlüssel hinzugefügt. Gib das Passwort ein, das du auf dem anderen Gerät verwendest.",
+    "back": "Zurück"
   },
   "server": {
     "label": "Server",
@@ -119,7 +128,8 @@
     "touch_id_failed": "Touch ID hat den Fingerabdruck nicht erkannt. Geben Sie das Passwort ein.",
     "touch_id_changed": "Die Fingerabdrücke auf diesem Mac haben sich geändert, deshalb wurde Touch ID ausgeschaltet. Geben Sie das Passwort ein.",
     "touch_id_missing": "Der Schlüssel ist nicht mehr im Schlüsselbund. Geben Sie das Passwort ein.",
-    "touch_id_unsupported": "Touch ID ist auf diesem Computer nicht verfügbar."
+    "touch_id_unsupported": "Touch ID ist auf diesem Computer nicht verfügbar.",
+    "invalid_key_code": "Das ist kein Dialog-Admin-Schlüsselcode."
   },
   "privacy": {
     "notice": "Der Server speichert keine Nachrichteninhalte, keinen sozialen Graphen und keine IP-Adressen; dieses Panel zeigt nur Betriebsdaten."
@@ -610,7 +620,13 @@
     "menu": "Menü",
     "about": "Über",
     "keySecurity": "Anfragen werden in der nativen Schicht der App mit Ed25519 signiert; die Oberfläche hat nie Zugriff auf den privaten Schlüssel.",
-    "touchIdHint": "Der Admin-Schlüssel liegt zusätzlich im Schlüsselbund dieses Macs und lässt sich mit jedem hier registrierten Fingerabdruck öffnen. Das Passwort funktioniert weiterhin."
+    "touchIdHint": "Der Admin-Schlüssel liegt zusätzlich im Schlüsselbund dieses Macs und lässt sich mit jedem hier registrierten Fingerabdruck öffnen. Das Passwort funktioniert weiterhin.",
+    "toDevice": "Auf anderem Gerät hinzufügen",
+    "toDeviceBody": "Öffne auf dem anderen Gerät Dialog Admin, wähle „Ich habe einen Schlüssel auf einem anderen Gerät“ und scanne diesen Code. Der Code enthält den mit deinem Passwort verschlüsselten Schlüssel: Dort gibst du dasselbe Passwort ein.",
+    "newAccountSound": "Ton bei neuem Konto",
+    "newAccountSoundHint": "Ein Doppelpiepton, sobald sich jemand registriert. Funktioniert, solange dieses Panel geöffnet und entsperrt ist.",
+    "newAccountSoundTest": "Abspielen",
+    "newAccountToast": "Neue Konten: {{n}}"
   },
   "bots": {
     "subtitle": "Von Konten erstellte Bots. Schalten Sie diejenigen ab oder löschen Sie sie, die sich als der Dienst ausgeben oder Unerwünschtes senden.",

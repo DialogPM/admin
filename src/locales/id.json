@@ -55,7 +55,16 @@
     "step2": "Tambahkan baris ini (beberapa kunci dipisahkan dengan koma):",
     "step2hint": "Di sini hanya ada kunci publik; kunci ini tidak rahasia.",
     "step3": "Mulai ulang server agar membaca variabel baru:",
-    "step4": "Kembali ke sini dan tekan Muat ulang."
+    "step4": "Kembali ke sini dan tekan Muat ulang.",
+    "haveKey": "Saya punya kunci di perangkat lain",
+    "scanTitle": "Pindai kode kunci",
+    "scanBody": "Di perangkat yang sudah memiliki kunci, buka Pengaturan → Kunci admin → Tambahkan ke perangkat lain, lalu arahkan kamera ke kode.",
+    "scanCamera": "Buka kamera",
+    "scanPhoto": "Pilih gambar kode",
+    "scanNotFound": "Tidak ada kode yang ditemukan di gambar.",
+    "scanNoCamera": "Kamera tidak dapat dibuka.",
+    "scanDone": "Kunci ditambahkan. Masukkan kata sandi yang Anda gunakan di perangkat lain.",
+    "back": "Kembali"
   },
   "server": {
     "label": "Server",
@@ -119,7 +128,8 @@
     "touch_id_failed": "Touch ID tidak mengenali sidik jari. Masukkan kata sandi.",
     "touch_id_changed": "Sidik jari di Mac ini berubah, jadi Touch ID dimatikan. Masukkan kata sandi.",
     "touch_id_missing": "Kunci tidak lagi ada di Rantai Kunci. Masukkan kata sandi.",
-    "touch_id_unsupported": "Touch ID tidak tersedia di komputer ini."
+    "touch_id_unsupported": "Touch ID tidak tersedia di komputer ini.",
+    "invalid_key_code": "Ini bukan kode kunci Dialog Admin."
   },
   "privacy": {
     "notice": "Server tidak menyimpan isi pesan, jaringan sosial, maupun alamat IP; panel ini hanya menampilkan data operasional."
@@ -605,7 +615,13 @@
     "menu": "Menu",
     "about": "Tentang",
     "keySecurity": "Permintaan ditandatangani dengan Ed25519 di lapisan native aplikasi; antarmuka tidak pernah memiliki akses ke kunci privat.",
-    "touchIdHint": "Kunci admin juga disimpan di Rantai Kunci Mac ini dan terbuka dengan sidik jari mana pun yang terdaftar di sini. Kata sandi tetap berfungsi."
+    "touchIdHint": "Kunci admin juga disimpan di Rantai Kunci Mac ini dan terbuka dengan sidik jari mana pun yang terdaftar di sini. Kata sandi tetap berfungsi.",
+    "toDevice": "Tambahkan ke perangkat lain",
+    "toDeviceBody": "Di perangkat lain, buka Dialog Admin, pilih “Saya punya kunci di perangkat lain”, lalu pindai kode ini. Kode ini berisi kunci yang dienkripsi dengan kata sandi Anda: di sana Anda mengetik kata sandi yang sama.",
+    "newAccountSound": "Suara akun baru",
+    "newAccountSoundHint": "Bunyi bip ganda setiap kali seseorang mendaftar. Berfungsi selama panel ini terbuka dan tidak terkunci.",
+    "newAccountSoundTest": "Putar",
+    "newAccountToast": "Akun baru: {{n}}"
   },
   "bots": {
     "subtitle": "Bot yang dibuat oleh akun. Matikan atau hapus bot yang menyamar sebagai layanan atau mengirim hal yang tidak diminta siapa pun.",

@@ -4,6 +4,7 @@ import { notifications } from "@mantine/notifications";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "../components/Icon";
+import { KeyScan } from "../components/KeyTransfer";
 import { KeyInstructions, PasswordStrength, ServerChoice, UpdateBanner } from "../components/ui";
 import { backend, USE_MOCK } from "../lib/api";
 import { localError, touchIdCancelled } from "../lib/errors";
@@ -43,6 +44,7 @@ export function SetupScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState<string | null>(null);
+  const [scanning, setScanning] = useState(false);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -60,6 +62,20 @@ export function SetupScreen() {
       setBusy(false);
     }
   };
+
+  if (scanning) {
+    return (
+      <Shell>
+        <KeyScan
+          onBack={() => setScanning(false)}
+          onDone={() => {
+            notifications.show({ color: "brand", message: t("setup.scanDone"), autoClose: 8000 });
+            void refresh();
+          }}
+        />
+      </Shell>
+    );
+  }
 
   if (created) {
     return (
@@ -118,6 +134,9 @@ export function SetupScreen() {
           )}
           <Button type="submit" size="md" disabled={!pair.valid || !server.trim()} loading={busy} leftSection={<Icon name="key" size={18} />}>
             {t("setup.create")}
+          </Button>
+          <Button variant="subtle" size="md" disabled={busy} onClick={() => setScanning(true)}>
+            {t("setup.haveKey")}
           </Button>
           {busy && (
             <Text size="xs" c="dimmed" ta="center">

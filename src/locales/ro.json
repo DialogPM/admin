@@ -55,7 +55,16 @@
     "step2": "Adaugă linia de mai jos (mai multe chei se separă prin virgulă):",
     "step2hint": "Aici este doar cheia publică; nu este secretă.",
     "step3": "Repornește serverul ca să citească noua variabilă:",
-    "step4": "Revino aici și apasă Reîmprospătează."
+    "step4": "Revino aici și apasă Reîmprospătează.",
+    "haveKey": "Am o cheie pe alt dispozitiv",
+    "scanTitle": "Scanează codul cheii",
+    "scanBody": "Pe dispozitivul care are deja cheia, deschide Setări → Cheia de administrator → Adaugă pe alt dispozitiv, apoi îndreaptă camera spre cod.",
+    "scanCamera": "Deschide camera",
+    "scanPhoto": "Alege o poză cu codul",
+    "scanNotFound": "Nu s-a găsit niciun cod în poză.",
+    "scanNoCamera": "Camera nu a putut fi deschisă.",
+    "scanDone": "Cheia a fost adăugată. Introdu parola pe care o folosești pe celălalt dispozitiv.",
+    "back": "Înapoi"
   },
   "server": {
     "label": "Server",
@@ -119,7 +128,8 @@
     "touch_id_failed": "Touch ID nu a recunoscut amprenta. Introdu parola.",
     "touch_id_changed": "Amprentele de pe acest Mac s-au schimbat, așa că Touch ID a fost oprit. Introdu parola.",
     "touch_id_missing": "Cheia nu mai este în Keychain. Introdu parola.",
-    "touch_id_unsupported": "Touch ID nu este disponibil pe acest computer."
+    "touch_id_unsupported": "Touch ID nu este disponibil pe acest computer.",
+    "invalid_key_code": "Acesta nu este un cod de cheie Dialog Admin."
   },
   "privacy": {
     "notice": "Serverul nu deține conținutul mesajelor, graful social sau adrese IP; acest panou afișează doar date operaționale."
@@ -615,7 +625,13 @@
     "menu": "Meniu",
     "about": "Despre",
     "keySecurity": "Cererile sunt semnate cu Ed25519 în stratul nativ al aplicației; interfața nu are niciodată acces la cheia privată.",
-    "touchIdHint": "Cheia de admin se păstrează și în Keychain-ul acestui Mac și se deschide cu orice amprentă înregistrată pe el. Parola merge în continuare."
+    "touchIdHint": "Cheia de admin se păstrează și în Keychain-ul acestui Mac și se deschide cu orice amprentă înregistrată pe el. Parola merge în continuare.",
+    "toDevice": "Adaugă pe alt dispozitiv",
+    "toDeviceBody": "Pe celălalt dispozitiv deschide Dialog Admin, alege „Am o cheie pe alt dispozitiv” și scanează acest cod. Codul conține cheia criptată cu parola ta: acolo scrii aceeași parolă.",
+    "newAccountSound": "Sunet la cont nou",
+    "newAccountSoundHint": "Un bip dublu de fiecare dată când se înregistrează cineva. Funcționează cât timp panoul este deschis și deblocat.",
+    "newAccountSoundTest": "Redă",
+    "newAccountToast": "Conturi noi: {{n}}"
   },
   "bots": {
     "subtitle": "Boții creați de conturi. Oprește-i sau șterge-i pe cei care se dau drept serviciul sau trimit ce nu a cerut nimeni.",

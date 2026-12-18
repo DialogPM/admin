@@ -55,7 +55,16 @@
     "step2": "Voeg deze regel toe (meerdere sleutels scheid je met komma's):",
     "step2hint": "Hier staat alleen de publieke sleutel; die is niet geheim.",
     "step3": "Herstart de server zodat hij de nieuwe variabele inleest:",
-    "step4": "Kom hier terug en klik op Vernieuwen."
+    "step4": "Kom hier terug en klik op Vernieuwen.",
+    "haveKey": "Ik heb een sleutel op een ander apparaat",
+    "scanTitle": "De sleutelcode scannen",
+    "scanBody": "Open op het apparaat dat de sleutel al heeft Instellingen → Beheersleutel → Toevoegen aan een ander apparaat en richt de camera op de code.",
+    "scanCamera": "De camera openen",
+    "scanPhoto": "Een afbeelding van de code kiezen",
+    "scanNotFound": "Er is geen code in de afbeelding gevonden.",
+    "scanNoCamera": "De camera kon niet worden geopend.",
+    "scanDone": "Sleutel toegevoegd. Voer het wachtwoord in dat je op het andere apparaat gebruikt.",
+    "back": "Terug"
   },
   "server": {
     "label": "Server",
@@ -119,7 +128,8 @@
     "touch_id_failed": "Touch ID herkende de vingerafdruk niet. Voer het wachtwoord in.",
     "touch_id_changed": "De vingerafdrukken op deze Mac zijn gewijzigd, daarom is Touch ID uitgeschakeld. Voer het wachtwoord in.",
     "touch_id_missing": "De sleutel staat niet meer in de Sleutelhanger. Voer het wachtwoord in.",
-    "touch_id_unsupported": "Touch ID is niet beschikbaar op deze computer."
+    "touch_id_unsupported": "Touch ID is niet beschikbaar op deze computer.",
+    "invalid_key_code": "Dit is geen Dialog Admin-sleutelcode."
   },
   "privacy": {
     "notice": "De server bewaart geen berichtinhoud, sociale graaf of IP-adressen; dit paneel toont alleen operationele gegevens."
@@ -610,7 +620,13 @@
     "menu": "Menu",
     "about": "Over",
     "keySecurity": "Verzoeken worden met Ed25519 ondertekend in de native laag van de app; de interface heeft nooit toegang tot de privésleutel.",
-    "touchIdHint": "De beheersleutel wordt ook bewaard in de Sleutelhanger van deze Mac en opent met elke vingerafdruk die erop is geregistreerd. Het wachtwoord blijft werken."
+    "touchIdHint": "De beheersleutel wordt ook bewaard in de Sleutelhanger van deze Mac en opent met elke vingerafdruk die erop is geregistreerd. Het wachtwoord blijft werken.",
+    "toDevice": "Toevoegen aan een ander apparaat",
+    "toDeviceBody": "Open op het andere apparaat Dialog Admin, kies “Ik heb een sleutel op een ander apparaat” en scan deze code. De code bevat de sleutel versleuteld met je wachtwoord: daar typ je hetzelfde wachtwoord.",
+    "newAccountSound": "Geluid bij nieuw account",
+    "newAccountSoundHint": "Een dubbele piep telkens als iemand zich registreert. Werkt zolang dit paneel open en ontgrendeld is.",
+    "newAccountSoundTest": "Afspelen",
+    "newAccountToast": "Nieuwe accounts: {{n}}"
   },
   "bots": {
     "subtitle": "Bots die door accounts zijn aangemaakt. Schakel de bots uit of verwijder ze die zich voordoen als de dienst of sturen wat niemand vroeg.",

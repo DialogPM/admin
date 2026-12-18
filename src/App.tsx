@@ -17,6 +17,7 @@ import { Usernames } from "./features/Usernames";
 import { backend, USE_MOCK } from "./lib/api";
 import { useAppearance } from "./lib/appearance";
 import { useStackedTableLabels } from "./lib/hooks";
+import { useNewAccountAlert } from "./lib/newAccounts";
 import { useSession, type Page } from "./lib/session";
 
 const NAV: { page: Page; icon: IconName }[] = [
@@ -62,6 +63,7 @@ function Shell() {
   const setTheme = useAppearance((s) => s.setTheme);
 
   useStackedTableLabels();
+  useNewAccountAlert();
   // Phones: the sidebar is a drawer opened from the top bar.
   const [navOpen, setNavOpen] = useState(false);
   useEffect(() => {

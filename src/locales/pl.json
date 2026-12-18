@@ -55,7 +55,16 @@
     "step2": "Dodaj tę linię (kilka kluczy oddziel przecinkami):",
     "step2hint": "Jest tu tylko klucz publiczny; nie jest tajny.",
     "step3": "Uruchom ponownie serwer, aby wczytał nową zmienną:",
-    "step4": "Wróć tutaj i kliknij Odśwież."
+    "step4": "Wróć tutaj i kliknij Odśwież.",
+    "haveKey": "Mam klucz na innym urządzeniu",
+    "scanTitle": "Zeskanuj kod klucza",
+    "scanBody": "Na urządzeniu, które ma już klucz, otwórz Ustawienia → Klucz administratora → Dodaj na innym urządzeniu, a następnie skieruj aparat na kod.",
+    "scanCamera": "Otwórz aparat",
+    "scanPhoto": "Wybierz zdjęcie kodu",
+    "scanNotFound": "Na zdjęciu nie znaleziono kodu.",
+    "scanNoCamera": "Nie udało się otworzyć aparatu.",
+    "scanDone": "Klucz dodany. Wpisz hasło, którego używasz na drugim urządzeniu.",
+    "back": "Wstecz"
   },
   "server": {
     "label": "Serwer",
@@ -119,7 +128,8 @@
     "touch_id_failed": "Touch ID nie rozpoznał odcisku palca. Wpisz hasło.",
     "touch_id_changed": "Odciski palców na tym Macu zmieniły się, więc Touch ID został wyłączony. Wpisz hasło.",
     "touch_id_missing": "Klucza nie ma już w Pęku kluczy. Wpisz hasło.",
-    "touch_id_unsupported": "Touch ID nie jest dostępny na tym komputerze."
+    "touch_id_unsupported": "Touch ID nie jest dostępny na tym komputerze.",
+    "invalid_key_code": "To nie jest kod klucza Dialog Admin."
   },
   "privacy": {
     "notice": "Serwer nie przechowuje treści wiadomości, grafu społecznego ani adresów IP; ten panel pokazuje tylko dane operacyjne."
@@ -620,7 +630,13 @@
     "menu": "Menu",
     "about": "Informacje",
     "keySecurity": "Żądania są podpisywane Ed25519 w natywnej warstwie aplikacji; interfejs nigdy nie ma dostępu do klucza prywatnego.",
-    "touchIdHint": "Klucz administratora jest też przechowywany w Pęku kluczy tego Maca i otwiera się każdym zapisanym na nim odciskiem palca. Hasło nadal działa."
+    "touchIdHint": "Klucz administratora jest też przechowywany w Pęku kluczy tego Maca i otwiera się każdym zapisanym na nim odciskiem palca. Hasło nadal działa.",
+    "toDevice": "Dodaj na innym urządzeniu",
+    "toDeviceBody": "Na drugim urządzeniu otwórz Dialog Admin, wybierz „Mam klucz na innym urządzeniu” i zeskanuj ten kod. Kod zawiera klucz zaszyfrowany Twoim hasłem: tam wpisujesz to samo hasło.",
+    "newAccountSound": "Dźwięk nowego konta",
+    "newAccountSoundHint": "Podwójny sygnał za każdym razem, gdy ktoś się zarejestruje. Działa, dopóki ten panel jest otwarty i odblokowany.",
+    "newAccountSoundTest": "Odtwórz",
+    "newAccountToast": "Nowe konta: {{n}}"
   },
   "bots": {
     "subtitle": "Boty utworzone przez konta. Wyłącz lub usuń te, które podszywają się pod serwis albo wysyłają to, o co nikt nie prosił.",

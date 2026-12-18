@@ -1584,3 +1584,29 @@ button.kpi:hover {
 .card .kv-grid > div {
   background: var(--pane);
 }
+
+/* ------------------------------------------------------- key transfer */
+
+.qr-box {
+  background: #fff;
+  padding: 8px;
+  border-radius: 12px;
+  line-height: 0;
+  max-width: 100%;
+}
+.qr-box svg {
+  max-width: 100%;
+  height: auto;
+}
+.scan-frame {
+  border-radius: 14px;
+  overflow: hidden;
+  background: #000;
+  aspect-ratio: 1;
+}
+.scan-frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}

@@ -277,6 +277,40 @@ fn admin_reset_key(state: State<'_, AdminState>) -> CmdResult<()> {
     }
 }
 
+/// The code another device scans to take this key: the encrypted key file and the server.
+/// It is shown only while the key is unlocked, so a locked app does not hand it out.
+#[tauri::command]
+fn admin_export_key(state: State<'_, AdminState>) -> CmdResult<String> {
+    let inner = state.inner.lock().map_err(|_| "poisoned")?;
+    if inner.key.is_none() {
+        return Err("locked".into());
+    }
+    let key = read_key_file(&inner.data_dir)?.ok_or("no_key")?;
+    let transfer = keyfile::Transfer { dialog_admin_key: keyfile::TRANSFER_VERSION, server: inner.server_url.clone(), key };
+    serde_json::to_string(&transfer).map_err(|e| e.to_string())
+}
+
+/// Takes the key of another device from its code. The key stays locked: the password of the
+/// other device opens it. Never replaces a key that is already here.
+#[tauri::command]
+fn admin_import_key(state: State<'_, AdminState>, code: String) -> CmdResult<String> {
+    let mut inner = state.inner.lock().map_err(|_| "poisoned")?;
+    if read_key_file(&inner.data_dir)?.is_some() {
+        return Err("key_exists".into());
+    }
+    let transfer = keyfile::parse_transfer(&code).map_err(|_| "invalid_key_code")?;
+    write_key_file(&inner.data_dir, &transfer.key)?;
+    // The server comes along when it is a valid address; otherwise the one set here stays.
+    if let Ok(url) = normalize_server_url(&transfer.server) {
+        let other = if url == DEFAULT_SERVER_URL { inner.other_server_url.clone() } else { url.clone() };
+        let before = (std::mem::replace(&mut inner.server_url, url), std::mem::replace(&mut inner.other_server_url, other));
+        if persist(&inner).is_err() {
+            (inner.server_url, inner.other_server_url) = before;
+        }
+    }
+    Ok(transfer.key.public_key)
+}
+
 #[tauri::command]
 fn admin_set_server(state: State<'_, AdminState>, url: String) -> CmdResult<String> {
     let url = normalize_server_url(&url)?;
@@ -484,6 +518,8 @@ pub fn run() {
             admin_change_password,
             admin_reset_key,
             admin_set_server,
+            admin_export_key,
+            admin_import_key,
             admin_request,
             admin_sign_badge,
             admin_sign_notice,

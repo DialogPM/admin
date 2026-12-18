@@ -55,7 +55,16 @@
     "step2": "Thêm dòng này (nhiều khóa được phân tách bằng dấu phẩy):",
     "step2hint": "Ở đây chỉ có khóa công khai; nó không phải bí mật.",
     "step3": "Khởi động lại máy chủ để nó đọc biến mới:",
-    "step4": "Quay lại đây và nhấn Làm mới."
+    "step4": "Quay lại đây và nhấn Làm mới.",
+    "haveKey": "Tôi có khóa trên thiết bị khác",
+    "scanTitle": "Quét mã khóa",
+    "scanBody": "Trên thiết bị đã có khóa, mở Cài đặt → Khóa quản trị → Thêm vào thiết bị khác, rồi hướng camera vào mã.",
+    "scanCamera": "Mở camera",
+    "scanPhoto": "Chọn ảnh chứa mã",
+    "scanNotFound": "Không tìm thấy mã trong ảnh.",
+    "scanNoCamera": "Không thể mở camera.",
+    "scanDone": "Đã thêm khóa. Nhập mật khẩu bạn dùng trên thiết bị kia.",
+    "back": "Quay lại"
   },
   "server": {
     "label": "Máy chủ",
@@ -119,7 +128,8 @@
     "touch_id_failed": "Touch ID không nhận ra dấu vân tay. Hãy nhập mật khẩu.",
     "touch_id_changed": "Dấu vân tay trên máy Mac này đã thay đổi nên Touch ID đã bị tắt. Hãy nhập mật khẩu.",
     "touch_id_missing": "Khóa không còn trong Chuỗi khóa. Hãy nhập mật khẩu.",
-    "touch_id_unsupported": "Touch ID không khả dụng trên máy tính này."
+    "touch_id_unsupported": "Touch ID không khả dụng trên máy tính này.",
+    "invalid_key_code": "Đây không phải mã khóa của Dialog Admin."
   },
   "privacy": {
     "notice": "Máy chủ không lưu nội dung tin nhắn, mạng quan hệ hay địa chỉ IP; bảng này chỉ hiển thị dữ liệu vận hành."
@@ -605,7 +615,13 @@
     "menu": "Trình đơn",
     "about": "Giới thiệu",
     "keySecurity": "Các yêu cầu được ký bằng Ed25519 trong lớp gốc (native) của ứng dụng; giao diện không bao giờ truy cập được khóa riêng.",
-    "touchIdHint": "Khóa quản trị cũng được lưu trong Chuỗi khóa của máy Mac này và mở được bằng bất kỳ dấu vân tay nào đã đăng ký trên máy. Mật khẩu vẫn dùng được."
+    "touchIdHint": "Khóa quản trị cũng được lưu trong Chuỗi khóa của máy Mac này và mở được bằng bất kỳ dấu vân tay nào đã đăng ký trên máy. Mật khẩu vẫn dùng được.",
+    "toDevice": "Thêm vào thiết bị khác",
+    "toDeviceBody": "Trên thiết bị kia, mở Dialog Admin, chọn “Tôi có khóa trên thiết bị khác” và quét mã này. Mã chứa khóa đã được mã hóa bằng mật khẩu của bạn: ở đó bạn nhập cùng mật khẩu.",
+    "newAccountSound": "Âm thanh khi có tài khoản mới",
+    "newAccountSoundHint": "Hai tiếng bíp mỗi khi có người đăng ký. Hoạt động khi bảng điều khiển này đang mở và đã mở khóa.",
+    "newAccountSoundTest": "Phát",
+    "newAccountToast": "Tài khoản mới: {{n}}"
   },
   "bots": {
     "subtitle": "Bot do các tài khoản tạo. Tắt hoặc xóa những bot mạo danh dịch vụ hoặc gửi những thứ không ai yêu cầu.",

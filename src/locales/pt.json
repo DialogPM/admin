@@ -55,7 +55,16 @@
     "step2": "Adicione esta linha (várias chaves são separadas por vírgulas):",
     "step2hint": "Aqui está apenas a chave pública; ela não é secreta.",
     "step3": "Reinicie o servidor para que ele leia a nova variável:",
-    "step4": "Volte aqui e clique em Atualizar."
+    "step4": "Volte aqui e clique em Atualizar.",
+    "haveKey": "Tenho uma chave em outro dispositivo",
+    "scanTitle": "Escanear o código da chave",
+    "scanBody": "No dispositivo que já tem a chave, abra Configurações → Chave de administrador → Adicionar a outro dispositivo e aponte a câmera para o código.",
+    "scanCamera": "Abrir a câmera",
+    "scanPhoto": "Escolher uma imagem do código",
+    "scanNotFound": "Nenhum código foi encontrado na imagem.",
+    "scanNoCamera": "Não foi possível abrir a câmera.",
+    "scanDone": "Chave adicionada. Digite a senha que você usa no outro dispositivo.",
+    "back": "Voltar"
   },
   "server": {
     "label": "Servidor",
@@ -119,7 +128,8 @@
     "touch_id_failed": "O Touch ID não reconheceu a impressão digital. Digite a senha.",
     "touch_id_changed": "As impressões digitais deste Mac mudaram, por isso o Touch ID foi desativado. Digite a senha.",
     "touch_id_missing": "A chave não está mais nas Chaves. Digite a senha.",
-    "touch_id_unsupported": "O Touch ID não está disponível neste computador."
+    "touch_id_unsupported": "O Touch ID não está disponível neste computador.",
+    "invalid_key_code": "Este não é um código de chave do Dialog Admin."
   },
   "privacy": {
     "notice": "O servidor não guarda conteúdo de mensagens, grafo social nem endereços IP; este painel mostra apenas dados operacionais."
@@ -610,7 +620,13 @@
     "menu": "Menu",
     "about": "Sobre",
     "keySecurity": "As requisições são assinadas com Ed25519 na camada nativa do app; a interface nunca tem acesso à chave privada.",
-    "touchIdHint": "A chave de administrador também fica guardada nas Chaves deste Mac e abre com qualquer impressão digital registrada nele. A senha continua funcionando."
+    "touchIdHint": "A chave de administrador também fica guardada nas Chaves deste Mac e abre com qualquer impressão digital registrada nele. A senha continua funcionando.",
+    "toDevice": "Adicionar a outro dispositivo",
+    "toDeviceBody": "No outro dispositivo, abra o Dialog Admin, escolha “Tenho uma chave em outro dispositivo” e escaneie este código. O código contém a chave criptografada com sua senha: lá você digita a mesma senha.",
+    "newAccountSound": "Som de conta nova",
+    "newAccountSoundHint": "Um bipe duplo sempre que alguém se regista. Funciona enquanto este painel estiver aberto e desbloqueado.",
+    "newAccountSoundTest": "Reproduzir",
+    "newAccountToast": "Contas novas: {{n}}"
   },
   "bots": {
     "subtitle": "Bots criados pelas contas. Desative ou apague os que se passam pelo serviço ou enviam o que ninguém pediu.",

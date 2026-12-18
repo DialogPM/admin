@@ -55,7 +55,16 @@
     "step2": "Aggiungi questa riga (più chiavi si separano con virgole):",
     "step2hint": "Qui c'è solo la chiave pubblica; non è segreta.",
     "step3": "Riavvia il server perché legga la nuova variabile:",
-    "step4": "Torna qui e premi Aggiorna."
+    "step4": "Torna qui e premi Aggiorna.",
+    "haveKey": "Ho una chiave su un altro dispositivo",
+    "scanTitle": "Scansiona il codice della chiave",
+    "scanBody": "Sul dispositivo che ha già la chiave, apri Impostazioni → Chiave di amministrazione → Aggiungi a un altro dispositivo, poi inquadra il codice con la fotocamera.",
+    "scanCamera": "Apri la fotocamera",
+    "scanPhoto": "Scegli un'immagine del codice",
+    "scanNotFound": "Nessun codice trovato nell'immagine.",
+    "scanNoCamera": "Impossibile aprire la fotocamera.",
+    "scanDone": "Chiave aggiunta. Inserisci la password che usi sull'altro dispositivo.",
+    "back": "Indietro"
   },
   "server": {
     "label": "Server",
@@ -119,7 +128,8 @@
     "touch_id_failed": "Touch ID non ha riconosciuto l'impronta. Inserisci la password.",
     "touch_id_changed": "Le impronte su questo Mac sono cambiate, quindi Touch ID è stato disattivato. Inserisci la password.",
     "touch_id_missing": "La chiave non è più nel Portachiavi. Inserisci la password.",
-    "touch_id_unsupported": "Touch ID non è disponibile su questo computer."
+    "touch_id_unsupported": "Touch ID non è disponibile su questo computer.",
+    "invalid_key_code": "Questo non è un codice chiave di Dialog Admin."
   },
   "privacy": {
     "notice": "Il server non conserva contenuti dei messaggi, grafo sociale né indirizzi IP; questo pannello mostra solo dati operativi."
@@ -610,7 +620,13 @@
     "menu": "Menu",
     "about": "Informazioni",
     "keySecurity": "Le richieste sono firmate con Ed25519 nel livello nativo dell'app; l'interfaccia non ha mai accesso alla chiave privata.",
-    "touchIdHint": "La chiave di amministrazione viene conservata anche nel Portachiavi di questo Mac e si apre con qualsiasi impronta registrata. La password continua a funzionare."
+    "touchIdHint": "La chiave di amministrazione viene conservata anche nel Portachiavi di questo Mac e si apre con qualsiasi impronta registrata. La password continua a funzionare.",
+    "toDevice": "Aggiungi a un altro dispositivo",
+    "toDeviceBody": "Sull'altro dispositivo apri Dialog Admin, scegli «Ho una chiave su un altro dispositivo» e scansiona questo codice. Il codice contiene la chiave cifrata con la tua password: lì inserisci la stessa password.",
+    "newAccountSound": "Suono per un nuovo account",
+    "newAccountSoundHint": "Un doppio bip ogni volta che qualcuno si registra. Funziona finché questo pannello è aperto e sbloccato.",
+    "newAccountSoundTest": "Riproduci",
+    "newAccountToast": "Nuovi account: {{n}}"
   },
   "bots": {
     "subtitle": "Bot creati dagli account. Disattiva o elimina quelli che si spacciano per il servizio o inviano ciò che nessuno ha chiesto.",

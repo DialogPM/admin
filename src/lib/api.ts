@@ -21,6 +21,10 @@ export interface Backend {
   changePassword(oldPassword: string, newPassword: string): Promise<void>;
   resetKey(): Promise<void>;
   setServer(url: string): Promise<string>;
+  /** The code another device scans to take this key (still encrypted with the password). */
+  exportKey(): Promise<string>;
+  /** Takes the key from the code of another device; the password of that device unlocks it. */
+  importKey(code: string): Promise<string>;
   /** Turns "unlock with Touch ID" on (the key must be unlocked). `reason` is the line of the system prompt. */
   touchIdEnable(reason: string): Promise<void>;
   touchIdDisable(): Promise<void>;
@@ -52,6 +56,8 @@ const tauriBackend: Backend = {
   changePassword: (oldPassword, newPassword) => invoke("admin_change_password", { oldPassword, newPassword }),
   resetKey: () => invoke("admin_reset_key"),
   setServer: (url) => invoke("admin_set_server", { url }),
+  exportKey: () => invoke("admin_export_key"),
+  importKey: (code) => invoke("admin_import_key", { code }),
   touchIdEnable: (reason) => invoke("admin_touch_id_enable", { reason }),
   touchIdDisable: () => invoke("admin_touch_id_disable"),
   touchIdUnlock: (reason) => invoke("admin_touch_id_unlock", { reason }),

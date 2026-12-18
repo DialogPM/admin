@@ -55,7 +55,16 @@
     "step2": "Add this line (several keys are separated by commas):",
     "step2hint": "Only the public key is here; it is not secret.",
     "step3": "Restart the server so it reads the new variable:",
-    "step4": "Come back here and press Refresh."
+    "step4": "Come back here and press Refresh.",
+    "haveKey": "I have a key on another device",
+    "scanTitle": "Scan the key code",
+    "scanBody": "On the device that already has the key, open Settings → Admin key → Add to another device, then point the camera at the code.",
+    "scanCamera": "Open the camera",
+    "scanPhoto": "Choose a picture of the code",
+    "scanNotFound": "No code was found in the picture.",
+    "scanNoCamera": "The camera could not be opened.",
+    "scanDone": "Key added. Enter the password you use on the other device.",
+    "back": "Back"
   },
   "server": {
     "label": "Server",
@@ -119,7 +128,8 @@
     "touch_id_failed": "Touch ID did not recognise the fingerprint. Enter the password.",
     "touch_id_changed": "The fingerprints on this Mac changed, so Touch ID was turned off. Enter the password.",
     "touch_id_missing": "The key is no longer in the Keychain. Enter the password.",
-    "touch_id_unsupported": "Touch ID is not available on this computer."
+    "touch_id_unsupported": "Touch ID is not available on this computer.",
+    "invalid_key_code": "This is not a Dialog Admin key code."
   },
   "privacy": {
     "notice": "The server holds no message content, social graph or IP addresses; this panel shows only operational data."
@@ -610,7 +620,13 @@
     "menu": "Menu",
     "about": "About",
     "keySecurity": "Requests are signed with Ed25519 in the app's native layer; the interface never has access to the private key.",
-    "touchIdHint": "The admin key is also kept in the Keychain of this Mac and opens with any fingerprint enrolled on it. The password still works."
+    "touchIdHint": "The admin key is also kept in the Keychain of this Mac and opens with any fingerprint enrolled on it. The password still works.",
+    "toDevice": "Add to another device",
+    "toDeviceBody": "On the other device open Dialog Admin, choose “I have a key on another device” and scan this code. The code holds the key encrypted with your password: you type the same password there.",
+    "newAccountSound": "Sound for a new account",
+    "newAccountSoundHint": "A double beep each time someone registers. It works while this panel is open and unlocked.",
+    "newAccountSoundTest": "Play",
+    "newAccountToast": "New accounts: {{n}}"
   },
   "bots": {
     "subtitle": "Bots created by accounts. Switch off or delete the ones that pass for the service or send what nobody asked for.",

@@ -55,7 +55,16 @@
     "step2": "添加这一行（多个密钥以逗号分隔）：",
     "step2hint": "这里只有公钥，它不是机密。",
     "step3": "重启服务器，使其读取新变量：",
-    "step4": "回到这里并点击“刷新”。"
+    "step4": "回到这里并点击“刷新”。",
+    "haveKey": "我在另一台设备上有密钥",
+    "scanTitle": "扫描密钥二维码",
+    "scanBody": "在已有密钥的设备上，打开 设置 → 管理员密钥 → 添加到另一台设备，然后将摄像头对准二维码。",
+    "scanCamera": "打开摄像头",
+    "scanPhoto": "选择二维码图片",
+    "scanNotFound": "图片中未找到二维码。",
+    "scanNoCamera": "无法打开摄像头。",
+    "scanDone": "密钥已添加。请输入你在另一台设备上使用的密码。",
+    "back": "返回"
   },
   "server": {
     "label": "服务器",
@@ -119,7 +128,8 @@
     "touch_id_failed": "触控 ID 未能识别指纹。请输入密码。",
     "touch_id_changed": "这台 Mac 上的指纹已更改，触控 ID 已关闭。请输入密码。",
     "touch_id_missing": "钥匙串中已没有该密钥。请输入密码。",
-    "touch_id_unsupported": "这台电脑无法使用触控 ID。"
+    "touch_id_unsupported": "这台电脑无法使用触控 ID。",
+    "invalid_key_code": "这不是 Dialog Admin 的密钥二维码。"
   },
   "privacy": {
     "notice": "服务器不保存任何消息内容、社交关系或 IP 地址；此面板仅显示运维数据。"
@@ -605,7 +615,13 @@
     "menu": "菜单",
     "about": "关于",
     "keySecurity": "请求在应用的原生层中使用 Ed25519 签名；界面永远无法访问私钥。",
-    "touchIdHint": "管理员密钥同时保存在这台 Mac 的钥匙串中，任何已在本机录入的指纹都能打开。密码仍然可用。"
+    "touchIdHint": "管理员密钥同时保存在这台 Mac 的钥匙串中，任何已在本机录入的指纹都能打开。密码仍然可用。",
+    "toDevice": "添加到另一台设备",
+    "toDeviceBody": "在另一台设备上打开 Dialog Admin，选择“我在另一台设备上有密钥”，然后扫描此二维码。二维码中的密钥已用你的密码加密：在那里输入相同的密码即可。",
+    "newAccountSound": "新账户提示音",
+    "newAccountSoundHint": "每当有人注册时发出两声短促的提示音。仅在此面板打开且已解锁时有效。",
+    "newAccountSoundTest": "播放",
+    "newAccountToast": "新账户：{{n}}"
   },
   "bots": {
     "subtitle": "由账户创建的机器人。关闭或删除冒充服务或发送无人请求内容的机器人。",

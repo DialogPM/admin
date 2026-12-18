@@ -239,11 +239,15 @@ const logs: LogLine[] = Array.from({ length: 160 }, (_, i) => {
   return { ts: iso(i * int(2, 9) * 60_000 + int(0, 59_000)), level, target: pick(LOG_TARGETS), message: pick(LOG_MSGS[level]) };
 }).sort((a, b) => b.ts.localeCompare(a.ts));
 
+/** Accounts "registered" while the demo runs (the page's console can add one, to hear the sound). */
+let registeredNow = 0;
+(globalThis as { __mockRegister?: () => number }).__mockRegister = () => ++registeredNow;
+
 function overview(): Overview {
   const banned = accounts.filter((a) => a.banned_at).length;
   return {
     server: { version: "0.9.4", commit: "a1c9e3f", started_at: iso(6 * D + 3 * H), uptime_s: Math.round((6 * D + 3 * H) / 1000), name: "dialogapp" },
-    accounts: { total: 1284, new_24h: 17, new_7d: 96, banned, aliases: accounts.reduce((n, a) => n + (a.aliases?.length ?? 0), 0), with_aliases: accounts.filter((a) => a.aliases?.length).length },
+    accounts: { total: 1284 + registeredNow, new_24h: 17 + registeredNow, new_7d: 96, banned, aliases: accounts.reduce((n, a) => n + (a.aliases?.length ?? 0), 0), with_aliases: accounts.filter((a) => a.aliases?.length).length },
     devices: { total: 2311, active_24h: 842, active_7d: 1630, online_now: 213 },
     messages: { queued_envelopes: 3712, queued_bytes: 41_200_000, oldest_queued_at: iso(11 * D) },
     storage: { attachments_count: 48_211, attachments_bytes: 23_600_000_000, vault_bytes: 1_250_000_000 },
@@ -758,6 +762,25 @@ export const mockBackend: Backend = {
     if ([...newPassword].length < 12) throw "weak_password";
     persisted = { ...persisted, password: newPassword };
     persist();
+  },
+  async exportKey() {
+    if (!unlocked) throw "locked";
+    return JSON.stringify({ dialog_admin_key: 1, server: persisted.serverUrl, key: { version: 1, kdf: "argon2id", kdf_params: { m_kib: 65536, t: 3, p: 1 }, cipher: "aes-256-gcm", salt: "c2FsdHNhbHRzYWx0c2FsdA==", nonce: "bm9uY2Vub25jZW5v", ciphertext: "ZGVtby1kZW1vLWRlbW8tZGVtby1kZW1vLWRlbW8tZGVtby1kZW1vLWRlbW8tZGVtby1kZW1v", public_key: persisted.publicKey } });
+  },
+  async importKey(code) {
+    if (persisted.publicKey) throw "key_exists";
+    let publicKey: unknown;
+    try {
+      const t = JSON.parse(code) as { dialog_admin_key?: unknown; key?: { public_key?: unknown } };
+      if (t.dialog_admin_key !== 1) throw new Error();
+      publicKey = t.key?.public_key;
+    } catch {
+      throw "invalid_key_code";
+    }
+    if (typeof publicKey !== "string") throw "invalid_key_code";
+    persisted = { ...persisted, publicKey };
+    persist();
+    return publicKey;
   },
   async resetKey() {
     persisted = { ...persisted, publicKey: null, password: null };

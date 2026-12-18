@@ -55,7 +55,16 @@
     "step2": "Añade esta línea (varias claves se separan con comas):",
     "step2hint": "Aquí solo está la clave pública; no es secreta.",
     "step3": "Reinicia el servidor para que lea la nueva variable:",
-    "step4": "Vuelve aquí y pulsa Actualizar."
+    "step4": "Vuelve aquí y pulsa Actualizar.",
+    "haveKey": "Tengo una clave en otro dispositivo",
+    "scanTitle": "Escanear el código de la clave",
+    "scanBody": "En el dispositivo que ya tiene la clave, abre Ajustes → Clave de administración → Añadir a otro dispositivo y apunta la cámara al código.",
+    "scanCamera": "Abrir la cámara",
+    "scanPhoto": "Elegir una imagen del código",
+    "scanNotFound": "No se encontró ningún código en la imagen.",
+    "scanNoCamera": "No se pudo abrir la cámara.",
+    "scanDone": "Clave añadida. Introduce la contraseña que usas en el otro dispositivo.",
+    "back": "Atrás"
   },
   "server": {
     "label": "Servidor",
@@ -119,7 +128,8 @@
     "touch_id_failed": "Touch ID no reconoció la huella. Introduce la contraseña.",
     "touch_id_changed": "Las huellas de este Mac han cambiado, por eso se desactivó Touch ID. Introduce la contraseña.",
     "touch_id_missing": "La clave ya no está en el Llavero. Introduce la contraseña.",
-    "touch_id_unsupported": "Touch ID no está disponible en este ordenador."
+    "touch_id_unsupported": "Touch ID no está disponible en este ordenador.",
+    "invalid_key_code": "Este no es un código de clave de Dialog Admin."
   },
   "privacy": {
     "notice": "El servidor no guarda contenido de mensajes, grafo social ni direcciones IP; este panel solo muestra datos operativos."
@@ -610,7 +620,13 @@
     "menu": "Menú",
     "about": "Acerca de",
     "keySecurity": "Las solicitudes se firman con Ed25519 en la capa nativa de la app; la interfaz nunca tiene acceso a la clave privada.",
-    "touchIdHint": "La clave de administración también se guarda en el Llavero de este Mac y se abre con cualquier huella registrada en él. La contraseña sigue funcionando."
+    "touchIdHint": "La clave de administración también se guarda en el Llavero de este Mac y se abre con cualquier huella registrada en él. La contraseña sigue funcionando.",
+    "toDevice": "Añadir a otro dispositivo",
+    "toDeviceBody": "En el otro dispositivo abre Dialog Admin, elige «Tengo una clave en otro dispositivo» y escanea este código. El código contiene la clave cifrada con tu contraseña: allí escribes la misma contraseña.",
+    "newAccountSound": "Sonido de cuenta nueva",
+    "newAccountSoundHint": "Un pitido doble cada vez que alguien se registra. Funciona mientras este panel esté abierto y desbloqueado.",
+    "newAccountSoundTest": "Reproducir",
+    "newAccountToast": "Cuentas nuevas: {{n}}"
   },
   "bots": {
     "subtitle": "Bots creados por las cuentas. Desactiva o elimina los que se hacen pasar por el servicio o envían lo que nadie pidió.",

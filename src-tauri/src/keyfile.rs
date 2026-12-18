@@ -125,8 +125,15 @@ pub fn seal(key: &SigningKey, password: &str, params: KdfParams) -> Result<KeyFi
     })
 }
 
-/// Decrypts the key with `password`.
-pub fn open(file: &KeyFile, password: &str) -> Result<SigningKey, KeyError> {
+/// The decoded fields of a key file whose shape is right.
+struct Fields {
+    salt: Vec<u8>,
+    nonce: Vec<u8>,
+    ciphertext: Vec<u8>,
+    public: Vec<u8>,
+}
+
+fn fields(file: &KeyFile) -> Result<Fields, KeyError> {
     if file.version != VERSION || file.kdf != "argon2id" || file.cipher != "aes-256-gcm" {
         return Err(KeyError::Corrupt("unsupported version or algorithm".into()));
     }
@@ -136,13 +143,44 @@ pub fn open(file: &KeyFile, password: &str) -> Result<SigningKey, KeyError> {
         return Err(KeyError::Corrupt("bad kdf parameters".into()));
     }
     let dec = |s: &str| B64.decode(s).map_err(|e| KeyError::Corrupt(e.to_string()));
-    let salt = dec(&file.salt)?;
-    let nonce = dec(&file.nonce)?;
-    let ct = dec(&file.ciphertext)?;
-    let public = dec(&file.public_key)?;
-    if nonce.len() != 12 || public.len() != 32 || salt.len() < 16 {
+    let f = Fields { salt: dec(&file.salt)?, nonce: dec(&file.nonce)?, ciphertext: dec(&file.ciphertext)?, public: dec(&file.public_key)? };
+    if f.nonce.len() != 12 || f.public.len() != 32 || f.salt.len() < 16 || f.salt.len() > 64 || f.ciphertext.len() != 48 {
         return Err(KeyError::Corrupt("bad field length".into()));
     }
+    Ok(f)
+}
+
+/// The encrypted key and its server, as one device hands them to another (a QR code).
+/// Nothing in it is readable without the password: it is the key file itself.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Transfer {
+    /// Format marker and version.
+    pub dialog_admin_key: u32,
+    pub server: String,
+    pub key: KeyFile,
+}
+
+pub const TRANSFER_VERSION: u32 = 1;
+/// Longest code accepted (a real one is about 400 bytes).
+pub const TRANSFER_MAX_BYTES: usize = 2048;
+
+/// Reads a scanned code. The key inside is checked for shape only: the password proves it later.
+pub fn parse_transfer(code: &str) -> Result<Transfer, KeyError> {
+    if code.len() > TRANSFER_MAX_BYTES {
+        return Err(KeyError::Corrupt("too long".into()));
+    }
+    let t: Transfer = serde_json::from_str(code.trim()).map_err(|e| KeyError::Corrupt(e.to_string()))?;
+    if t.dialog_admin_key != TRANSFER_VERSION {
+        return Err(KeyError::Corrupt("unsupported transfer version".into()));
+    }
+    fields(&t.key)?;
+    Ok(t)
+}
+
+/// Decrypts the key with `password`.
+pub fn open(file: &KeyFile, password: &str) -> Result<SigningKey, KeyError> {
+    let Fields { salt, nonce, ciphertext: ct, public } = fields(file)?;
+    let p = file.kdf_params;
     let dk = derive(password, &salt, p)?;
     let cipher = Aes256Gcm::new_from_slice(dk.as_ref()).map_err(|e| KeyError::Corrupt(e.to_string()))?;
     let secret = Zeroizing::new(
@@ -197,6 +235,37 @@ mod tests {
     #[test]
     fn short_password_refused() {
         assert_eq!(seal(&generate(), "short", KdfParams::DEFAULT).unwrap_err(), KeyError::WeakPassword);
+    }
+
+    #[test]
+    fn a_transfer_code_round_trips_and_opens_with_the_password() {
+        let small = KdfParams { m_kib: 64, t: 1, p: 1 };
+        let key = generate();
+        let t = Transfer { dialog_admin_key: TRANSFER_VERSION, server: "https://chat.example".into(), key: seal(&key, PW, small).unwrap() };
+        let code = serde_json::to_string(&t).unwrap();
+        assert!(code.len() < 600, "fits a QR code: {}", code.len());
+        let back = parse_transfer(&code).unwrap();
+        assert_eq!(back.server, "https://chat.example");
+        assert_eq!(open(&back.key, PW).unwrap().to_bytes(), key.to_bytes());
+        assert_eq!(open(&back.key, "Correct-Horse-43").unwrap_err(), KeyError::WrongPassword);
+    }
+
+    #[test]
+    fn a_wrong_transfer_code_is_refused() {
+        let small = KdfParams { m_kib: 64, t: 1, p: 1 };
+        let mut t = Transfer { dialog_admin_key: TRANSFER_VERSION, server: String::new(), key: seal(&generate(), PW, small).unwrap() };
+        for bad in ["", "chatapp://add?n=1", "{}", "{\"dialog_admin_key\":1}"] {
+            assert!(parse_transfer(bad).is_err(), "{bad}");
+        }
+        t.dialog_admin_key = 2;
+        assert!(parse_transfer(&serde_json::to_string(&t).unwrap()).is_err());
+        t.dialog_admin_key = TRANSFER_VERSION;
+        t.key.ciphertext = B64.encode([0u8; 20]);
+        assert!(parse_transfer(&serde_json::to_string(&t).unwrap()).is_err());
+        t.key.ciphertext = B64.encode([0u8; 48]);
+        t.key.kdf_params.m_kib = u32::MAX;
+        assert!(parse_transfer(&serde_json::to_string(&t).unwrap()).is_err());
+        assert!(parse_transfer(&"x".repeat(TRANSFER_MAX_BYTES + 1)).is_err());
     }
 
     #[test]

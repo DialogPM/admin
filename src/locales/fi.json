@@ -55,7 +55,16 @@
     "step2": "Lisää tämä rivi (useampi avain erotetaan pilkuilla):",
     "step2hint": "Tässä on vain julkinen avain; se ei ole salainen.",
     "step3": "Käynnistä palvelin uudelleen, jotta se lukee uuden muuttujan:",
-    "step4": "Palaa tänne ja paina Päivitä."
+    "step4": "Palaa tänne ja paina Päivitä.",
+    "haveKey": "Minulla on avain toisella laitteella",
+    "scanTitle": "Skannaa avainkoodi",
+    "scanBody": "Avaa laitteella, jolla avain jo on, Asetukset → Ylläpitoavain → Lisää toiselle laitteelle ja osoita kameralla koodia.",
+    "scanCamera": "Avaa kamera",
+    "scanPhoto": "Valitse kuva koodista",
+    "scanNotFound": "Kuvasta ei löytynyt koodia.",
+    "scanNoCamera": "Kameraa ei voitu avata.",
+    "scanDone": "Avain lisätty. Syötä salasana, jota käytät toisella laitteella.",
+    "back": "Takaisin"
   },
   "server": {
     "label": "Palvelin",
@@ -119,7 +128,8 @@
     "touch_id_failed": "Touch ID ei tunnistanut sormenjälkeä. Anna salasana.",
     "touch_id_changed": "Tämän Macin sormenjäljet ovat muuttuneet, joten Touch ID poistettiin käytöstä. Anna salasana.",
     "touch_id_missing": "Avain ei ole enää Avainnipussa. Anna salasana.",
-    "touch_id_unsupported": "Touch ID ei ole käytettävissä tässä tietokoneessa."
+    "touch_id_unsupported": "Touch ID ei ole käytettävissä tässä tietokoneessa.",
+    "invalid_key_code": "Tämä ei ole Dialog Admin -avainkoodi."
   },
   "privacy": {
     "notice": "Palvelin ei säilytä viestien sisältöä, sosiaalista verkostoa eikä IP-osoitteita; tämä paneeli näyttää vain käyttötietoja."
@@ -610,7 +620,13 @@
     "menu": "Valikko",
     "about": "Tietoja",
     "keySecurity": "Pyynnöt allekirjoitetaan Ed25519:llä sovelluksen natiivikerroksessa; käyttöliittymä ei koskaan pääse käsiksi yksityiseen avaimeen.",
-    "touchIdHint": "Ylläpitoavain säilytetään myös tämän Macin Avainnipussa, ja sen voi avata millä tahansa Maciin tallennetulla sormenjäljellä. Salasana toimii edelleen."
+    "touchIdHint": "Ylläpitoavain säilytetään myös tämän Macin Avainnipussa, ja sen voi avata millä tahansa Maciin tallennetulla sormenjäljellä. Salasana toimii edelleen.",
+    "toDevice": "Lisää toiselle laitteelle",
+    "toDeviceBody": "Avaa toisella laitteella Dialog Admin, valitse ”Minulla on avain toisella laitteella” ja skannaa tämä koodi. Koodi sisältää salasanallasi salatun avaimen: kirjoitat siellä saman salasanan.",
+    "newAccountSound": "Ääni uudesta tilistä",
+    "newAccountSoundHint": "Kaksoispiippaus aina, kun joku rekisteröityy. Toimii niin kauan kuin tämä paneeli on auki ja avattuna.",
+    "newAccountSoundTest": "Toista",
+    "newAccountToast": "Uusia tilejä: {{n}}"
   },
   "bots": {
     "subtitle": "Tilien luomat botit. Poista käytöstä tai poista ne, jotka esiintyvät palveluna tai lähettävät pyytämätöntä sisältöä.",

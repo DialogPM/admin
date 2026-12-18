@@ -55,7 +55,16 @@
     "step2": "Ajoutez cette ligne (plusieurs clés sont séparées par des virgules) :",
     "step2hint": "Seule la clé publique figure ici ; elle n'est pas secrète.",
     "step3": "Redémarrez le serveur pour qu'il lise la nouvelle variable :",
-    "step4": "Revenez ici et appuyez sur Actualiser."
+    "step4": "Revenez ici et appuyez sur Actualiser.",
+    "haveKey": "J'ai une clé sur un autre appareil",
+    "scanTitle": "Scanner le code de la clé",
+    "scanBody": "Sur l'appareil qui possède déjà la clé, ouvrez Paramètres → Clé d'administration → Ajouter à un autre appareil, puis pointez la caméra vers le code.",
+    "scanCamera": "Ouvrir la caméra",
+    "scanPhoto": "Choisir une image du code",
+    "scanNotFound": "Aucun code n'a été trouvé dans l'image.",
+    "scanNoCamera": "La caméra n'a pas pu être ouverte.",
+    "scanDone": "Clé ajoutée. Saisissez le mot de passe que vous utilisez sur l'autre appareil.",
+    "back": "Retour"
   },
   "server": {
     "label": "Serveur",
@@ -119,7 +128,8 @@
     "touch_id_failed": "Touch ID n'a pas reconnu l'empreinte. Saisissez le mot de passe.",
     "touch_id_changed": "Les empreintes de ce Mac ont changé, Touch ID a donc été désactivé. Saisissez le mot de passe.",
     "touch_id_missing": "La clé n'est plus dans le Trousseau. Saisissez le mot de passe.",
-    "touch_id_unsupported": "Touch ID n'est pas disponible sur cet ordinateur."
+    "touch_id_unsupported": "Touch ID n'est pas disponible sur cet ordinateur.",
+    "invalid_key_code": "Ce n'est pas un code de clé Dialog Admin."
   },
   "privacy": {
     "notice": "Le serveur ne conserve ni contenu de message, ni graphe social, ni adresse IP ; ce panneau n'affiche que des données d'exploitation."
@@ -610,7 +620,13 @@
     "menu": "Menu",
     "about": "À propos",
     "keySecurity": "Les requêtes sont signées avec Ed25519 dans la couche native de l'application ; l'interface n'a jamais accès à la clé privée.",
-    "touchIdHint": "La clé d'administration est aussi conservée dans le Trousseau de ce Mac et s'ouvre avec n'importe quelle empreinte enregistrée. Le mot de passe fonctionne toujours."
+    "touchIdHint": "La clé d'administration est aussi conservée dans le Trousseau de ce Mac et s'ouvre avec n'importe quelle empreinte enregistrée. Le mot de passe fonctionne toujours.",
+    "toDevice": "Ajouter à un autre appareil",
+    "toDeviceBody": "Sur l'autre appareil, ouvrez Dialog Admin, choisissez « J'ai une clé sur un autre appareil » et scannez ce code. Le code contient la clé chiffrée avec votre mot de passe : vous y saisissez le même mot de passe.",
+    "newAccountSound": "Son pour un nouveau compte",
+    "newAccountSoundHint": "Un double bip à chaque inscription. Fonctionne tant que ce panneau est ouvert et déverrouillé.",
+    "newAccountSoundTest": "Lire",
+    "newAccountToast": "Nouveaux comptes : {{n}}"
   },
   "bots": {
     "subtitle": "Bots créés par les comptes. Désactivez ou supprimez ceux qui se font passer pour le service ou envoient ce que personne n'a demandé.",
