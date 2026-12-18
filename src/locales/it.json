@@ -457,7 +457,9 @@
       "client_latest_android": "Android: ultima versione",
       "client_min_android": "Android: versione minima",
       "client_latest_ios": "iPhone e iPad: ultima versione",
-      "client_min_ios": "iPhone e iPad: versione minima"
+      "client_min_ios": "iPhone e iPad: versione minima",
+      "calls_relay_strangers": "Inoltra le chiamate con i non contatti",
+      "calls_large_enabled": "Chiamate di gruppo grandi"
     },
     "h": {
       "registration_enabled": "Se disattivato, nessuno può creare un nuovo account.",
@@ -470,7 +472,10 @@
       "pow_adaptive_threshold": "Nuovi account all'ora oltre i quali la difficoltà aumenta (10–100.000).",
       "pow_adaptive_max_bits": "Tetto dell'aumento automatico (0–28 bit). 23 bit ≈ 10 secondi su un telefono.",
       "client_latest": "Le app più vecchie di questa mostrano all'avvio un messaggio \"aggiornamento disponibile\", che l'utente può rimandare. Vuoto: nessun messaggio.",
-      "client_min": "Le app più vecchie di questa devono aggiornarsi prima di poter essere usate. Impostala solo quando la nuova versione è disponibile in tutti gli store. Vuoto: nessun obbligo."
+      "client_min": "Le app più vecchie di questa devono aggiornarsi prima di poter essere usate. Impostala solo quando la nuova versione è disponibile in tutti gli store. Vuoto: nessun obbligo.",
+      "calls_relay_strangers": "Le chiamate con persone che non sono tra i contatti di un utente passano solo dal server di inoltro (TURN), così non vedono il suo indirizzo IP. Consuma la banda del server di inoltro. Le app lo applicano alla connessione successiva.",
+      "calls_large_enabled": "Le chiamate di gruppo con molti partecipanti passano da un server multimediale installato a parte (server-sfu). Se disattivato, le chiamate di gruppo funzionano come prima: ogni dispositivo collegato a tutti gli altri.",
+      "calls_large_unconfigured": "Su questo server non è configurato alcun server multimediale (CHATAPP_SFU_URL), quindi non può essere attivato."
     },
     "source": {
       "env": "env",

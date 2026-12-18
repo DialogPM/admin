@@ -166,6 +166,9 @@ const settings: ServerSettings = {
   client_min_android: { value: "", source: "env" },
   client_latest_ios: { value: "1.0.1", source: "override" },
   client_min_ios: { value: "", source: "env" },
+  calls_relay_strangers: { value: false, source: "env" },
+  calls_large_enabled: { value: false, source: "env" },
+  sfu_configured: true,
 };
 
 function callSessions(sessions: number) {
@@ -688,9 +691,9 @@ function route(method: Method, path: string, body: unknown): RawResponse {
       message_ttl_days: [1, 365],
     };
     for (const [k, v] of Object.entries(b)) {
-      if (k === "registration_enabled") {
+      if (k === "registration_enabled" || k === "calls_relay_strangers" || k === "calls_large_enabled") {
         if (typeof v !== "boolean") return err(400, "bad_request", `${k} must be a boolean`);
-        settings.registration_enabled = { value: v, source: "override" };
+        settings[k] = { value: v, source: "override" };
       } else if (k in ranges) {
         const [lo, hi] = ranges[k];
         if (typeof v !== "number" || v < lo || v > hi) return err(400, "bad_request", `${k} out of range`);

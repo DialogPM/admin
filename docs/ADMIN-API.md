@@ -160,7 +160,7 @@ Database aggregates are cached for 10 s (ban/unban/resolve clear the cache).
   "system":   {"load_avg": [0.12, 0.2, 0.18], "mem_total_bytes": 8e9, "mem_available_bytes": 5e9,
                "disk_total_bytes": 8e10, "disk_available_bytes": 5e10, "cpus": 4},
   "features": {"registration_enabled": true, "pow_bits": 20, "push_enabled": true, "voip_push_enabled": false,
-               "turn_enabled": true, "groups_v2": false, "max_devices": 6},
+               "turn_enabled": true, "sfu_enabled": false, "groups_v2": false, "max_devices": 6},
   "key_transparency": {"log_size": 120, "last_sequenced_at": 1789999000000 | null},
   "moderation": {"open_reports": 2, "banned_accounts": 1},
   "backup": {"last_at": 1789990000000, "size_bytes": 123456789} | null
@@ -641,7 +641,10 @@ free, and the people who had started it are told (204).
   "pow_bits":             {"value": 20, "source": "override"},
   "max_devices":          {"value": 6, "source": "env"},
   "attachment_max_bytes": {"value": 104857600, "source": "env"},
-  "inactive_device_days": {"value": 30, "source": "env"}
+  "inactive_device_days": {"value": 30, "source": "env"},
+  "calls_relay_strangers": {"value": false, "source": "env"},
+  "calls_large_enabled":  {"value": false, "source": "env"},
+  "sfu_configured": false
 }
 ```
 
@@ -659,6 +662,13 @@ removes an override (back to the env value). Validation (400 on any error, nothi
 | `inactive_device_days` | integer | 7..365 |
 | `client_latest_desktop`, `client_latest_android`, `client_latest_ios` | string | `major.minor.patch` or `""`: apps older than this offer the update (`client_versions` of `/v1/info`) |
 | `client_min_desktop`, `client_min_android`, `client_min_ios` | string | `major.minor.patch` or `""`: apps older than this must update |
+| `calls_relay_strangers` | boolean | default `false`. When on, the apps send calls with people who are not the user's contacts through the TURN relay only: a stranger does not learn the user's IP address, at the cost of the relay's bandwidth (`calls_relay_strangers` of `/v1/info`; apps pick it up the next time they connect) |
+
+| `calls_large_enabled` | boolean | default `false` (`CHATAPP_CALLS_LARGE_ENABLED`). When on and a media server is configured (`CHATAPP_SFU_URL`, docs/SFU.md), large group calls go through it: `/v1/info` says `sfu_enabled: true` and `POST /v1/calls/sfu` issues tokens. When off, or without a media server, group calls stay peer to peer and the token endpoint answers 404 |
+
+`sfu_configured` is not a setting but a read-only fact in both answers (it cannot be sent in
+`PUT`): whether the server has a media server configured at all. Without one
+`calls_large_enabled` has no effect.
 
 `GET /v1/info` reflects the current values.
 

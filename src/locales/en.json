@@ -457,7 +457,9 @@
       "client_latest_android": "Android: latest version",
       "client_min_android": "Android: minimum version",
       "client_latest_ios": "iPhone and iPad: latest version",
-      "client_min_ios": "iPhone and iPad: minimum version"
+      "client_min_ios": "iPhone and iPad: minimum version",
+      "calls_relay_strangers": "Relay calls with non-contacts",
+      "calls_large_enabled": "Large group calls"
     },
     "h": {
       "registration_enabled": "When off, nobody can create a new account.",
@@ -470,7 +472,10 @@
       "pow_adaptive_threshold": "New accounts per hour above which the difficulty goes up (10–100,000).",
       "pow_adaptive_max_bits": "Ceiling of the automatic increase (0–28 bits). 23 bits ≈ 10 seconds on a phone.",
       "client_latest": "Apps older than this show an \"update available\" message at start, which the user can postpone. Empty: no message.",
-      "client_min": "Apps older than this must update before they can be used. Set it only once the new version is available in every store. Empty: no requirement."
+      "client_min": "Apps older than this must update before they can be used. Set it only once the new version is available in every store. Empty: no requirement.",
+      "calls_relay_strangers": "Calls with people who are not in a user's contacts go only through the relay server (TURN), so they do not see the user's IP address. Uses the relay server's bandwidth. Apps apply it the next time they connect.",
+      "calls_large_enabled": "Group calls with many participants go through a separately installed media server (server-sfu). When off, group calls work as before: each device connected to every other.",
+      "calls_large_unconfigured": "No media server is configured on this server (CHATAPP_SFU_URL), so this cannot be turned on."
     },
     "source": {
       "env": "env",

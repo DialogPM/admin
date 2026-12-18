@@ -457,7 +457,9 @@
       "client_latest_android": "Android : dernière version",
       "client_min_android": "Android : version minimale",
       "client_latest_ios": "iPhone et iPad : dernière version",
-      "client_min_ios": "iPhone et iPad : version minimale"
+      "client_min_ios": "iPhone et iPad : version minimale",
+      "calls_relay_strangers": "Relayer les appels avec les non-contacts",
+      "calls_large_enabled": "Grands appels de groupe"
     },
     "h": {
       "registration_enabled": "Désactivé, personne ne peut créer de nouveau compte.",
@@ -470,7 +472,10 @@
       "pow_adaptive_threshold": "Nombre de nouveaux comptes par heure au-delà duquel la difficulté augmente (10–100 000).",
       "pow_adaptive_max_bits": "Plafond de l'augmentation automatique (0–28 bits). 23 bits ≈ 10 secondes sur un téléphone.",
       "client_latest": "Les applications plus anciennes affichent au démarrage un message \"mise à jour disponible\" que l'utilisateur peut reporter. Vide : aucun message.",
-      "client_min": "Les applications plus anciennes doivent être mises à jour avant de pouvoir être utilisées. Ne la définissez que lorsque la nouvelle version est disponible dans toutes les boutiques. Vide : aucune exigence."
+      "client_min": "Les applications plus anciennes doivent être mises à jour avant de pouvoir être utilisées. Ne la définissez que lorsque la nouvelle version est disponible dans toutes les boutiques. Vide : aucune exigence.",
+      "calls_relay_strangers": "Les appels avec des personnes absentes des contacts d'un utilisateur passent uniquement par le serveur relais (TURN) : elles ne voient pas son adresse IP. Consomme la bande passante du serveur relais. Les applications l'appliquent à leur prochaine connexion.",
+      "calls_large_enabled": "Les appels de groupe à nombreux participants passent par un serveur média installé séparément (server-sfu). Désactivé, les appels de groupe fonctionnent comme avant : chaque appareil connecté à tous les autres.",
+      "calls_large_unconfigured": "Aucun serveur média n'est configuré sur ce serveur (CHATAPP_SFU_URL) : cette option ne peut pas être activée."
     },
     "source": {
       "env": "env",

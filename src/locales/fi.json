@@ -457,7 +457,9 @@
       "client_latest_android": "Android: uusin versio",
       "client_min_android": "Android: vähimmäisversio",
       "client_latest_ios": "iPhone ja iPad: uusin versio",
-      "client_min_ios": "iPhone ja iPad: vähimmäisversio"
+      "client_min_ios": "iPhone ja iPad: vähimmäisversio",
+      "calls_relay_strangers": "Välitä puhelut muiden kuin yhteystietojen kanssa",
+      "calls_large_enabled": "Suuret ryhmäpuhelut"
     },
     "h": {
       "registration_enabled": "Kun pois päältä, kukaan ei voi luoda uutta tiliä.",
@@ -470,7 +472,10 @@
       "pow_adaptive_threshold": "Uusia tilejä tunnissa, jonka ylittyessä vaikeus nousee (10–100 000).",
       "pow_adaptive_max_bits": "Automaattisen nousun katto (0–28 bittiä). 23 bittiä ≈ 10 sekuntia puhelimella.",
       "client_latest": "Tätä vanhemmat sovellukset näyttävät käynnistyessään ilmoituksen \"päivitys saatavilla\", jota käyttäjä voi lykätä. Tyhjä: ei ilmoitusta.",
-      "client_min": "Tätä vanhemmat sovellukset on päivitettävä ennen käyttöä. Aseta vasta, kun uusi versio on saatavilla jokaisessa sovelluskaupassa. Tyhjä: ei vaatimusta."
+      "client_min": "Tätä vanhemmat sovellukset on päivitettävä ennen käyttöä. Aseta vasta, kun uusi versio on saatavilla jokaisessa sovelluskaupassa. Tyhjä: ei vaatimusta.",
+      "calls_relay_strangers": "Puhelut sellaisten henkilöiden kanssa, jotka eivät ole käyttäjän yhteystiedoissa, kulkevat vain välityspalvelimen (TURN) kautta, joten he eivät näe käyttäjän IP-osoitetta. Kuluttaa välityspalvelimen kaistaa. Sovellukset ottavat asetuksen käyttöön seuraavalla yhteydellä.",
+      "calls_large_enabled": "Monen osallistujan ryhmäpuhelut kulkevat erikseen asennetun mediapalvelimen (server-sfu) kautta. Kun asetus on pois päältä, ryhmäpuhelut toimivat kuten ennenkin: jokainen laite on yhteydessä jokaiseen muuhun.",
+      "calls_large_unconfigured": "Tälle palvelimelle ei ole määritetty mediapalvelinta (CHATAPP_SFU_URL), joten asetusta ei voi ottaa käyttöön."
     },
     "source": {
       "env": "env",

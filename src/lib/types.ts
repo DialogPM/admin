@@ -209,6 +209,13 @@ export interface ServerSettings {
   client_min_android?: SettingValue<string>;
   client_latest_ios?: SettingValue<string>;
   client_min_ios?: SettingValue<string>;
+  /** Calls with people who are not a user's contacts go through the TURN relay only (off by
+   *  default); servers before it omit it. */
+  calls_relay_strangers?: SettingValue<boolean>;
+  /** Large group calls through the media server (off by default); servers before it omit it. */
+  calls_large_enabled?: SettingValue<boolean>;
+  /** Not a setting, a fact: a media server is configured (CHATAPP_SFU_URL). Read only. */
+  sfu_configured?: boolean;
 }
 
 export type SettingsPatch = Partial<{
@@ -227,6 +234,8 @@ export type SettingsPatch = Partial<{
   client_min_android: string;
   client_latest_ios: string;
   client_min_ios: string;
+  calls_relay_strangers: boolean;
+  calls_large_enabled: boolean;
 }>;
 
 /** Adaptive registration proof-of-work (features.pow_adaptive in /overview). */

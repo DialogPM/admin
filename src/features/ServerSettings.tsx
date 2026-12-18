@@ -29,6 +29,8 @@ interface Form {
   client_min_android: string;
   client_latest_ios: string;
   client_min_ios: string;
+  calls_relay_strangers: boolean;
+  calls_large_enabled: boolean;
 }
 
 /** App versions announced to the apps (`client_versions` of /v1/info): "" = not announced. */
@@ -93,6 +95,9 @@ function fromSettings(s: Settings): Form {
     client_min_android: s.client_min_android?.value ?? "",
     client_latest_ios: s.client_latest_ios?.value ?? "",
     client_min_ios: s.client_min_ios?.value ?? "",
+    // Servers before the setting do not relay the calls with strangers.
+    calls_relay_strangers: s.calls_relay_strangers?.value ?? false,
+    calls_large_enabled: s.calls_large_enabled?.value ?? false,
   };
 }
 
@@ -137,9 +142,16 @@ function SettingsForm({ settings }: { settings: Settings }) {
   for (const k of VERSION_KEYS) {
     if (form[k].trim() !== initial[k]) patch[k] = form[k].trim();
   }
+  if (form.calls_relay_strangers !== initial.calls_relay_strangers) patch.calls_relay_strangers = form.calls_relay_strangers;
+  if (form.calls_large_enabled !== initial.calls_large_enabled) patch.calls_large_enabled = form.calls_large_enabled;
   const changed = Object.keys(patch);
   const hasErrors = (Object.keys(RANGES) as NumKey[]).some((k) => invalid(form, k)) || VERSION_KEYS.some((k) => versionError(form, k) !== null);
   const versionsSupported = settings.client_latest_desktop !== undefined;
+  // A server that does not know the setting would refuse the whole change: not shown there.
+  const relayStrangersSupported = settings.calls_relay_strangers !== undefined;
+  const largeCallsSupported = settings.calls_large_enabled !== undefined;
+  // Without a media server the setting does nothing: it can be turned off, not on.
+  const noMediaServer = settings.sfu_configured === false;
 
   const save = async () => {
     setBusy(true);
@@ -176,7 +188,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
       onConfirm: () => void save(),
     });
 
-  const num = (k: NumKey, field: keyof Settings, suffix?: string, step = 1) => {
+  const num = (k: NumKey, field: Exclude<keyof Settings, "sfu_configured">, suffix?: string, step = 1) => {
     const [lo, hi] = RANGES[k];
     return (
       <Row label={t(`srv.f.${field}`)} hint={t(`srv.h.${field}`)} source={settings[field]?.source ?? "default"}>
@@ -253,6 +265,37 @@ function SettingsForm({ settings }: { settings: Settings }) {
           {num("attachment_max_mb", "attachment_max_bytes", "MB", 1)}
           {num("inactive_device_days", "inactive_device_days", t("srv.daysSuffix"))}
           {num("message_ttl_days", "message_ttl_days", t("srv.daysSuffix"))}
+          {relayStrangersSupported && (
+            <Row label={t("srv.f.calls_relay_strangers")} hint={t("srv.h.calls_relay_strangers")} source={settings.calls_relay_strangers?.source ?? "default"}>
+              <Switch
+                size="md"
+                checked={form.calls_relay_strangers}
+                onChange={(e) => {
+                  const v = e.currentTarget.checked;
+                  setForm((f) => ({ ...f, calls_relay_strangers: v }));
+                }}
+                aria-label={t("srv.f.calls_relay_strangers")}
+              />
+            </Row>
+          )}
+          {largeCallsSupported && (
+            <Row
+              label={t("srv.f.calls_large_enabled")}
+              hint={noMediaServer ? `${t("srv.h.calls_large_enabled")} ${t("srv.h.calls_large_unconfigured")}` : t("srv.h.calls_large_enabled")}
+              source={settings.calls_large_enabled?.source ?? "default"}
+            >
+              <Switch
+                size="md"
+                checked={form.calls_large_enabled}
+                disabled={noMediaServer && !form.calls_large_enabled}
+                onChange={(e) => {
+                  const v = e.currentTarget.checked;
+                  setForm((f) => ({ ...f, calls_large_enabled: v }));
+                }}
+                aria-label={t("srv.f.calls_large_enabled")}
+              />
+            </Row>
+          )}
         </div>
         {versionsSupported && (
           <>

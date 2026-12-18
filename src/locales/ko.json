@@ -453,7 +453,9 @@
       "client_latest_android": "Android: 최신 버전",
       "client_min_android": "Android: 최소 버전",
       "client_latest_ios": "iPhone 및 iPad: 최신 버전",
-      "client_min_ios": "iPhone 및 iPad: 최소 버전"
+      "client_min_ios": "iPhone 및 iPad: 최소 버전",
+      "calls_relay_strangers": "연락처에 없는 사람과의 통화 중계",
+      "calls_large_enabled": "대규모 그룹 통화"
     },
     "h": {
       "registration_enabled": "끄면 아무도 새 계정을 만들 수 없습니다.",
@@ -466,7 +468,10 @@
       "pow_adaptive_threshold": "이 값을 넘는 시간당 새 계정 수에서 난이도가 올라갑니다(10–100,000).",
       "pow_adaptive_max_bits": "자동 상승의 상한(0–28비트). 23비트 ≈ 휴대폰에서 10초.",
       "client_latest": "이보다 오래된 앱은 시작 시 \"업데이트 가능\" 메시지를 표시하며, 사용자가 미룰 수 있습니다. 비워 두면 메시지 없음.",
-      "client_min": "이보다 오래된 앱은 업데이트해야 사용할 수 있습니다. 새 버전이 모든 스토어에 출시된 후에만 설정하세요. 비워 두면 요구 사항 없음."
+      "client_min": "이보다 오래된 앱은 업데이트해야 사용할 수 있습니다. 새 버전이 모든 스토어에 출시된 후에만 설정하세요. 비워 두면 요구 사항 없음.",
+      "calls_relay_strangers": "사용자의 연락처에 없는 사람과의 통화는 중계 서버(TURN)만 거치므로 상대방이 사용자의 IP 주소를 볼 수 없습니다. 중계 서버의 대역폭을 사용합니다. 앱은 다음 연결 시 적용합니다.",
+      "calls_large_enabled": "참가자가 많은 그룹 통화는 별도로 설치하는 미디어 서버(server-sfu)를 거칩니다. 끄면 그룹 통화는 이전처럼 각 기기가 서로 직접 연결됩니다.",
+      "calls_large_unconfigured": "이 서버에는 미디어 서버가 설정되어 있지 않아(CHATAPP_SFU_URL) 켤 수 없습니다."
     },
     "source": {
       "env": "env",

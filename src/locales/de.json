@@ -457,7 +457,9 @@
       "client_latest_android": "Android: neueste Version",
       "client_min_android": "Android: Mindestversion",
       "client_latest_ios": "iPhone und iPad: neueste Version",
-      "client_min_ios": "iPhone und iPad: Mindestversion"
+      "client_min_ios": "iPhone und iPad: Mindestversion",
+      "calls_relay_strangers": "Anrufe mit Nicht-Kontakten über das Relay",
+      "calls_large_enabled": "Große Gruppenanrufe"
     },
     "h": {
       "registration_enabled": "Wenn aus, kann niemand ein neues Konto erstellen.",
@@ -470,7 +472,10 @@
       "pow_adaptive_threshold": "Neue Konten pro Stunde, ab denen die Schwierigkeit steigt (10–100.000).",
       "pow_adaptive_max_bits": "Obergrenze der automatischen Erhöhung (0–28 Bit). 23 Bit ≈ 10 Sekunden auf einem Telefon.",
       "client_latest": "Ältere Apps zeigen beim Start den Hinweis \"Update verfügbar\", den der Nutzer verschieben kann. Leer: kein Hinweis.",
-      "client_min": "Ältere Apps müssen aktualisiert werden, bevor sie genutzt werden können. Erst setzen, wenn die neue Version in allen Stores verfügbar ist. Leer: keine Vorgabe."
+      "client_min": "Ältere Apps müssen aktualisiert werden, bevor sie genutzt werden können. Erst setzen, wenn die neue Version in allen Stores verfügbar ist. Leer: keine Vorgabe.",
+      "calls_relay_strangers": "Anrufe mit Personen, die nicht in den Kontakten eines Nutzers sind, laufen nur über den Relay-Server (TURN), sodass sie seine IP-Adresse nicht sehen. Verbraucht Bandbreite des Relay-Servers. Die Apps übernehmen es bei der nächsten Verbindung.",
+      "calls_large_enabled": "Gruppenanrufe mit vielen Teilnehmern laufen über einen separat installierten Medienserver (server-sfu). Wenn aus, funktionieren Gruppenanrufe wie bisher: jedes Gerät ist mit jedem verbunden.",
+      "calls_large_unconfigured": "Auf diesem Server ist kein Medienserver konfiguriert (CHATAPP_SFU_URL), daher lässt sich dies nicht einschalten."
     },
     "source": {
       "env": "env",

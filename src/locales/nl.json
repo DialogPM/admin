@@ -457,7 +457,9 @@
       "client_latest_android": "Android: nieuwste versie",
       "client_min_android": "Android: minimumversie",
       "client_latest_ios": "iPhone en iPad: nieuwste versie",
-      "client_min_ios": "iPhone en iPad: minimumversie"
+      "client_min_ios": "iPhone en iPad: minimumversie",
+      "calls_relay_strangers": "Gesprekken met niet-contacten via de relay",
+      "calls_large_enabled": "Grote groepsgesprekken"
     },
     "h": {
       "registration_enabled": "Als dit uit staat, kan niemand een nieuw account aanmaken.",
@@ -470,7 +472,10 @@
       "pow_adaptive_threshold": "Nieuwe accounts per uur waarboven de moeilijkheid stijgt (10–100.000).",
       "pow_adaptive_max_bits": "Plafond van de automatische verhoging (0–28 bits). 23 bits ≈ 10 seconden op een telefoon.",
       "client_latest": "Oudere apps tonen bij het starten een melding \"update beschikbaar\", die de gebruiker kan uitstellen. Leeg: geen melding.",
-      "client_min": "Oudere apps moeten worden bijgewerkt voordat ze kunnen worden gebruikt. Stel dit pas in als de nieuwe versie in elke store beschikbaar is. Leeg: geen vereiste."
+      "client_min": "Oudere apps moeten worden bijgewerkt voordat ze kunnen worden gebruikt. Stel dit pas in als de nieuwe versie in elke store beschikbaar is. Leeg: geen vereiste.",
+      "calls_relay_strangers": "Gesprekken met mensen die niet in de contacten van een gebruiker staan, lopen alleen via de relayserver (TURN), zodat zij het IP-adres van de gebruiker niet zien. Kost bandbreedte van de relayserver. Apps passen het toe bij de volgende verbinding.",
+      "calls_large_enabled": "Groepsgesprekken met veel deelnemers lopen via een apart geïnstalleerde mediaserver (server-sfu). Indien uit, werken groepsgesprekken zoals voorheen: elk apparaat verbonden met elk ander.",
+      "calls_large_unconfigured": "Op deze server is geen mediaserver geconfigureerd (CHATAPP_SFU_URL), dus dit kan niet worden ingeschakeld."
     },
     "source": {
       "env": "env",

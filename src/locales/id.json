@@ -453,7 +453,9 @@
       "client_latest_android": "Android: versi terbaru",
       "client_min_android": "Android: versi minimum",
       "client_latest_ios": "iPhone dan iPad: versi terbaru",
-      "client_min_ios": "iPhone dan iPad: versi minimum"
+      "client_min_ios": "iPhone dan iPad: versi minimum",
+      "calls_relay_strangers": "Teruskan panggilan dengan non-kontak lewat relai",
+      "calls_large_enabled": "Panggilan grup besar"
     },
     "h": {
       "registration_enabled": "Jika mati, tidak ada yang bisa membuat akun baru.",
@@ -466,7 +468,10 @@
       "pow_adaptive_threshold": "Akun baru per jam yang di atasnya kesulitan naik (10–100.000).",
       "pow_adaptive_max_bits": "Batas atas kenaikan otomatis (0–28 bit). 23 bit ≈ 10 detik di ponsel.",
       "client_latest": "Aplikasi yang lebih lama dari versi ini menampilkan pesan \"pembaruan tersedia\" saat dimulai, yang dapat ditunda pengguna. Kosong: tidak ada pesan.",
-      "client_min": "Aplikasi yang lebih lama dari versi ini harus diperbarui sebelum dapat dipakai. Atur ini hanya setelah versi baru tersedia di semua toko. Kosong: tidak ada keharusan."
+      "client_min": "Aplikasi yang lebih lama dari versi ini harus diperbarui sebelum dapat dipakai. Atur ini hanya setelah versi baru tersedia di semua toko. Kosong: tidak ada keharusan.",
+      "calls_relay_strangers": "Panggilan dengan orang yang tidak ada di kontak pengguna hanya melewati server relai (TURN), sehingga mereka tidak melihat alamat IP pengguna. Memakai bandwidth server relai. Aplikasi menerapkannya saat terhubung berikutnya.",
+      "calls_large_enabled": "Panggilan grup dengan banyak peserta melewati server media yang dipasang terpisah (server-sfu). Jika mati, panggilan grup bekerja seperti sebelumnya: setiap perangkat terhubung ke semua perangkat lain.",
+      "calls_large_unconfigured": "Tidak ada server media yang dikonfigurasi di server ini (CHATAPP_SFU_URL), jadi ini tidak bisa dinyalakan."
     },
     "source": {
       "env": "env",

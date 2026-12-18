@@ -465,7 +465,9 @@
       "client_latest_android": "Android: najnowsza wersja",
       "client_min_android": "Android: wersja minimalna",
       "client_latest_ios": "iPhone i iPad: najnowsza wersja",
-      "client_min_ios": "iPhone i iPad: wersja minimalna"
+      "client_min_ios": "iPhone i iPad: wersja minimalna",
+      "calls_relay_strangers": "Połączenia z osobami spoza kontaktów przez przekaźnik",
+      "calls_large_enabled": "Duże połączenia grupowe"
     },
     "h": {
       "registration_enabled": "Gdy wyłączone, nikt nie może utworzyć nowego konta.",
@@ -478,7 +480,10 @@
       "pow_adaptive_threshold": "Liczba nowych kont na godzinę, powyżej której trudność rośnie (10–100 000).",
       "pow_adaptive_max_bits": "Pułap automatycznego wzrostu (0–28 bitów). 23 bity ≈ 10 sekund na telefonie.",
       "client_latest": "Starsze aplikacje pokazują przy starcie komunikat \"dostępna aktualizacja\", który użytkownik może odłożyć. Puste: brak komunikatu.",
-      "client_min": "Starsze aplikacje muszą zostać zaktualizowane, zanim będzie można ich używać. Ustaw dopiero, gdy nowa wersja jest dostępna w każdym sklepie. Puste: brak wymogu."
+      "client_min": "Starsze aplikacje muszą zostać zaktualizowane, zanim będzie można ich używać. Ustaw dopiero, gdy nowa wersja jest dostępna w każdym sklepie. Puste: brak wymogu.",
+      "calls_relay_strangers": "Połączenia z osobami, których użytkownik nie ma w kontaktach, przechodzą wyłącznie przez serwer przekaźnikowy (TURN), więc nie widzą one jego adresu IP. Zużywa przepustowość serwera przekaźnikowego. Aplikacje stosują to przy następnym połączeniu.",
+      "calls_large_enabled": "Połączenia grupowe z wieloma uczestnikami przechodzą przez osobno instalowany serwer multimediów (server-sfu). Gdy wyłączone, połączenia grupowe działają jak dotąd: każde urządzenie połączone z każdym.",
+      "calls_large_unconfigured": "Na tym serwerze nie skonfigurowano serwera multimediów (CHATAPP_SFU_URL), więc nie można tego włączyć."
     },
     "source": {
       "env": "env",

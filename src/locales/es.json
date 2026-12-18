@@ -457,7 +457,9 @@
       "client_latest_android": "Android: última versión",
       "client_min_android": "Android: versión mínima",
       "client_latest_ios": "iPhone y iPad: última versión",
-      "client_min_ios": "iPhone y iPad: versión mínima"
+      "client_min_ios": "iPhone y iPad: versión mínima",
+      "calls_relay_strangers": "Retransmitir llamadas con no contactos",
+      "calls_large_enabled": "Llamadas grupales grandes"
     },
     "h": {
       "registration_enabled": "Si está desactivado, nadie puede crear una cuenta nueva.",
@@ -470,7 +472,10 @@
       "pow_adaptive_threshold": "Cuentas nuevas por hora a partir de las cuales sube la dificultad (10–100.000).",
       "pow_adaptive_max_bits": "Límite de la subida automática (0–28 bits). 23 bits ≈ 10 segundos en un teléfono.",
       "client_latest": "Las apps más antiguas que esta muestran al iniciarse un mensaje de \"actualización disponible\" que el usuario puede posponer. Vacío: ningún mensaje.",
-      "client_min": "Las apps más antiguas que esta deben actualizarse antes de poder usarse. Defínela solo cuando la nueva versión esté disponible en todas las tiendas. Vacío: ningún requisito."
+      "client_min": "Las apps más antiguas que esta deben actualizarse antes de poder usarse. Defínela solo cuando la nueva versión esté disponible en todas las tiendas. Vacío: ningún requisito.",
+      "calls_relay_strangers": "Las llamadas con personas que no están en los contactos de un usuario pasan solo por el servidor de retransmisión (TURN), así no ven su dirección IP. Consume ancho de banda del servidor de retransmisión. Las aplicaciones lo aplican en su próxima conexión.",
+      "calls_large_enabled": "Las llamadas grupales con muchos participantes pasan por un servidor multimedia instalado aparte (server-sfu). Si está desactivado, las llamadas grupales funcionan como antes: cada dispositivo conectado con todos los demás.",
+      "calls_large_unconfigured": "Este servidor no tiene ningún servidor multimedia configurado (CHATAPP_SFU_URL), así que no se puede activar."
     },
     "source": {
       "env": "env",

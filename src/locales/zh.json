@@ -453,7 +453,9 @@
       "client_latest_android": "Android：最新版本",
       "client_min_android": "Android：最低版本",
       "client_latest_ios": "iPhone 和 iPad：最新版本",
-      "client_min_ios": "iPhone 和 iPad：最低版本"
+      "client_min_ios": "iPhone 和 iPad：最低版本",
+      "calls_relay_strangers": "中继与非联系人的通话",
+      "calls_large_enabled": "大型群组通话"
     },
     "h": {
       "registration_enabled": "关闭后，任何人都无法创建新账户。",
@@ -466,7 +468,10 @@
       "pow_adaptive_threshold": "每小时新账户数超过此值时提高难度（10–100,000）。",
       "pow_adaptive_max_bits": "自动提高的上限（0–28 位）。23 位 ≈ 手机上 10 秒。",
       "client_latest": "低于此版本的应用在启动时显示\"有可用更新\"提示，用户可以推迟。留空：不提示。",
-      "client_min": "低于此版本的应用必须更新后才能使用。请仅在新版本已在所有应用商店上架后设置。留空：不作要求。"
+      "client_min": "低于此版本的应用必须更新后才能使用。请仅在新版本已在所有应用商店上架后设置。留空：不作要求。",
+      "calls_relay_strangers": "与不在用户联系人中的人通话时，仅通过中继服务器 (TURN) 传输，对方看不到用户的 IP 地址。会占用中继服务器的带宽。应用在下次连接时生效。",
+      "calls_large_enabled": "参与人数较多的群组通话通过单独安装的媒体服务器 (server-sfu) 进行。关闭时，群组通话与以前一样：每台设备与其他所有设备相连。",
+      "calls_large_unconfigured": "此服务器未配置媒体服务器 (CHATAPP_SFU_URL)，因此无法开启。"
     },
     "source": {
       "env": "env",

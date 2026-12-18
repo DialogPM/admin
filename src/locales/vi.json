@@ -453,7 +453,9 @@
       "client_latest_android": "Android: phiên bản mới nhất",
       "client_min_android": "Android: phiên bản tối thiểu",
       "client_latest_ios": "iPhone và iPad: phiên bản mới nhất",
-      "client_min_ios": "iPhone và iPad: phiên bản tối thiểu"
+      "client_min_ios": "iPhone và iPad: phiên bản tối thiểu",
+      "calls_relay_strangers": "Chuyển tiếp cuộc gọi với người ngoài danh bạ",
+      "calls_large_enabled": "Cuộc gọi nhóm lớn"
     },
     "h": {
       "registration_enabled": "Khi tắt, không ai có thể tạo tài khoản mới.",
@@ -466,7 +468,10 @@
       "pow_adaptive_threshold": "Số tài khoản mới mỗi giờ mà vượt quá thì độ khó tăng lên (10–100.000).",
       "pow_adaptive_max_bits": "Mức trần của việc tăng tự động (0–28 bit). 23 bit ≈ 10 giây trên điện thoại.",
       "client_latest": "Ứng dụng cũ hơn phiên bản này hiển thị thông báo \"có bản cập nhật\" khi khởi động, người dùng có thể hoãn lại. Để trống: không có thông báo.",
-      "client_min": "Ứng dụng cũ hơn phiên bản này phải cập nhật mới dùng được. Chỉ đặt khi phiên bản mới đã có trên mọi cửa hàng. Để trống: không bắt buộc."
+      "client_min": "Ứng dụng cũ hơn phiên bản này phải cập nhật mới dùng được. Chỉ đặt khi phiên bản mới đã có trên mọi cửa hàng. Để trống: không bắt buộc.",
+      "calls_relay_strangers": "Cuộc gọi với những người không có trong danh bạ của người dùng chỉ đi qua máy chủ chuyển tiếp (TURN), nên họ không thấy địa chỉ IP của người dùng. Tốn băng thông của máy chủ chuyển tiếp. Ứng dụng áp dụng ở lần kết nối tiếp theo.",
+      "calls_large_enabled": "Cuộc gọi nhóm nhiều người tham gia đi qua một máy chủ phương tiện được cài riêng (server-sfu). Khi tắt, cuộc gọi nhóm hoạt động như trước: mỗi thiết bị kết nối với mọi thiết bị khác.",
+      "calls_large_unconfigured": "Máy chủ này chưa cấu hình máy chủ phương tiện (CHATAPP_SFU_URL) nên không thể bật."
     },
     "source": {
       "env": "env",

@@ -3,4 +3,3 @@ dist
 *.local
 .vite
 src-tauri/gen/schemas
-target

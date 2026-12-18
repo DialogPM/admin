@@ -457,7 +457,9 @@
       "client_latest_android": "Android: en son sürüm",
       "client_min_android": "Android: en düşük sürüm",
       "client_latest_ios": "iPhone ve iPad: en son sürüm",
-      "client_min_ios": "iPhone ve iPad: en düşük sürüm"
+      "client_min_ios": "iPhone ve iPad: en düşük sürüm",
+      "calls_relay_strangers": "Kişilerde olmayanlarla aramaları aktarıcıdan geçir",
+      "calls_large_enabled": "Büyük grup aramaları"
     },
     "h": {
       "registration_enabled": "Kapalıyken kimse yeni hesap oluşturamaz.",
@@ -470,7 +472,10 @@
       "pow_adaptive_threshold": "Zorluğun artmaya başladığı saatlik yeni hesap sayısı (10–100.000).",
       "pow_adaptive_max_bits": "Otomatik artışın tavanı (0–28 bit). 23 bit ≈ bir telefonda 10 saniye.",
       "client_latest": "Bundan eski uygulamalar açılışta, kullanıcının erteleyebileceği bir \"güncelleme mevcut\" mesajı gösterir. Boş: mesaj yok.",
-      "client_min": "Bundan eski uygulamaların kullanılabilmesi için önce güncellenmesi gerekir. Bunu yalnızca yeni sürüm tüm mağazalarda yayımlandığında ayarlayın. Boş: zorunluluk yok."
+      "client_min": "Bundan eski uygulamaların kullanılabilmesi için önce güncellenmesi gerekir. Bunu yalnızca yeni sürüm tüm mağazalarda yayımlandığında ayarlayın. Boş: zorunluluk yok.",
+      "calls_relay_strangers": "Kullanıcının kişilerinde olmayan kişilerle yapılan aramalar yalnızca aktarma sunucusundan (TURN) geçer; böylece kullanıcının IP adresini göremezler. Aktarma sunucusunun bant genişliğini kullanır. Uygulamalar bunu bir sonraki bağlantıda uygular.",
+      "calls_large_enabled": "Çok katılımcılı grup aramaları ayrıca kurulan bir medya sunucusundan (server-sfu) geçer. Kapalıyken grup aramaları eskisi gibi çalışır: her cihaz diğer tüm cihazlara bağlanır.",
+      "calls_large_unconfigured": "Bu sunucuda yapılandırılmış bir medya sunucusu yok (CHATAPP_SFU_URL), bu yüzden açılamaz."
     },
     "source": {
       "env": "env",

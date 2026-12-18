@@ -453,7 +453,9 @@
       "client_latest_android": "Android：最新バージョン",
       "client_min_android": "Android：最低バージョン",
       "client_latest_ios": "iPhone と iPad：最新バージョン",
-      "client_min_ios": "iPhone と iPad：最低バージョン"
+      "client_min_ios": "iPhone と iPad：最低バージョン",
+      "calls_relay_strangers": "連絡先以外との通話を中継する",
+      "calls_large_enabled": "大人数のグループ通話"
     },
     "h": {
       "registration_enabled": "オフにすると、誰も新しいアカウントを作成できません。",
@@ -466,7 +468,10 @@
       "pow_adaptive_threshold": "難易度を上げる 1 時間あたりの新規アカウント数（10–100,000）。",
       "pow_adaptive_max_bits": "自動引き上げの上限（0–28 ビット）。23 ビット ≈ スマートフォンで 10 秒。",
       "client_latest": "これより古いアプリは起動時に\"アップデートがあります\"というメッセージを表示します。ユーザーは後回しにできます。空欄：メッセージなし。",
-      "client_min": "これより古いアプリは、アップデートするまで使用できません。新しいバージョンがすべてのストアで公開されてから設定してください。空欄：要件なし。"
+      "client_min": "これより古いアプリは、アップデートするまで使用できません。新しいバージョンがすべてのストアで公開されてから設定してください。空欄：要件なし。",
+      "calls_relay_strangers": "ユーザーの連絡先にない相手との通話は中継サーバー (TURN) のみを経由するため、相手にユーザーの IP アドレスは見えません。中継サーバーの帯域を消費します。アプリは次回の接続時に適用します。",
+      "calls_large_enabled": "参加者の多いグループ通話は、別途インストールするメディアサーバー (server-sfu) を経由します。オフの場合、グループ通話はこれまでどおり、各デバイスが互いに直接つながります。",
+      "calls_large_unconfigured": "このサーバーにはメディアサーバーが設定されていないため (CHATAPP_SFU_URL)、オンにできません。"
     },
     "source": {
       "env": "env",
