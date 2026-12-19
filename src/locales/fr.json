@@ -718,7 +718,29 @@
       "uploaded": "Envoyé",
       "unfinished": "Inachevé"
     },
-    "note": "Le serveur sait seulement qui a envoyé un fichier, son type (message ou photo de profil), sa taille et les dates. Il ne connaît ni le nom du fichier, ni sa nature, ni à qui il a été envoyé, ni son contenu : les fichiers sont chiffrés sur l'appareil. Ils ne peuvent être ni téléchargés ni supprimés d'ici."
+    "note": "Le serveur sait seulement qui a envoyé un fichier, son type (message ou photo de profil), sa taille et les dates. Il ne connaît ni le nom du fichier, ni sa nature, ni à qui il a été envoyé, ni son contenu : les fichiers sont chiffrés sur l'appareil. Ils ne peuvent être ni téléchargés ni supprimés d'ici.",
+    "direct": {
+      "title": "Transferts directs de fichiers",
+      "empty": "Aucun transfert direct signalé pour l’instant. Seules les applications à partir de la version qui les signale sont comptées.",
+      "offered": "Transferts lancés",
+      "done": "Terminés",
+      "failed": "Échoués",
+      "accounts": "Comptes qui envoient",
+      "days": "{{n}} derniers jours",
+      "share": "{{pct}} % des lancés",
+      "byDay": "Transferts lancés par jour",
+      "outcome": "Résultat",
+      "count": "Transferts",
+      "o": {
+        "accepted": "Acceptés",
+        "declined": "Refusés",
+        "cancelled": "Annulés",
+        "open": "Encore ouverts ou non signalés",
+        "done": "Terminés",
+        "failed": "Échoués"
+      },
+      "note": "Les fichiers envoyés directement n’atteignent jamais le serveur. L’application qui envoie signale seulement qu’un transfert a commencé et comment il s’est terminé, avec sa taille par tranche ; le serveur garde des totaux par jour, sans compte, conversation ni nom de fichier. Les anciennes versions ne signalent rien."
+    }
   },
   "groups": {
     "subtitle": "Tous les groupes, avec ce que le serveur en sait : qui les a créés, qui en fait partie et leurs règles. Les noms des groupes sont chiffrés de bout en bout et n'atteignent jamais le serveur.",

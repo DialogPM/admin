@@ -718,7 +718,29 @@
       "uploaded": "Enviado",
       "unfinished": "Incompleto"
     },
-    "note": "O servidor só sabe quem enviou um arquivo, o tipo dele (mensagem ou foto de perfil), o tamanho e as datas. Não sabe o nome do arquivo, que tipo de arquivo é, para quem foi enviado nem o que contém: os arquivos são criptografados no dispositivo. Daqui eles não podem ser baixados nem apagados."
+    "note": "O servidor só sabe quem enviou um arquivo, o tipo dele (mensagem ou foto de perfil), o tamanho e as datas. Não sabe o nome do arquivo, que tipo de arquivo é, para quem foi enviado nem o que contém: os arquivos são criptografados no dispositivo. Daqui eles não podem ser baixados nem apagados.",
+    "direct": {
+      "title": "Transferências diretas de ficheiros",
+      "empty": "Ainda não foi comunicada nenhuma transferência direta. Só contam as aplicações a partir da versão que as comunica.",
+      "offered": "Transferências iniciadas",
+      "done": "Concluídas",
+      "failed": "Falhadas",
+      "accounts": "Contas que enviam",
+      "days": "últimos {{n}} dias",
+      "share": "{{pct}}% das iniciadas",
+      "byDay": "Transferências iniciadas por dia",
+      "outcome": "Resultado",
+      "count": "Transferências",
+      "o": {
+        "accepted": "Aceites",
+        "declined": "Recusadas",
+        "cancelled": "Canceladas",
+        "open": "Ainda abertas ou não comunicadas",
+        "done": "Concluídas",
+        "failed": "Falhadas"
+      },
+      "note": "Os ficheiros enviados diretamente nunca chegam ao servidor. A aplicação que envia comunica apenas que uma transferência começou e como terminou, com o tamanho por intervalos; o servidor guarda totais diários, sem conta, conversa ou nome de ficheiro. As versões antigas não comunicam nada."
+    }
   },
   "groups": {
     "subtitle": "Todos os grupos, com o que o servidor sabe deles: quem os criou, quem está neles e suas regras. Os nomes dos grupos têm criptografia de ponta a ponta e nunca chegam ao servidor.",

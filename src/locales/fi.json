@@ -718,7 +718,29 @@
       "uploaded": "Ladattu",
       "unfinished": "Keskeneräinen"
     },
-    "note": "Palvelin tietää vain, kuka tiedoston latasi, sen tyypin (viesti tai profiilikuva), koon ja päivämäärät. Se ei tiedä tiedoston nimeä, tiedostomuotoa, kenelle se lähetettiin tai mitä se sisältää: tiedostot salataan laitteella. Niitä ei voi ladata tai poistaa täältä."
+    "note": "Palvelin tietää vain, kuka tiedoston latasi, sen tyypin (viesti tai profiilikuva), koon ja päivämäärät. Se ei tiedä tiedoston nimeä, tiedostomuotoa, kenelle se lähetettiin tai mitä se sisältää: tiedostot salataan laitteella. Niitä ei voi ladata tai poistaa täältä.",
+    "direct": {
+      "title": "Suorat tiedostonsiirrot",
+      "empty": "Suoria siirtoja ei ole vielä raportoitu. Mukaan lasketaan vain sovellukset siitä versiosta alkaen, joka raportoi ne.",
+      "offered": "Aloitetut siirrot",
+      "done": "Valmistuneet",
+      "failed": "Epäonnistuneet",
+      "accounts": "Lähettävät tilit",
+      "days": "viimeiset {{n}} päivää",
+      "share": "{{pct}} % aloitetuista",
+      "byDay": "Aloitetut siirrot päivittäin",
+      "outcome": "Tulos",
+      "count": "Siirrot",
+      "o": {
+        "accepted": "Hyväksytyt",
+        "declined": "Hylätyt",
+        "cancelled": "Peruutetut",
+        "open": "Yhä avoinna tai raportoimatta",
+        "done": "Valmistuneet",
+        "failed": "Epäonnistuneet"
+      },
+      "note": "Suoraan lähetetyt tiedostot eivät koskaan päädy palvelimelle. Lähettävä sovellus raportoi vain, että siirto alkoi ja miten se päättyi, sekä koon kokoluokkana; palvelin säilyttää päiväkohtaiset summat ilman tiliä, keskustelua tai tiedostonimeä. Vanhemmat sovellusversiot eivät raportoi mitään."
+    }
   },
   "groups": {
     "subtitle": "Kaikki ryhmät sekä se, mitä palvelin niistä tietää: kuka ne loi, ketkä niissä ovat ja mitkä säännöt niillä on. Ryhmien nimet on salattu päästä päähän, eivätkä ne koskaan pääse palvelimelle.",

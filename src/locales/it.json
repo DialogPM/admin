@@ -718,7 +718,29 @@
       "uploaded": "Caricato",
       "unfinished": "Incompleto"
     },
-    "note": "Il server sa solo chi ha caricato un file, il suo tipo (messaggio o foto del profilo), la dimensione e le date. Non conosce il nome del file, che tipo di file sia, a chi è stato inviato né cosa contiene: i file sono cifrati sul dispositivo. Da qui non possono essere scaricati né eliminati."
+    "note": "Il server sa solo chi ha caricato un file, il suo tipo (messaggio o foto del profilo), la dimensione e le date. Non conosce il nome del file, che tipo di file sia, a chi è stato inviato né cosa contiene: i file sono cifrati sul dispositivo. Da qui non possono essere scaricati né eliminati.",
+    "direct": {
+      "title": "Trasferimenti diretti di file",
+      "empty": "Nessun trasferimento diretto segnalato finora. Si contano solo le app dalla versione che li segnala.",
+      "offered": "Trasferimenti avviati",
+      "done": "Completati",
+      "failed": "Non riusciti",
+      "accounts": "Account che inviano",
+      "days": "ultimi {{n}} giorni",
+      "share": "{{pct}}% degli avviati",
+      "byDay": "Trasferimenti avviati al giorno",
+      "outcome": "Esito",
+      "count": "Trasferimenti",
+      "o": {
+        "accepted": "Accettati",
+        "declined": "Rifiutati",
+        "cancelled": "Annullati",
+        "open": "Ancora aperti o non segnalati",
+        "done": "Completati",
+        "failed": "Non riusciti"
+      },
+      "note": "I file inviati direttamente non arrivano mai al server. L’app che invia segnala solo che un trasferimento è iniziato e come è finito, con la dimensione per fasce; il server tiene totali giornalieri, senza account, conversazione o nome del file. Le versioni precedenti non segnalano nulla."
+    }
   },
   "groups": {
     "subtitle": "Tutti i gruppi, con ciò che il server sa di loro: chi li ha creati, chi ne fa parte e le loro regole. I nomi dei gruppi sono cifrati end-to-end e non arrivano mai al server.",

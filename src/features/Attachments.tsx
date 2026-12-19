@@ -10,7 +10,7 @@ import { withQuery } from "../lib/api";
 import { DASH, fmtBytes, fmtDateTime, fmtNum } from "../lib/format";
 import { useAdminQuery } from "../lib/hooks";
 import { useSession } from "../lib/session";
-import type { AttachmentAccounts, AttachmentFiles, AttachmentSummary } from "../lib/types";
+import type { AttachmentAccounts, AttachmentFiles, AttachmentSummary, DirectTransfers } from "../lib/types";
 
 const MB = 1 << 20;
 const ACCOUNTS_PAGE = 10;
@@ -57,10 +57,15 @@ export function Attachments() {
     }),
   );
 
+  // Files sent straight from one device to another never reach the server: only what the
+  // apps report about them is known (totals per day).
+  const direct = useAdminQuery<DirectTransfers>(withQuery("/v1/admin/transfers", { days }), 120_000);
+
   const reload = () => {
     summary.reload();
     accounts.reload();
     files.reload();
+    direct.reload();
   };
   const sortBy = (s: Sort) => {
     if (s === sort) setDesc(!desc);
@@ -320,6 +325,93 @@ export function Attachments() {
           {t("att.note")}
         </Text>
       </Card>
+      {/* A server that does not know the endpoint yet answers 404: no card. */}
+      {direct.error && direct.error.status !== 404 && <ApiErrorAlert error={direct.error} onRetry={direct.reload} />}
+      {direct.data && (
+        <Card title={t("att.direct.title")} icon="send">
+          <Direct d={direct.data} />
+        </Card>
+      )}
+    </div>
+  );
+}
+
+const DIRECT_SIZES = { "10mb": "< 10 MB", "100mb": "10–100 MB", "1gb": "100 MB – 1 GB", more: "> 1 GB" } as const;
+
+/** Direct transfers as the sending apps reported them: totals only, nothing about any one transfer. */
+function Direct({ d }: { d: DirectTransfers }) {
+  const { t } = useTranslation();
+  if (!d.offered) return <Empty text={t("att.direct.empty")} icon="send" />;
+  const pct = (n: number) => t("att.direct.share", { pct: fmtNum((n / d.offered) * 100, 0) });
+  const open = Math.max(0, d.offered - d.done - d.declined - d.cancelled - d.failed);
+  const today = d.series.length ? d.series[d.series.length - 1].accounts : 0;
+  return (
+    <div data-direct-transfers>
+      <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="md" mb="md">
+        <Kpi icon="send" label={t("att.direct.offered")} value={fmtNum(d.offered)} hint={t("att.direct.days", { n: d.days })} />
+        <Kpi icon="check" label={t("att.direct.done")} value={fmtNum(d.done)} hint={pct(d.done)} tone={d.done ? "ok" : "neutral"} />
+        <Kpi icon="alert" label={t("att.direct.failed")} value={fmtNum(d.failed)} hint={pct(d.failed)} tone={d.failed > d.done ? "bad" : d.failed ? "warn" : "neutral"} />
+        <Kpi icon="users" label={t("att.direct.accounts")} value={fmtNum(today)} hint={t("calls.today")} />
+      </SimpleGrid>
+      <div className="chart-box">
+        <div className="chart-head">
+          <span>{t("att.direct.byDay")}</span>
+          <b>{fmtNum(d.offered)}</b>
+        </div>
+        <Chart data={d.series.map((x) => ({ date: x.date, value: x.offered }))} color="#0ea5a4" kind="bar" label={t("att.direct.offered")} />
+      </div>
+      <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md" mt="md">
+        <Table verticalSpacing="xs">
+          <Table.Thead>
+            <Table.Tr>
+              <Table.Th>{t("att.direct.outcome")}</Table.Th>
+              <Table.Th ta="end">{t("att.direct.count")}</Table.Th>
+            </Table.Tr>
+          </Table.Thead>
+          <Table.Tbody>
+            {(
+              [
+                ["accepted", d.accepted],
+                ["done", d.done],
+                ["declined", d.declined],
+                ["cancelled", d.cancelled],
+                ["failed", d.failed],
+                ["open", open],
+              ] as const
+            ).map(([k, n]) => (
+              <Table.Tr key={k}>
+                <Table.Td>{t(`att.direct.o.${k}`)}</Table.Td>
+                <Table.Td ta="end" fw={600}>
+                  {fmtNum(n)}
+                </Table.Td>
+              </Table.Tr>
+            ))}
+          </Table.Tbody>
+        </Table>
+        <Table verticalSpacing="xs">
+          <Table.Thead>
+            <Table.Tr>
+              <Table.Th>{t("att.size")}</Table.Th>
+              <Table.Th ta="end">{t("att.direct.offered")}</Table.Th>
+              <Table.Th ta="end">{t("att.direct.done")}</Table.Th>
+            </Table.Tr>
+          </Table.Thead>
+          <Table.Tbody>
+            {d.sizes.map((z) => (
+              <Table.Tr key={z.size}>
+                <Table.Td>{DIRECT_SIZES[z.size]}</Table.Td>
+                <Table.Td ta="end">{fmtNum(z.offered)}</Table.Td>
+                <Table.Td ta="end" fw={600}>
+                  {fmtNum(z.done)}
+                </Table.Td>
+              </Table.Tr>
+            ))}
+          </Table.Tbody>
+        </Table>
+      </SimpleGrid>
+      <Text size="xs" c="dimmed" mt="sm">
+        {t("att.direct.note")}
+      </Text>
     </div>
   );
 }

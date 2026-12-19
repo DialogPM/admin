@@ -728,7 +728,29 @@
       "uploaded": "Przesłane",
       "unfinished": "Niedokończone"
     },
-    "note": "Serwer wie tylko, kto przesłał plik, jego rodzaj (wiadomość lub zdjęcie profilowe), rozmiar i daty. Nie zna nazwy pliku, jego typu, odbiorcy ani zawartości: pliki są szyfrowane na urządzeniu. Nie można ich stąd pobrać ani usunąć."
+    "note": "Serwer wie tylko, kto przesłał plik, jego rodzaj (wiadomość lub zdjęcie profilowe), rozmiar i daty. Nie zna nazwy pliku, jego typu, odbiorcy ani zawartości: pliki są szyfrowane na urządzeniu. Nie można ich stąd pobrać ani usunąć.",
+    "direct": {
+      "title": "Bezpośrednie przesyłanie plików",
+      "empty": "Nie zgłoszono jeszcze żadnego bezpośredniego przesyłania. Liczone są tylko aplikacje od wersji, która je zgłasza.",
+      "offered": "Rozpoczęte przesyłania",
+      "done": "Zakończone",
+      "failed": "Nieudane",
+      "accounts": "Konta wysyłające",
+      "days": "ostatnie {{n}} dni",
+      "share": "{{pct}}% rozpoczętych",
+      "byDay": "Rozpoczęte przesyłania na dzień",
+      "outcome": "Wynik",
+      "count": "Przesyłania",
+      "o": {
+        "accepted": "Przyjęte",
+        "declined": "Odrzucone",
+        "cancelled": "Anulowane",
+        "open": "Nadal otwarte lub niezgłoszone",
+        "done": "Zakończone",
+        "failed": "Nieudane"
+      },
+      "note": "Pliki wysyłane bezpośrednio nigdy nie trafiają na serwer. Aplikacja wysyłająca zgłasza tylko, że przesyłanie się rozpoczęło i jak się zakończyło, z rozmiarem w przedziałach; serwer przechowuje sumy dzienne, bez konta, rozmowy i nazwy pliku. Starsze wersje aplikacji niczego nie zgłaszają."
+    }
   },
   "groups": {
     "subtitle": "Każda grupa wraz z tym, co serwer o niej wie: kto ją utworzył, kto w niej jest i jakie ma zasady. Nazwy grup są szyfrowane end-to-end i nigdy nie trafiają na serwer.",

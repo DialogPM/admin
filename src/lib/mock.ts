@@ -7,7 +7,7 @@ import type {
   AccountDetail,
   AccountSummary,
   AdminStatus,
-  CallFeedback,
+  CallFeedback, DirectTransfers,
   CallIssue,
   CallsStats,
   LogLine,
@@ -306,6 +306,37 @@ const feedbackDays = Array.from({ length: 90 }, (_, i) => {
   const total = i >= 69 ? int(0, 7) : 0;
   return { date, total, average: total ? Math.round(int(330, 480)) / 100 : null };
 });
+
+// Direct transfers: reported only by recent apps, so the first days are empty.
+const transferDays = Array.from({ length: 90 }, (_, i) => {
+  const date = new Date(NOW - (89 - i) * D).toISOString().slice(0, 10);
+  const offered = i >= 76 ? int(2, 19) : 0;
+  const done = Math.floor(offered * 0.7);
+  const failed = Math.floor(offered * 0.1);
+  return { date, offered, done, failed, accounts: Math.min(offered, int(1, 9)) };
+});
+
+function directTransfers(n: number): DirectTransfers {
+  const series = transferDays.slice(-Math.max(1, Math.min(90, n)));
+  const sum = (k: "offered" | "done" | "failed") => series.reduce((a, d) => a + d[k], 0);
+  const [offered, done, failed] = [sum("offered"), sum("done"), sum("failed")];
+  const declined = Math.floor(offered * 0.06);
+  const cancelled = Math.floor(offered * 0.08);
+  const part = (of: number, shares: number[]) => {
+    const out = shares.map((x) => Math.floor(of * x));
+    out[0] += of - out.reduce((a, v) => a + v, 0);
+    return out;
+  };
+  const [so, sd] = [part(offered, [0.45, 0.3, 0.18, 0.07]), part(done, [0.52, 0.3, 0.14, 0.04])];
+  const [yo, yd, yf] = [part(offered, [0.5, 0.2, 0.2, 0.1]), part(done, [0.5, 0.2, 0.2, 0.1]), part(failed, [0.6, 0.2, 0.1, 0.1])];
+  return {
+    days: series.length,
+    offered, accepted: done + failed + Math.floor(cancelled / 2), done, declined, cancelled, failed,
+    sizes: (["10mb", "100mb", "1gb", "more"] as const).map((size, i) => ({ size, offered: so[i], done: sd[i] })),
+    systems: (["android", "windows", "macos", "ios"] as const).map((system, i) => ({ system, offered: yo[i], done: yd[i], failed: yf[i] })),
+    series,
+  };
+}
 
 function callFeedback(n: number): CallFeedback {
   const series = feedbackDays.slice(-Math.max(1, Math.min(90, n)));
@@ -772,6 +803,7 @@ function route(method: Method, path: string, body: unknown): RawResponse {
   }
   if (method === "GET" && p === "/calls") return ok(calls());
   if (method === "GET" && p === "/calls/feedback") return ok(callFeedback(num("days", 30)));
+  if (method === "GET" && p === "/transfers") return ok(directTransfers(num("days", 30)));
   if (method === "GET" && p === "/retention") return ok(retention(num("weeks", 12)));
   return { status: 404, json: null };
 }

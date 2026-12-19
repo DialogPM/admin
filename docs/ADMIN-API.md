@@ -787,6 +787,32 @@ nor which call.
   `blurry`, `dropped`, `slow`), with how often each was ticked.
 * `series`: one entry per day, oldest first.
 
+
+### GET /v1/admin/transfers?days=30
+
+Direct file transfers (device to device), over the last `days` days (1 to 365, default 30). The
+files never reach the server: these are the totals of what the sending apps report
+(`POST /v1/transfers/report`, `{"event": "offered" | "accepted" | "done" | "declined" |
+"cancelled" | "failed", "size": bytes}`), counted per day. No account, conversation, file name
+or exact size is kept; apps from before the report count nothing.
+
+```json
+{
+  "days": 30,
+  "offered": 166, "accepted": 126, "done": 110, "declined": 9, "cancelled": 13, "failed": 10,
+  "sizes": [{"size": "10mb", "offered": 77, "done": 58}, {"size": "100mb", "offered": 49, "done": 33},
+            {"size": "1gb", "offered": 29, "done": 15}, {"size": "more", "offered": 11, "done": 4}],
+  "systems": [{"system": "android", "offered": 83, "done": 55, "failed": 6}],
+  "series": [{"date": "2026-12-19", "offered": 7, "done": 5, "failed": 0, "accounts": 4}]
+}
+```
+
+`sizes` always has the four ranges (up to 10 MB, 100 MB, 1 GB, more) of a transfer's total size;
+`systems` only those that offered something; `series` one entry per UTC day, oldest first, where
+`accounts` is the number of distinct accounts that offered files that day (counted in memory, so
+a restart may count an account twice). `offered` minus the four endings is what is still open
+or was never reported.
+
 ### GET /v1/admin/retention?weeks=12
 
 How many new accounts still use the service 7 and 30 days after they registered, by week

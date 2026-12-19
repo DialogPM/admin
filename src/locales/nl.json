@@ -718,7 +718,29 @@
       "uploaded": "Geüpload",
       "unfinished": "Onvoltooid"
     },
-    "note": "De server weet alleen wie een bestand uploadde, de soort (bericht of profielfoto), de grootte en de data. Hij kent de bestandsnaam niet, niet het type bestand, niet naar wie het is gestuurd en niet wat erin staat: bestanden worden op het apparaat versleuteld. Ze kunnen hier niet worden gedownload of verwijderd."
+    "note": "De server weet alleen wie een bestand uploadde, de soort (bericht of profielfoto), de grootte en de data. Hij kent de bestandsnaam niet, niet het type bestand, niet naar wie het is gestuurd en niet wat erin staat: bestanden worden op het apparaat versleuteld. Ze kunnen hier niet worden gedownload of verwijderd.",
+    "direct": {
+      "title": "Directe bestandsoverdrachten",
+      "empty": "Nog geen directe overdracht gemeld. Alleen apps vanaf de versie die ze meldt worden geteld.",
+      "offered": "Gestarte overdrachten",
+      "done": "Voltooid",
+      "failed": "Mislukt",
+      "accounts": "Verzendende accounts",
+      "days": "laatste {{n}} dagen",
+      "share": "{{pct}}% van de gestarte",
+      "byDay": "Gestarte overdrachten per dag",
+      "outcome": "Resultaat",
+      "count": "Overdrachten",
+      "o": {
+        "accepted": "Geaccepteerd",
+        "declined": "Geweigerd",
+        "cancelled": "Geannuleerd",
+        "open": "Nog open of niet gemeld",
+        "done": "Voltooid",
+        "failed": "Mislukt"
+      },
+      "note": "Direct verzonden bestanden bereiken de server nooit. De verzendende app meldt alleen dat een overdracht is begonnen en hoe die eindigde, met de grootte als bereik; de server houdt dagtotalen bij, zonder account, gesprek of bestandsnaam. Oudere appversies melden niets."
+    }
   },
   "groups": {
     "subtitle": "Elke groep, met wat de server erover weet: wie hem heeft aangemaakt, wie erin zit en de regels. Groepsnamen zijn end-to-end versleuteld en bereiken de server nooit.",

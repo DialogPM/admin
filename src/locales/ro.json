@@ -723,7 +723,29 @@
       "uploaded": "Încărcat",
       "unfinished": "Neterminat"
     },
-    "note": "Serverul știe doar cine a încărcat fișierul, tipul (mesaj sau poză de profil), mărimea și datele. Nu știe numele fișierului, ce fel de fișier e, cui i-a fost trimis sau ce conține: fișierele sunt criptate pe dispozitiv. De aici nu se pot descărca sau șterge."
+    "note": "Serverul știe doar cine a încărcat fișierul, tipul (mesaj sau poză de profil), mărimea și datele. Nu știe numele fișierului, ce fel de fișier e, cui i-a fost trimis sau ce conține: fișierele sunt criptate pe dispozitiv. De aici nu se pot descărca sau șterge.",
+    "direct": {
+      "title": "Transferuri directe de fișiere",
+      "empty": "Niciun transfer direct raportat încă. Se numără doar aplicațiile de la versiunea care le raportează.",
+      "offered": "Transferuri pornite",
+      "done": "Terminate",
+      "failed": "Eșuate",
+      "accounts": "Conturi care trimit",
+      "days": "în perioada aleasă ({{n}} zile)",
+      "share": "{{pct}}% din pornite",
+      "byDay": "Transferuri pornite pe zi",
+      "outcome": "Rezultat",
+      "count": "Transferuri",
+      "o": {
+        "accepted": "Acceptate",
+        "declined": "Refuzate",
+        "cancelled": "Anulate",
+        "open": "Încă deschise sau neraportate",
+        "done": "Terminate",
+        "failed": "Eșuate"
+      },
+      "note": "Fișierele trimise direct nu ajung pe server. Aplicația care trimite raportează doar că un transfer a pornit și cum s-a încheiat, cu mărimea pe trepte; serverul ține totaluri pe zi, fără cont, conversație sau nume de fișier. Versiunile mai vechi ale aplicației nu raportează nimic."
+    }
   },
   "groups": {
     "subtitle": "Toate grupurile, cu ce știe serverul despre ele: cine le-a creat, cine face parte din ele și regulile lor. Numele grupurilor sunt criptate integral (end-to-end) și nu ajung niciodată la server.",

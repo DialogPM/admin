@@ -713,7 +713,29 @@
       "uploaded": "Đã tải lên",
       "unfinished": "Chưa xong"
     },
-    "note": "Máy chủ chỉ biết ai đã tải tệp lên, loại tệp (tin nhắn hay ảnh đại diện), kích thước và các mốc thời gian. Máy chủ không biết tên tệp, định dạng tệp, tệp được gửi cho ai hay nội dung của nó: tệp được mã hóa trên thiết bị. Không thể tải xuống hoặc xóa tệp từ đây."
+    "note": "Máy chủ chỉ biết ai đã tải tệp lên, loại tệp (tin nhắn hay ảnh đại diện), kích thước và các mốc thời gian. Máy chủ không biết tên tệp, định dạng tệp, tệp được gửi cho ai hay nội dung của nó: tệp được mã hóa trên thiết bị. Không thể tải xuống hoặc xóa tệp từ đây.",
+    "direct": {
+      "title": "Truyền tệp trực tiếp",
+      "empty": "Chưa có lượt truyền trực tiếp nào được báo cáo. Chỉ tính các ứng dụng từ phiên bản có báo cáo.",
+      "offered": "Lượt truyền đã bắt đầu",
+      "done": "Hoàn tất",
+      "failed": "Thất bại",
+      "accounts": "Tài khoản gửi",
+      "days": "{{n}} ngày qua",
+      "share": "{{pct}}% số đã bắt đầu",
+      "byDay": "Lượt truyền bắt đầu theo ngày",
+      "outcome": "Kết quả",
+      "count": "Lượt truyền",
+      "o": {
+        "accepted": "Đã chấp nhận",
+        "declined": "Đã từ chối",
+        "cancelled": "Đã hủy",
+        "open": "Còn mở hoặc chưa báo cáo",
+        "done": "Hoàn tất",
+        "failed": "Thất bại"
+      },
+      "note": "Tệp gửi trực tiếp không bao giờ đến máy chủ. Ứng dụng gửi chỉ báo cáo rằng một lượt truyền đã bắt đầu và kết thúc thế nào, với kích thước theo khoảng; máy chủ chỉ giữ tổng theo ngày, không có tài khoản, cuộc trò chuyện hay tên tệp. Các phiên bản cũ không báo cáo gì."
+    }
   },
   "groups": {
     "subtitle": "Mọi nhóm, cùng những gì máy chủ biết về chúng: ai tạo, ai ở trong và các quy tắc. Tên nhóm được mã hóa đầu cuối và không bao giờ đến máy chủ.",

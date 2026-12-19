@@ -718,7 +718,29 @@
       "uploaded": "Subido",
       "unfinished": "Sin terminar"
     },
-    "note": "El servidor solo sabe quién subió un archivo, su tipo (mensaje o foto de perfil), su tamaño y las fechas. No sabe el nombre del archivo, qué clase de archivo es, a quién se envió ni qué contiene: los archivos se cifran en el dispositivo. Desde aquí no se pueden descargar ni eliminar."
+    "note": "El servidor solo sabe quién subió un archivo, su tipo (mensaje o foto de perfil), su tamaño y las fechas. No sabe el nombre del archivo, qué clase de archivo es, a quién se envió ni qué contiene: los archivos se cifran en el dispositivo. Desde aquí no se pueden descargar ni eliminar.",
+    "direct": {
+      "title": "Transferencias directas de archivos",
+      "empty": "Aún no se ha informado de ninguna transferencia directa. Solo cuentan las aplicaciones desde la versión que las informa.",
+      "offered": "Transferencias iniciadas",
+      "done": "Terminadas",
+      "failed": "Fallidas",
+      "accounts": "Cuentas que envían",
+      "days": "últimos {{n}} días",
+      "share": "{{pct}}% de las iniciadas",
+      "byDay": "Transferencias iniciadas por día",
+      "outcome": "Resultado",
+      "count": "Transferencias",
+      "o": {
+        "accepted": "Aceptadas",
+        "declined": "Rechazadas",
+        "cancelled": "Canceladas",
+        "open": "Aún abiertas o sin informar",
+        "done": "Terminadas",
+        "failed": "Fallidas"
+      },
+      "note": "Los archivos enviados directamente nunca llegan al servidor. La aplicación que envía solo informa de que una transferencia empezó y cómo terminó, con su tamaño por tramos; el servidor guarda totales diarios, sin cuenta, conversación ni nombre de archivo. Las versiones antiguas no informan de nada."
+    }
   },
   "groups": {
     "subtitle": "Todos los grupos, con lo que el servidor sabe de ellos: quién los creó, quién está en ellos y sus reglas. Los nombres de los grupos están cifrados de extremo a extremo y nunca llegan al servidor.",

@@ -431,6 +431,27 @@ export interface FileTotal {
   bytes: number;
 }
 
+/**
+ * `GET /transfers?days=`: files sent straight from one device to another, as the sending apps
+ * reported them. Totals per day only: no account, conversation, file name or exact size.
+ */
+export interface DirectTransfers {
+  days: number;
+  offered: number;
+  /** The other side accepted (a connection was tried). */
+  accepted: number;
+  done: number;
+  declined: number;
+  cancelled: number;
+  failed: number;
+  /** Always all four, by the total size of a transfer. */
+  sizes: { size: "10mb" | "100mb" | "1gb" | "more"; offered: number; done: number }[];
+  /** Only the systems that offered something. */
+  systems: { system: PlatformStat["platform"]; offered: number; done: number; failed: number }[];
+  /** One entry per UTC day, oldest first; `accounts`: distinct accounts that offered files. */
+  series: { date: string; offered: number; done: number; failed: number; accounts: number }[];
+}
+
 /** `GET /attachments/summary`: what the stored attachments take up. */
 export interface AttachmentSummary {
   /** Days a message attachment is kept. */

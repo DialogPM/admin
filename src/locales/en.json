@@ -718,7 +718,29 @@
       "uploaded": "Uploaded",
       "unfinished": "Unfinished"
     },
-    "note": "The server only knows who uploaded a file, its kind (message or profile picture), its size and the dates. It does not know the file's name, what kind of file it is, who it was sent to or what it contains: files are encrypted on the device. They cannot be downloaded or deleted from here."
+    "note": "The server only knows who uploaded a file, its kind (message or profile picture), its size and the dates. It does not know the file's name, what kind of file it is, who it was sent to or what it contains: files are encrypted on the device. They cannot be downloaded or deleted from here.",
+    "direct": {
+      "title": "Direct file transfers",
+      "empty": "No direct transfer reported yet. Only apps from the version that reports them are counted.",
+      "offered": "Transfers started",
+      "done": "Finished",
+      "failed": "Failed",
+      "accounts": "Accounts sending",
+      "days": "last {{n}} days",
+      "share": "{{pct}}% of started",
+      "byDay": "Transfers started per day",
+      "outcome": "Outcome",
+      "count": "Transfers",
+      "o": {
+        "accepted": "Accepted",
+        "declined": "Declined",
+        "cancelled": "Cancelled",
+        "open": "Still open or not reported",
+        "done": "Finished",
+        "failed": "Failed"
+      },
+      "note": "Files sent directly never reach the server. The sending app reports only that a transfer started and how it ended, with its size as a range; the server keeps daily totals and no account, conversation or file name. Older app versions report nothing."
+    }
   },
   "groups": {
     "subtitle": "Every group, with what the server holds about it: who created it, who is in it and its rules. Group names are end-to-end encrypted and never reach the server.",

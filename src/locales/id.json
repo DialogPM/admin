@@ -713,7 +713,29 @@
       "uploaded": "Diunggah",
       "unfinished": "Belum selesai"
     },
-    "note": "Server hanya mengetahui siapa yang mengunggah file, jenisnya (pesan atau foto profil), ukurannya, dan tanggalnya. Server tidak mengetahui nama file, jenis filenya, kepada siapa file dikirim, atau isinya: file dienkripsi di perangkat. File tidak dapat diunduh atau dihapus dari sini."
+    "note": "Server hanya mengetahui siapa yang mengunggah file, jenisnya (pesan atau foto profil), ukurannya, dan tanggalnya. Server tidak mengetahui nama file, jenis filenya, kepada siapa file dikirim, atau isinya: file dienkripsi di perangkat. File tidak dapat diunduh atau dihapus dari sini.",
+    "direct": {
+      "title": "Transfer file langsung",
+      "empty": "Belum ada transfer langsung yang dilaporkan. Hanya aplikasi mulai dari versi yang melaporkannya yang dihitung.",
+      "offered": "Transfer dimulai",
+      "done": "Selesai",
+      "failed": "Gagal",
+      "accounts": "Akun yang mengirim",
+      "days": "{{n}} hari terakhir",
+      "share": "{{pct}}% dari yang dimulai",
+      "byDay": "Transfer dimulai per hari",
+      "outcome": "Hasil",
+      "count": "Transfer",
+      "o": {
+        "accepted": "Diterima",
+        "declined": "Ditolak",
+        "cancelled": "Dibatalkan",
+        "open": "Masih terbuka atau belum dilaporkan",
+        "done": "Selesai",
+        "failed": "Gagal"
+      },
+      "note": "File yang dikirim langsung tidak pernah sampai ke server. Aplikasi pengirim hanya melaporkan bahwa transfer dimulai dan bagaimana berakhirnya, dengan ukuran dalam rentang; server menyimpan total harian tanpa akun, percakapan, atau nama file. Versi aplikasi yang lebih lama tidak melaporkan apa pun."
+    }
   },
   "groups": {
     "subtitle": "Setiap grup, beserta yang diketahui server tentangnya: siapa pembuatnya, siapa saja anggotanya, dan aturannya. Nama grup dienkripsi end-to-end dan tidak pernah sampai ke server.",

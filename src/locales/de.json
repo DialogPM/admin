@@ -718,7 +718,29 @@
       "uploaded": "Hochgeladen",
       "unfinished": "Unvollständig"
     },
-    "note": "Der Server kennt nur, wer eine Datei hochgeladen hat, ihre Art (Nachricht oder Profilbild), ihre Größe und die Daten. Er kennt weder den Dateinamen noch den Dateityp, den Empfänger oder den Inhalt: Dateien werden auf dem Gerät verschlüsselt. Sie können hier weder heruntergeladen noch gelöscht werden."
+    "note": "Der Server kennt nur, wer eine Datei hochgeladen hat, ihre Art (Nachricht oder Profilbild), ihre Größe und die Daten. Er kennt weder den Dateinamen noch den Dateityp, den Empfänger oder den Inhalt: Dateien werden auf dem Gerät verschlüsselt. Sie können hier weder heruntergeladen noch gelöscht werden.",
+    "direct": {
+      "title": "Direkte Dateiübertragungen",
+      "empty": "Noch keine direkte Übertragung gemeldet. Gezählt werden nur Apps ab der Version, die sie meldet.",
+      "offered": "Gestartete Übertragungen",
+      "done": "Abgeschlossen",
+      "failed": "Fehlgeschlagen",
+      "accounts": "Sendende Konten",
+      "days": "letzte {{n}} Tage",
+      "share": "{{pct}}% der gestarteten",
+      "byDay": "Gestartete Übertragungen pro Tag",
+      "outcome": "Ergebnis",
+      "count": "Übertragungen",
+      "o": {
+        "accepted": "Angenommen",
+        "declined": "Abgelehnt",
+        "cancelled": "Abgebrochen",
+        "open": "Noch offen oder nicht gemeldet",
+        "done": "Abgeschlossen",
+        "failed": "Fehlgeschlagen"
+      },
+      "note": "Direkt gesendete Dateien erreichen den Server nie. Die sendende App meldet nur, dass eine Übertragung begonnen hat und wie sie endete, mit der Größe als Bereich; der Server führt Tagessummen, ohne Konto, Unterhaltung oder Dateinamen. Ältere App-Versionen melden nichts."
+    }
   },
   "groups": {
     "subtitle": "Jede Gruppe mit dem, was der Server über sie weiß: wer sie erstellt hat, wer darin ist und welche Regeln gelten. Gruppennamen sind Ende-zu-Ende-verschlüsselt und erreichen den Server nie.",

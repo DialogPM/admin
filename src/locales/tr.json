@@ -718,7 +718,29 @@
       "uploaded": "Yüklendi",
       "unfinished": "Tamamlanmadı"
     },
-    "note": "Sunucu yalnızca bir dosyayı kimin yüklediğini, türünü (mesaj veya profil fotoğrafı), boyutunu ve tarihleri bilir. Dosyanın adını, ne tür bir dosya olduğunu, kime gönderildiğini veya ne içerdiğini bilmez: dosyalar cihazda şifrelenir. Buradan indirilemez veya silinemezler."
+    "note": "Sunucu yalnızca bir dosyayı kimin yüklediğini, türünü (mesaj veya profil fotoğrafı), boyutunu ve tarihleri bilir. Dosyanın adını, ne tür bir dosya olduğunu, kime gönderildiğini veya ne içerdiğini bilmez: dosyalar cihazda şifrelenir. Buradan indirilemez veya silinemezler.",
+    "direct": {
+      "title": "Doğrudan dosya aktarımları",
+      "empty": "Henüz bildirilen doğrudan aktarım yok. Yalnızca bunları bildiren sürümden itibaren uygulamalar sayılır.",
+      "offered": "Başlatılan aktarımlar",
+      "done": "Tamamlanan",
+      "failed": "Başarısız",
+      "accounts": "Gönderen hesaplar",
+      "days": "son {{n}} gün",
+      "share": "başlatılanların %{{pct}}",
+      "byDay": "Günlük başlatılan aktarımlar",
+      "outcome": "Sonuç",
+      "count": "Aktarımlar",
+      "o": {
+        "accepted": "Kabul edilen",
+        "declined": "Reddedilen",
+        "cancelled": "İptal edilen",
+        "open": "Hâlâ açık veya bildirilmedi",
+        "done": "Tamamlanan",
+        "failed": "Başarısız"
+      },
+      "note": "Doğrudan gönderilen dosyalar sunucuya hiç ulaşmaz. Gönderen uygulama yalnızca bir aktarımın başladığını ve nasıl bittiğini, boyutu aralık olarak bildirir; sunucu hesap, sohbet veya dosya adı olmadan günlük toplamları tutar. Eski uygulama sürümleri hiçbir şey bildirmez."
+    }
   },
   "groups": {
     "subtitle": "Her grup ve sunucunun onlar hakkında bildikleri: kim oluşturdu, kimler içinde ve kuralları neler. Grup adları uçtan uca şifrelidir ve sunucuya hiç ulaşmaz.",
