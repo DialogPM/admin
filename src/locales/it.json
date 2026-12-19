@@ -157,7 +157,8 @@
       "bot_messages": "Messaggi inviati dai bot",
       "bot_user_messages": "Messaggi scritti ai bot",
       "bots_sending": "Bot che hanno inviato (al giorno)",
-      "bot_users": "Persone che hanno usato bot (al giorno)"
+      "bot_users": "Persone che hanno usato bot (al giorno)",
+      "accounts_deleted": "Account eliminati"
     },
     "groupShare": "{{n}} · {{pct}}% delle buste",
     "accounts": "Account",
@@ -266,7 +267,8 @@
       "tooEarly": "troppo presto",
       "partial": "parziale",
       "partialHint": "La settimana non è ancora completa: {{x}} dei suoi {{y}} account sono abbastanza vecchi da essere contati."
-    }
+    },
+    "deletedHead": "{{n}}, di cui {{auto}} per inattività"
   },
   "mod": {
     "subtitle": "Segnalazioni inviate dagli utenti (solo il numero segnalato e le buste che hanno scelto di inoltrare).",

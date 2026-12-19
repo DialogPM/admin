@@ -65,6 +65,10 @@ export interface Overview {
 export interface StatsDay {
   date: string;
   registrations: N;
+  /** Accounts deleted that day (by their owner, the operator or for inactivity); undefined from older servers. */
+  accounts_deleted?: N;
+  /** Of those, the ones deleted for inactivity. */
+  accounts_deleted_inactive?: N;
   new_devices: N;
   envelopes_sent: N;
   attachments_uploaded: N;

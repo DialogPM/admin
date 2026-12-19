@@ -157,7 +157,8 @@
       "bot_messages": "봇이 보낸 메시지",
       "bot_user_messages": "봇에게 쓴 메시지",
       "bots_sending": "메시지를 보낸 봇(일별)",
-      "bot_users": "봇을 사용한 사람(일별)"
+      "bot_users": "봇을 사용한 사람(일별)",
+      "accounts_deleted": "삭제된 계정"
     },
     "groupShare": "{{n}} · 봉투의 {{pct}}%",
     "accounts": "계정",
@@ -266,7 +267,8 @@
       "tooEarly": "아직 이름",
       "partial": "일부",
       "partialHint": "이번 주는 아직 끝나지 않았습니다. 계정 {{y}}개 중 {{x}}개가 집계할 만큼 지났습니다."
-    }
+    },
+    "deletedHead": "{{n}}개, 그중 {{auto}}개는 미사용으로 삭제"
   },
   "mod": {
     "subtitle": "사용자가 보낸 신고(신고된 번호와 신고자가 전달하기로 선택한 봉투만 포함).",

@@ -157,7 +157,8 @@
       "bot_messages": "Botların gönderdiği mesajlar",
       "bot_user_messages": "Botlara yazılan mesajlar",
       "bots_sending": "Gönderim yapan botlar (günlük)",
-      "bot_users": "Bot kullanan kişiler (günlük)"
+      "bot_users": "Bot kullanan kişiler (günlük)",
+      "accounts_deleted": "Silinen hesaplar"
     },
     "groupShare": "{{n}} · zarfların %{{pct}} kadarı",
     "accounts": "Hesaplar",
@@ -266,7 +267,8 @@
       "tooEarly": "çok erken",
       "partial": "kısmi",
       "partialHint": "Hafta henüz tamamlanmadı: {{y}} hesabından {{x}} tanesi sayılacak kadar eski."
-    }
+    },
+    "deletedHead": "{{n}}, bunların {{auto}} tanesi etkinlik olmadığı için"
   },
   "mod": {
     "subtitle": "Kullanıcıların gönderdiği şikâyetler (yalnızca şikâyet edilen numara ve iletmeyi seçtikleri zarflar).",

@@ -157,7 +157,8 @@
       "bot_messages": "Mensagens enviadas por bots",
       "bot_user_messages": "Mensagens escritas para bots",
       "bots_sending": "Bots que enviaram (por dia)",
-      "bot_users": "Pessoas que usaram bots (por dia)"
+      "bot_users": "Pessoas que usaram bots (por dia)",
+      "accounts_deleted": "Contas eliminadas"
     },
     "groupShare": "{{n}} · {{pct}}% dos envelopes",
     "accounts": "Contas",
@@ -266,7 +267,8 @@
       "tooEarly": "cedo demais",
       "partial": "parcial",
       "partialHint": "A semana ainda não está completa: {{x}} das suas {{y}} contas já têm idade suficiente para contar."
-    }
+    },
+    "deletedHead": "{{n}}, das quais {{auto}} por inatividade"
   },
   "mod": {
     "subtitle": "Denúncias enviadas pelos usuários (apenas o número denunciado e os envelopes que escolheram encaminhar).",

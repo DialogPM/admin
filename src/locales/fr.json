@@ -157,7 +157,8 @@
       "bot_messages": "Messages envoyés par des bots",
       "bot_user_messages": "Messages écrits à des bots",
       "bots_sending": "Bots ayant envoyé (par jour)",
-      "bot_users": "Personnes ayant utilisé des bots (par jour)"
+      "bot_users": "Personnes ayant utilisé des bots (par jour)",
+      "accounts_deleted": "Comptes supprimés"
     },
     "groupShare": "{{n}} · {{pct}} % des enveloppes",
     "accounts": "Comptes",
@@ -266,7 +267,8 @@
       "tooEarly": "trop tôt",
       "partial": "partiel",
       "partialHint": "La semaine n'est pas encore complète : {{x}} de ses {{y}} comptes sont assez anciens pour être comptés."
-    }
+    },
+    "deletedHead": "{{n}}, dont {{auto}} pour inactivité"
   },
   "mod": {
     "subtitle": "Signalements envoyés par les utilisateurs (seulement le numéro signalé et les enveloppes qu'ils ont choisi de transmettre).",

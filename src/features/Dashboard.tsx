@@ -446,6 +446,12 @@ function StatsCharts({ days }: { days: StatsDay[] }) {
     { key: "active_accounts", color: "#0ea5a4", kind: "bar" },
     { key: "calls_started", color: "#e0567a", kind: "bar" },
     { key: "registrations", color: "var(--accent)", kind: "bar" },
+    {
+      key: "accounts_deleted",
+      color: "#dc2626",
+      kind: "bar",
+      head: sum("accounts_deleted_inactive") ? t("dash.deletedHead", { n: fmtNum(sum("accounts_deleted")), auto: fmtNum(sum("accounts_deleted_inactive")) }) : undefined,
+    },
     { key: "envelopes_sent", color: "#3b82f6", kind: "line" },
     { key: "new_devices", color: "#8b5cf6", kind: "bar" },
     { key: "attachments_uploaded", color: "#d98b1b", kind: "line" },

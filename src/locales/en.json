@@ -157,7 +157,8 @@
       "bot_messages": "Messages sent by bots",
       "bot_user_messages": "Messages written to bots",
       "bots_sending": "Bots that sent (per day)",
-      "bot_users": "People who used bots (per day)"
+      "bot_users": "People who used bots (per day)",
+      "accounts_deleted": "Accounts deleted"
     },
     "groupShare": "{{n}} · {{pct}}% of envelopes",
     "accounts": "Accounts",
@@ -266,7 +267,8 @@
       "tooEarly": "too early",
       "partial": "partial",
       "partialHint": "The week is not complete yet: {{x}} of its {{y}} accounts are old enough to count."
-    }
+    },
+    "deletedHead": "{{n}}, of which {{auto}} for inactivity"
   },
   "mod": {
     "subtitle": "Reports sent by users (only the reported number and the envelopes they chose to forward).",

@@ -157,7 +157,8 @@
       "bot_messages": "Von Bots gesendete Nachrichten",
       "bot_user_messages": "An Bots geschriebene Nachrichten",
       "bots_sending": "Sendende Bots (pro Tag)",
-      "bot_users": "Personen, die Bots nutzten (pro Tag)"
+      "bot_users": "Personen, die Bots nutzten (pro Tag)",
+      "accounts_deleted": "Gelöschte Konten"
     },
     "groupShare": "{{n}} · {{pct}} % der Umschläge",
     "accounts": "Konten",
@@ -266,7 +267,8 @@
       "tooEarly": "zu früh",
       "partial": "unvollständig",
       "partialHint": "Die Woche ist noch nicht vollständig: {{x}} ihrer {{y}} Konten sind alt genug, um zu zählen."
-    }
+    },
+    "deletedHead": "{{n}}, davon {{auto}} wegen Inaktivität"
   },
   "mod": {
     "subtitle": "Meldungen von Nutzern (nur die gemeldete Nummer und die Umschläge, die sie weiterleiten wollten).",

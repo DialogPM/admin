@@ -157,7 +157,8 @@
       "bot_messages": "Bottien lähettämät viestit",
       "bot_user_messages": "Boteille kirjoitetut viestit",
       "bots_sending": "Lähettäneet botit (päivässä)",
-      "bot_users": "Botteja käyttäneet ihmiset (päivässä)"
+      "bot_users": "Botteja käyttäneet ihmiset (päivässä)",
+      "accounts_deleted": "Poistetut tilit"
     },
     "groupShare": "{{n}} · {{pct}} % kirjekuorista",
     "accounts": "Tilit",
@@ -266,7 +267,8 @@
       "tooEarly": "liian aikaista",
       "partial": "osittainen",
       "partialHint": "Viikko ei ole vielä täysi: {{x}} sen {{y}} tilistä on tarpeeksi vanhoja laskettaviksi."
-    }
+    },
+    "deletedHead": "{{n}}, joista {{auto}} käyttämättömyyden vuoksi"
   },
   "mod": {
     "subtitle": "Käyttäjien lähettämät ilmoitukset (vain ilmoitettu numero ja kirjekuoret, jotka he halusivat välittää).",

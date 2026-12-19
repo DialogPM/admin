@@ -157,7 +157,8 @@
       "bot_messages": "Mesaje trimise de boți",
       "bot_user_messages": "Mesaje scrise boților",
       "bots_sending": "Boți care au trimis (pe zi)",
-      "bot_users": "Oameni care au folosit boți (pe zi)"
+      "bot_users": "Oameni care au folosit boți (pe zi)",
+      "accounts_deleted": "Conturi șterse"
     },
     "groupShare": "{{n}} · {{pct}}% din plicuri",
     "accounts": "Conturi",
@@ -266,7 +267,8 @@
       "tooEarly": "prea devreme",
       "partial": "parțial",
       "partialHint": "Săptămâna nu e încă încheiată: {{x}} din cele {{y}} conturi ale ei sunt destul de vechi ca să fie numărate."
-    }
+    },
+    "deletedHead": "{{n}}, din care {{auto}} pentru inactivitate"
   },
   "mod": {
     "subtitle": "Raportări trimise de utilizatori (doar numărul raportat și plicurile alese de ei).",

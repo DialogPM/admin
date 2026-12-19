@@ -157,7 +157,8 @@
       "bot_messages": "Tin nhắn do bot gửi",
       "bot_user_messages": "Tin nhắn gửi tới bot",
       "bots_sending": "Bot đã gửi tin (mỗi ngày)",
-      "bot_users": "Người đã dùng bot (mỗi ngày)"
+      "bot_users": "Người đã dùng bot (mỗi ngày)",
+      "accounts_deleted": "Tài khoản đã xóa"
     },
     "groupShare": "{{n}} · {{pct}}% số phong bì",
     "accounts": "Tài khoản",
@@ -266,7 +267,8 @@
       "tooEarly": "quá sớm",
       "partial": "chưa đủ",
       "partialHint": "Tuần này chưa trọn: {{x}} trong {{y}} tài khoản của tuần đã đủ lâu để được tính."
-    }
+    },
+    "deletedHead": "{{n}}, trong đó {{auto}} do không hoạt động"
   },
   "mod": {
     "subtitle": "Báo cáo do người dùng gửi (chỉ có số bị báo cáo và các phong bì họ chọn chuyển tiếp).",

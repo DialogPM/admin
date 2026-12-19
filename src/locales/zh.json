@@ -157,7 +157,8 @@
       "bot_messages": "机器人发送的消息",
       "bot_user_messages": "发给机器人的消息",
       "bots_sending": "发送过消息的机器人（每日）",
-      "bot_users": "使用机器人的人数（每日）"
+      "bot_users": "使用机器人的人数（每日）",
+      "accounts_deleted": "已删除的账号"
     },
     "groupShare": "{{n}} · 占信封的 {{pct}}%",
     "accounts": "账户",
@@ -266,7 +267,8 @@
       "tooEarly": "为时尚早",
       "partial": "部分",
       "partialHint": "本周尚未结束：其 {{y}} 个账户中有 {{x}} 个已满足计数时长。"
-    }
+    },
+    "deletedHead": "{{n}}，其中 {{auto}} 个因不活跃"
   },
   "mod": {
     "subtitle": "用户提交的举报（仅包含被举报的号码以及举报者选择转发的信封）。",

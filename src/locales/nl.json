@@ -157,7 +157,8 @@
       "bot_messages": "Berichten verzonden door bots",
       "bot_user_messages": "Berichten aan bots",
       "bots_sending": "Bots die verzonden (per dag)",
-      "bot_users": "Mensen die bots gebruikten (per dag)"
+      "bot_users": "Mensen die bots gebruikten (per dag)",
+      "accounts_deleted": "Verwijderde accounts"
     },
     "groupShare": "{{n}} · {{pct}}% van de enveloppen",
     "accounts": "Accounts",
@@ -266,7 +267,8 @@
       "tooEarly": "te vroeg",
       "partial": "onvolledig",
       "partialHint": "De week is nog niet compleet: {{x}} van de {{y}} accounts zijn oud genoeg om mee te tellen."
-    }
+    },
+    "deletedHead": "{{n}}, waarvan {{auto}} wegens inactiviteit"
   },
   "mod": {
     "subtitle": "Meldingen van gebruikers (alleen het gemelde nummer en de enveloppen die ze wilden doorsturen).",

@@ -157,7 +157,8 @@
       "bot_messages": "Mensajes enviados por bots",
       "bot_user_messages": "Mensajes escritos a bots",
       "bots_sending": "Bots que enviaron (por día)",
-      "bot_users": "Personas que usaron bots (por día)"
+      "bot_users": "Personas que usaron bots (por día)",
+      "accounts_deleted": "Cuentas eliminadas"
     },
     "groupShare": "{{n}} · {{pct}}% de los sobres",
     "accounts": "Cuentas",
@@ -266,7 +267,8 @@
       "tooEarly": "demasiado pronto",
       "partial": "parcial",
       "partialHint": "La semana aún no está completa: {{x}} de sus {{y}} cuentas tienen antigüedad suficiente para contar."
-    }
+    },
+    "deletedHead": "{{n}}, de ellas {{auto}} por inactividad"
   },
   "mod": {
     "subtitle": "Reportes enviados por los usuarios (solo el número reportado y los sobres que eligieron reenviar).",

@@ -157,7 +157,8 @@
       "bot_messages": "Pesan yang dikirim bot",
       "bot_user_messages": "Pesan yang ditulis ke bot",
       "bots_sending": "Bot yang mengirim (per hari)",
-      "bot_users": "Orang yang memakai bot (per hari)"
+      "bot_users": "Orang yang memakai bot (per hari)",
+      "accounts_deleted": "Akun dihapus"
     },
     "groupShare": "{{n}} · {{pct}}% dari amplop",
     "accounts": "Akun",
@@ -266,7 +267,8 @@
       "tooEarly": "terlalu dini",
       "partial": "sebagian",
       "partialHint": "Minggu ini belum lengkap: {{x}} dari {{y}} akunnya sudah cukup lama untuk dihitung."
-    }
+    },
+    "deletedHead": "{{n}}, {{auto}} di antaranya karena tidak aktif"
   },
   "mod": {
     "subtitle": "Laporan yang dikirim pengguna (hanya nomor yang dilaporkan dan amplop yang mereka pilih untuk diteruskan).",

@@ -157,7 +157,8 @@
       "bot_messages": "Wiadomości wysłane przez boty",
       "bot_user_messages": "Wiadomości napisane do botów",
       "bots_sending": "Boty, które wysyłały (dziennie)",
-      "bot_users": "Osoby korzystające z botów (dziennie)"
+      "bot_users": "Osoby korzystające z botów (dziennie)",
+      "accounts_deleted": "Usunięte konta"
     },
     "groupShare": "{{n}} · {{pct}}% kopert",
     "accounts": "Konta",
@@ -266,7 +267,8 @@
       "tooEarly": "za wcześnie",
       "partial": "niepełny",
       "partialHint": "Tydzień nie jest jeszcze pełny: {{x}} z jego {{y}} kont jest wystarczająco starych, by je liczyć."
-    }
+    },
+    "deletedHead": "{{n}}, w tym {{auto}} z powodu braku aktywności"
   },
   "mod": {
     "subtitle": "Zgłoszenia od użytkowników (tylko zgłoszony numer i koperty, które zdecydowali się przekazać).",

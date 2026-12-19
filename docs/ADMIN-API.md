@@ -189,9 +189,13 @@ zeros.
 {"days": [{"date": "2026-10-02", "registrations": 2, "new_devices": 3, "envelopes_sent": 140, "attachments_uploaded": 5,
            "calls_started": 12, "active_accounts": 21, "call_sessions": 19, "call_accounts": 6, "call_sessions_top": 7,
            "group_sends": 31, "group_envelopes": 88, "attachment_bytes": 7340032, "connections_peak": 14,
-           "bot_messages": 40, "bot_user_messages": 12, "bot_callbacks": 3, "bot_starts": 1, "bots_sending": 2, "bot_users": 5}]}
+           "bot_messages": 40, "bot_user_messages": 12, "bot_callbacks": 3, "bot_starts": 1, "bots_sending": 2, "bot_users": 5,
+           "accounts_deleted": 1, "accounts_deleted_inactive": 0}]}
 ```
 
+* `accounts_deleted`: accounts deleted that day, by their owner, by the operator or for
+  inactivity (`accounts_deleted_inactive` is that last part). Read from the numbers deleted
+  accounts leave behind, so past days are there too; an account restored since is not counted.
 * `calls_started`: call offers, one per call (the server sees neither answers nor durations).
   Most offers arrive by sealed sender, so the server does not know who placed them.
 * `active_accounts`: accounts that connected at least once that day.
