@@ -158,7 +158,8 @@
       "bot_user_messages": "বটকে লেখা বার্তা",
       "bots_sending": "যে বটগুলো পাঠিয়েছে (প্রতিদিন)",
       "bot_users": "যারা বট ব্যবহার করেছে (প্রতিদিন)",
-      "accounts_deleted": "মুছে ফেলা অ্যাকাউন্ট"
+      "accounts_deleted": "মুছে ফেলা অ্যাকাউন্ট",
+      "accounts_deleted_self": "মালিকের মুছে ফেলা অ্যাকাউন্ট"
     },
     "groupShare": "{{n}} · খামের {{pct}}%",
     "accounts": "অ্যাকাউন্ট",

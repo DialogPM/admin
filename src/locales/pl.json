@@ -158,7 +158,8 @@
       "bot_user_messages": "Wiadomości napisane do botów",
       "bots_sending": "Boty, które wysyłały (dziennie)",
       "bot_users": "Osoby korzystające z botów (dziennie)",
-      "accounts_deleted": "Usunięte konta"
+      "accounts_deleted": "Usunięte konta",
+      "accounts_deleted_self": "Konta usunięte przez właściciela"
     },
     "groupShare": "{{n}} · {{pct}}% kopert",
     "accounts": "Konta",

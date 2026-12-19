@@ -158,7 +158,8 @@
       "bot_user_messages": "ボット宛てに書かれたメッセージ",
       "bots_sending": "送信したボット（1 日あたり）",
       "bot_users": "ボットを使った人（1 日あたり）",
-      "accounts_deleted": "削除されたアカウント"
+      "accounts_deleted": "削除されたアカウント",
+      "accounts_deleted_self": "本人が削除したアカウント"
     },
     "groupShare": "{{n}} · エンベロープの {{pct}}%",
     "accounts": "アカウント",

@@ -158,7 +158,8 @@
       "bot_user_messages": "发给机器人的消息",
       "bots_sending": "发送过消息的机器人（每日）",
       "bot_users": "使用机器人的人数（每日）",
-      "accounts_deleted": "已删除的账号"
+      "accounts_deleted": "已删除的账号",
+      "accounts_deleted_self": "用户自行删除的账号"
     },
     "groupShare": "{{n}} · 占信封的 {{pct}}%",
     "accounts": "账户",

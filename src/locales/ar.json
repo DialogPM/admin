@@ -158,7 +158,8 @@
       "bot_user_messages": "الرسائل المكتوبة إلى البوتات",
       "bots_sending": "البوتات التي أرسلت (يوميًا)",
       "bot_users": "الأشخاص الذين استخدموا البوتات (يوميًا)",
-      "accounts_deleted": "الحسابات المحذوفة"
+      "accounts_deleted": "الحسابات المحذوفة",
+      "accounts_deleted_self": "حسابات حذفها أصحابها"
     },
     "groupShare": "{{n}} · {{pct}}% من المغلّفات",
     "accounts": "الحسابات",

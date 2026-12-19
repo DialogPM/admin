@@ -158,7 +158,8 @@
       "bot_user_messages": "Berichten aan bots",
       "bots_sending": "Bots die verzonden (per dag)",
       "bot_users": "Mensen die bots gebruikten (per dag)",
-      "accounts_deleted": "Verwijderde accounts"
+      "accounts_deleted": "Verwijderde accounts",
+      "accounts_deleted_self": "Accounts verwijderd door de eigenaar"
     },
     "groupShare": "{{n}} · {{pct}}% van de enveloppen",
     "accounts": "Accounts",

@@ -69,6 +69,8 @@ export interface StatsDay {
   accounts_deleted?: N;
   /** Of those, the ones deleted for inactivity. */
   accounts_deleted_inactive?: N;
+  /** Accounts their owner deleted from the app that day; counted from the server version that adds it. */
+  accounts_deleted_self?: N;
   new_devices: N;
   envelopes_sent: N;
   attachments_uploaded: N;

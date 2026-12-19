@@ -158,7 +158,8 @@
       "bot_user_messages": "बॉट को लिखे गए संदेश",
       "bots_sending": "संदेश भेजने वाले बॉट (प्रति दिन)",
       "bot_users": "बॉट इस्तेमाल करने वाले लोग (प्रति दिन)",
-      "accounts_deleted": "हटाए गए खाते"
+      "accounts_deleted": "हटाए गए खाते",
+      "accounts_deleted_self": "स्वामी द्वारा हटाए गए खाते"
     },
     "groupShare": "{{n}} · लिफ़ाफ़ों का {{pct}}%",
     "accounts": "खाते",

@@ -192,6 +192,7 @@ const days: StatsDay[] = Array.from({ length: 90 }, (_, i) => {
     registrations: Math.round(int(4, 22) * growth * wk),
     accounts_deleted: int(0, 5),
     accounts_deleted_inactive: i % 9 === 0 ? 1 : 0,
+    ...(i >= 80 ? { accounts_deleted_self: int(0, 3) } : {}),
     new_devices: Math.round(int(8, 35) * growth * wk),
     envelopes_sent: Math.round(int(9000, 16000) * growth * wk),
     attachments_uploaded: Math.round(int(300, 900) * growth * wk),

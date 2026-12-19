@@ -158,7 +158,8 @@
       "bot_user_messages": "Съобщения, написани до ботове",
       "bots_sending": "Ботове, които са изпращали (на ден)",
       "bot_users": "Хора, използвали ботове (на ден)",
-      "accounts_deleted": "Изтрити акаунти"
+      "accounts_deleted": "Изтрити акаунти",
+      "accounts_deleted_self": "Акаунти, изтрити от собственика"
     },
     "groupShare": "{{n}} · {{pct}}% от пликовете",
     "accounts": "Акаунти",

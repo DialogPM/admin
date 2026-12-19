@@ -158,7 +158,8 @@
       "bot_user_messages": "봇에게 쓴 메시지",
       "bots_sending": "메시지를 보낸 봇(일별)",
       "bot_users": "봇을 사용한 사람(일별)",
-      "accounts_deleted": "삭제된 계정"
+      "accounts_deleted": "삭제된 계정",
+      "accounts_deleted_self": "본인이 삭제한 계정"
     },
     "groupShare": "{{n}} · 봉투의 {{pct}}%",
     "accounts": "계정",

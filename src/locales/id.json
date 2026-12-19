@@ -158,7 +158,8 @@
       "bot_user_messages": "Pesan yang ditulis ke bot",
       "bots_sending": "Bot yang mengirim (per hari)",
       "bot_users": "Orang yang memakai bot (per hari)",
-      "accounts_deleted": "Akun dihapus"
+      "accounts_deleted": "Akun dihapus",
+      "accounts_deleted_self": "Akun dihapus oleh pemiliknya"
     },
     "groupShare": "{{n}} · {{pct}}% dari amplop",
     "accounts": "Akun",

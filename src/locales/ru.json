@@ -158,7 +158,8 @@
       "bot_user_messages": "Сообщения ботам",
       "bots_sending": "Боты, отправлявшие сообщения (за день)",
       "bot_users": "Пользователи ботов (за день)",
-      "accounts_deleted": "Удалённые аккаунты"
+      "accounts_deleted": "Удалённые аккаунты",
+      "accounts_deleted_self": "Аккаунты, удалённые владельцем"
     },
     "groupShare": "{{n}} · {{pct}}% конвертов",
     "accounts": "Аккаунты",

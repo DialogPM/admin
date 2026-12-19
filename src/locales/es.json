@@ -158,7 +158,8 @@
       "bot_user_messages": "Mensajes escritos a bots",
       "bots_sending": "Bots que enviaron (por día)",
       "bot_users": "Personas que usaron bots (por día)",
-      "accounts_deleted": "Cuentas eliminadas"
+      "accounts_deleted": "Cuentas eliminadas",
+      "accounts_deleted_self": "Cuentas eliminadas por su titular"
     },
     "groupShare": "{{n}} · {{pct}}% de los sobres",
     "accounts": "Cuentas",

@@ -158,7 +158,8 @@
       "bot_user_messages": "Boteille kirjoitetut viestit",
       "bots_sending": "Lähettäneet botit (päivässä)",
       "bot_users": "Botteja käyttäneet ihmiset (päivässä)",
-      "accounts_deleted": "Poistetut tilit"
+      "accounts_deleted": "Poistetut tilit",
+      "accounts_deleted_self": "Omistajan poistamat tilit"
     },
     "groupShare": "{{n}} · {{pct}} % kirjekuorista",
     "accounts": "Tilit",

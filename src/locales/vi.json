@@ -158,7 +158,8 @@
       "bot_user_messages": "Tin nhắn gửi tới bot",
       "bots_sending": "Bot đã gửi tin (mỗi ngày)",
       "bot_users": "Người đã dùng bot (mỗi ngày)",
-      "accounts_deleted": "Tài khoản đã xóa"
+      "accounts_deleted": "Tài khoản đã xóa",
+      "accounts_deleted_self": "Tài khoản do chủ sở hữu xóa"
     },
     "groupShare": "{{n}} · {{pct}}% số phong bì",
     "accounts": "Tài khoản",

@@ -158,7 +158,8 @@
       "bot_user_messages": "An Bots geschriebene Nachrichten",
       "bots_sending": "Sendende Bots (pro Tag)",
       "bot_users": "Personen, die Bots nutzten (pro Tag)",
-      "accounts_deleted": "Gelöschte Konten"
+      "accounts_deleted": "Gelöschte Konten",
+      "accounts_deleted_self": "Vom Inhaber gelöschte Konten"
     },
     "groupShare": "{{n}} · {{pct}} % der Umschläge",
     "accounts": "Konten",

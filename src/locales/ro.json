@@ -158,7 +158,8 @@
       "bot_user_messages": "Mesaje scrise boților",
       "bots_sending": "Boți care au trimis (pe zi)",
       "bot_users": "Oameni care au folosit boți (pe zi)",
-      "accounts_deleted": "Conturi șterse"
+      "accounts_deleted": "Conturi șterse",
+      "accounts_deleted_self": "Conturi șterse de utilizator"
     },
     "groupShare": "{{n}} · {{pct}}% din plicuri",
     "accounts": "Conturi",
