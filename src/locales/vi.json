@@ -756,6 +756,7 @@
     "members": "Thành viên",
     "created": "Ngày tạo",
     "lastJoin": "Tham gia gần nhất",
+    "lastMessage": "Tin nhắn gần nhất",
     "adminsCount": "{{n}} quản trị viên",
     "total": "{{n}} nhóm",
     "nameHidden": "Tên đã được mã hóa; đây là phần đầu của ID nhóm",

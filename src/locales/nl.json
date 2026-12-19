@@ -761,6 +761,7 @@
     "members": "Leden",
     "created": "Aangemaakt",
     "lastJoin": "Laatst toegetreden",
+    "lastMessage": "Laatste bericht",
     "adminsCount": "{{n}} beheerders",
     "total": "{{n}} groepen",
     "nameHidden": "De naam is versleuteld; dit is het begin van de groeps-ID",

@@ -354,7 +354,7 @@ characters), or a member's account number or username. 400 for a query that is n
      "creator_number": "1234567890123456", "creator_username": "ana",
      "public_name": "dialog_news", "invite_link": true, "invite_approval": false,
      "members": 7, "admins": 1, "last_joined_at": 1765400000000,
-     "join_requests": 0, "bans": 0,
+     "last_message_at": 1765412340000, "join_requests": 0, "bans": 0,
      "only_admins_send": true, "only_admins_edit": true,
      "disappearing_seconds": 0, "hide_members": false}
   ]
@@ -368,6 +368,12 @@ characters), or a member's account number or username. 400 for a query that is n
   with it needs an admin's approval. `join_requests`: requests waiting; `bans`: accounts
   removed and barred from coming back.
 * `last_joined_at`: when the newest of the current members joined, null for an empty group.
+* `last_message_at`: the minute (its start, in ms) a member last sent a message to the group,
+  null when none was sent since the server began recording it (a group stays null until its
+  first message after the update). Only the time is kept, never who sent it; it is written at
+  most once a minute per group. Typing indicators do not count; anything else a member's app
+  sends to the whole group (a reaction, an edit, a deletion) does, since the server cannot tell
+  it from a message.
 
 What is not here because the server cannot read it: the group's name, description and
 picture (end-to-end encrypted with the group's key) and every message. A call link is a group

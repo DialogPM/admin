@@ -756,6 +756,7 @@
     "members": "成员",
     "created": "创建时间",
     "lastJoin": "最近加入",
+    "lastMessage": "最近消息",
     "adminsCount": "{{n}} 名管理员",
     "total": "{{n}} 个群组",
     "nameHidden": "名称已加密；这是群组 ID 的开头",

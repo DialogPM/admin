@@ -761,6 +761,7 @@
     "members": "Jäsenet",
     "created": "Luotu",
     "lastJoin": "Viimeisin liittyminen",
+    "lastMessage": "Viimeisin viesti",
     "adminsCount": "{{n}} ylläpitäjää",
     "total": "{{n}} ryhmää",
     "nameHidden": "Nimi on salattu; tämä on ryhmän tunnuksen alku",

@@ -756,6 +756,7 @@
     "members": "Anggota",
     "created": "Dibuat",
     "lastJoin": "Bergabung terakhir",
+    "lastMessage": "Pesan terakhir",
     "adminsCount": "{{n}} admin",
     "total": "{{n}} grup",
     "nameHidden": "Nama terenkripsi; ini adalah awal ID grup",

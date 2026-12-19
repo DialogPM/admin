@@ -761,6 +761,7 @@
     "members": "Üyeler",
     "created": "Oluşturulma",
     "lastJoin": "Son katılım",
+    "lastMessage": "Son mesaj",
     "adminsCount": "{{n}} yönetici",
     "total": "{{n}} grup",
     "nameHidden": "Ad şifreli; bu, grup kimliğinin başlangıcıdır",

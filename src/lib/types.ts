@@ -390,6 +390,8 @@ export interface AdminGroup {
   members: number;
   admins: number;
   last_joined_at: number | null;
+  /** The minute a member last sent to the group; null if none since the server began recording it (or an older server). */
+  last_message_at: number | null;
   join_requests: number;
   bans: number;
   only_admins_send: boolean;

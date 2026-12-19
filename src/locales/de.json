@@ -761,6 +761,7 @@
     "members": "Mitglieder",
     "created": "Erstellt",
     "lastJoin": "Letzter Beitritt",
+    "lastMessage": "Letzte Nachricht",
     "adminsCount": "{{n}} Admins",
     "total": "{{n}} Gruppen",
     "nameHidden": "Der Name ist verschlüsselt; das ist der Anfang der Gruppen-ID",

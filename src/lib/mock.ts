@@ -459,6 +459,8 @@ const mockGroups: (AdminGroup & { member_list: AdminGroupMember[] })[] = Array.f
     members: member_list.length,
     admins: member_list.filter((m) => m.role === "admin").length,
     last_joined_at: Math.max(...member_list.map((m) => m.joined_at)),
+    // Some groups talk every day, some went quiet long ago, a few never carried a message.
+    last_message_at: i % 9 === 4 ? null : Math.floor(Math.max(created, Date.now() - (i % 3 === 0 ? int(1, 120) * 60_000 : int(2, 60) * 86_400_000)) / 60_000) * 60_000,
     join_requests: link && i % 3 === 0 ? int(0, 4) : 0,
     bans: i % 11 === 6 ? 2 : 0,
     only_admins_send: i === 6 || i % 17 === 5,

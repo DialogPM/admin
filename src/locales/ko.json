@@ -756,6 +756,7 @@
     "members": "멤버",
     "created": "생성일",
     "lastJoin": "최근 참여",
+    "lastMessage": "최근 메시지",
     "adminsCount": "관리자 {{n}}명",
     "total": "그룹 {{n}}개",
     "nameHidden": "이름은 암호화되어 있습니다. 그룹 ID의 앞부분입니다",

@@ -761,6 +761,7 @@
     "members": "সদস্য",
     "created": "তৈরি",
     "lastJoin": "শেষ যোগদান",
+    "lastMessage": "শেষ বার্তা",
     "adminsCount": "{{n}} জন অ্যাডমিন",
     "total": "{{n}}টি গ্রুপ",
     "nameHidden": "নামটি এনক্রিপ্টেড; এটি গ্রুপ ID-র শুরু",

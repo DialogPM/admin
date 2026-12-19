@@ -57,8 +57,8 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-        CFBundleShortVersionString: 0.2.8
-        CFBundleVersion: "0.2.8"
+        CFBundleShortVersionString: 0.2.9
+        CFBundleVersion: "0.2.9"
         NSFaceIDUsageDescription: Face ID unlocks your admin key without typing the password.
         NSCameraUsageDescription: The camera reads the code that brings your admin key from another device.
     entitlements:

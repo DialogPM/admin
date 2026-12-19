@@ -766,6 +766,7 @@
     "members": "Membri",
     "created": "Creat",
     "lastJoin": "Ultima intrare",
+    "lastMessage": "Ultimul mesaj",
     "adminsCount": "{{n}} admini",
     "total": "{{n}} grupuri",
     "nameHidden": "Numele este criptat; acesta este începutul ID-ului grupului",

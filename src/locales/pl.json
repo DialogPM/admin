@@ -771,6 +771,7 @@
     "members": "Członkowie",
     "created": "Utworzono",
     "lastJoin": "Ostatnie dołączenie",
+    "lastMessage": "Ostatnia wiadomość",
     "adminsCount": "Adminów: {{n}}",
     "total": "Grup: {{n}}",
     "nameHidden": "Nazwa jest zaszyfrowana; to początek ID grupy",

@@ -761,6 +761,7 @@
     "members": "Membres",
     "created": "Créé",
     "lastJoin": "Dernière arrivée",
+    "lastMessage": "Dernier message",
     "adminsCount": "{{n}} admins",
     "total": "{{n}} groupes",
     "nameHidden": "Le nom est chiffré ; voici le début de l'identifiant du groupe",

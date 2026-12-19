@@ -756,6 +756,7 @@
     "members": "メンバー",
     "created": "作成日",
     "lastJoin": "最終参加",
+    "lastMessage": "最終メッセージ",
     "adminsCount": "管理者 {{n}} 人",
     "total": "{{n}} グループ",
     "nameHidden": "名前は暗号化されています。これはグループ ID の先頭です",

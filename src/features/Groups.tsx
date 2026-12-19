@@ -1,6 +1,7 @@
 // Groups (docs/ADMIN-API.md): what the server holds about each classic group. Who created it,
-// who is in it, its rules, its invite link and its public @name if it has one. Never its name,
-// description or picture: those are end-to-end encrypted with the group's key.
+// who is in it, its rules, its invite link, its public @name if it has one and the minute it
+// last carried a message (to tell live groups from abandoned ones). Never its name,
+// description, picture, messages or who sent them: the server cannot read or does not keep them.
 import { Anchor, Badge, Drawer, Group, Pagination, SegmentedControl, Table, Text, TextInput, Tooltip } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { useState } from "react";
@@ -20,8 +21,9 @@ type Filter = (typeof FILTERS)[number];
 /** The admin API gives times as unix milliseconds. */
 const isoOf = (ms: number) => new Date(ms).toISOString();
 
-function When({ ms }: { ms: number | null }) {
-  if (ms === null) return <span>—</span>;
+function When({ ms }: { ms: number | null | undefined }) {
+  // Undefined: a server older than the field.
+  if (ms == null) return <span>—</span>;
   return (
     <Tooltip label={fmtDateTime(isoOf(ms))}>
       <span>{fmtRelative(isoOf(ms))}</span>
@@ -157,6 +159,7 @@ export function Groups() {
                 <Table.Th ta="end">{t("groups.members")}</Table.Th>
                 <Table.Th>{t("groups.created")}</Table.Th>
                 <Table.Th>{t("groups.lastJoin")}</Table.Th>
+                <Table.Th>{t("groups.lastMessage")}</Table.Th>
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
@@ -179,6 +182,9 @@ export function Groups() {
                   </Table.Td>
                   <Table.Td>
                     <When ms={g.last_joined_at} />
+                  </Table.Td>
+                  <Table.Td>
+                    <When ms={g.last_message_at} />
                   </Table.Td>
                 </Table.Tr>
               ))}
@@ -232,6 +238,7 @@ function GroupDetail({ id, onClose }: { id: string; onClose: () => void }) {
           <Creator g={g} />
         </Row>
         <Row label={t("groups.created")}>{fmtDateTime(isoOf(g.created_at))}</Row>
+        <Row label={t("groups.lastMessage")}>{g.last_message_at == null ? "—" : fmtDateTime(isoOf(g.last_message_at))}</Row>
         <Row label={t("groups.members")}>
           {fmtNum(g.members)} · {t("groups.adminsCount", { n: fmtNum(g.admins) })}
         </Row>
