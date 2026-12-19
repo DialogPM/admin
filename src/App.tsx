@@ -6,6 +6,7 @@ import { Icon, type IconName } from "./components/Icon";
 import { AccountDrawer, Accounts } from "./features/Accounts";
 import { Attachments } from "./features/Attachments";
 import { AppSettings } from "./features/AppSettings";
+import { Groups } from "./features/Groups";
 import { Dashboard } from "./features/Dashboard";
 import { SetupScreen, UnlockScreen } from "./features/Gate";
 import { Moderation } from "./features/Moderation";
@@ -24,6 +25,7 @@ const NAV: { page: Page; icon: IconName }[] = [
   { page: "dashboard", icon: "dashboard" },
   { page: "moderation", icon: "flag" },
   { page: "accounts", icon: "users" },
+  { page: "groups", icon: "group" },
   { page: "attachments", icon: "file" },
   { page: "usernames", icon: "ban" },
   { page: "bots", icon: "bot" },
@@ -146,6 +148,7 @@ function Shell() {
           {page === "accounts" && <Accounts />}
           {page === "attachments" && <Attachments />}
           {page === "usernames" && <Usernames />}
+          {page === "groups" && <Groups />}
           {page === "bots" && <Bots />}
           {page === "notices" && <Notices />}
           {page === "server" && <ServerSettings />}

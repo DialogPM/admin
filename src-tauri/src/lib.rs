@@ -71,6 +71,8 @@ pub struct Status {
     touch_id_available: bool,
     /// The admin turned "unlock with Touch ID" on for the key of this computer.
     touch_id_enabled: bool,
+    /// What that unlock reads here: "touch" (a fingerprint), "face" (Face ID) or "".
+    biometry: &'static str,
 }
 
 #[derive(Serialize)]
@@ -200,6 +202,7 @@ fn admin_status(state: State<'_, AdminState>) -> CmdResult<Status> {
         has_key: file.is_some(),
         unlocked: inner.key.is_some(),
         touch_id_available,
+        biometry: if touch_id_available { quick::biometry() } else { "" },
         touch_id_enabled: touch_id_available && public_key.is_some() && inner.touch_id.as_ref().map(|t| &t.public_key) == public_key.as_ref(),
         public_key,
         server_url: inner.server_url.clone(),

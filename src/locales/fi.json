@@ -27,7 +27,8 @@
     "logs": "Lokit",
     "settings": "Asetukset",
     "bots": "Botit",
-    "attachments": "Liitteet"
+    "attachments": "Liitteet",
+    "groups": "Ryhmät"
   },
   "gate": {
     "tagline": "Dialog-palvelimesi ylläpitopaneeli",
@@ -91,7 +92,9 @@
     "keyFingerprint": "Avain",
     "touchId": "Avaa Touch ID:llä",
     "remember": "Muista tällä Macilla ja avaa Touch ID:llä",
-    "touchIdReason": "avata ylläpitoavaimen"
+    "touchIdReason": "avata ylläpitoavaimen",
+    "faceId": "Avaa Face ID:llä",
+    "rememberFace": "Muista tällä laitteella ja avaa Face ID:llä"
   },
   "password": {
     "strength": "Vahvuus",
@@ -129,7 +132,9 @@
     "touch_id_changed": "Tämän Macin sormenjäljet ovat muuttuneet, joten Touch ID poistettiin käytöstä. Anna salasana.",
     "touch_id_missing": "Avain ei ole enää Avainnipussa. Anna salasana.",
     "touch_id_unsupported": "Touch ID ei ole käytettävissä tässä tietokoneessa.",
-    "invalid_key_code": "Tämä ei ole Dialog Admin -avainkoodi."
+    "invalid_key_code": "Tämä ei ole Dialog Admin -avainkoodi.",
+    "face_id_failed": "Face ID ei tunnistanut sinua. Anna salasana.",
+    "face_id_changed": "Tämän laitteen Face ID on muuttunut, joten se poistettiin käytöstä. Anna salasana."
   },
   "privacy": {
     "notice": "Palvelin ei säilytä viestien sisältöä, sosiaalista verkostoa eikä IP-osoitteita; tämä paneeli näyttää vain käyttötietoja."
@@ -451,7 +456,13 @@
     "totalFiltered_other": "{{count}} tiliä vastaa suodatinta",
     "filterUnsupported": "Palvelin ei vielä tunne näitä suodattimia (vanhempi versio): alla olevaa luetteloa ei ole suodatettu.",
     "aliases": "Aliakset",
-    "noAliases": "Ei aliaksia"
+    "noAliases": "Ei aliaksia",
+    "view": {
+      "label": "Näkymä",
+      "table": "Taulukko",
+      "cards": "Kortit",
+      "grid": "Ruudukko"
+    }
   },
   "srv": {
     "subtitle": "Ajonaikaiset asetukset. Muutokset tulevat voimaan heti, ilman uudelleenkäynnistystä.",
@@ -591,7 +602,11 @@
     "filter": "Suodata (kohde tai viesti)…",
     "auto": "Automaattinen päivitys",
     "none": "Ei lokimerkintöjä",
-    "noMatch": "Mikään merkintä ei vastaa suodatinta"
+    "noMatch": "Mikään merkintä ei vastaa suodatinta",
+    "clear": "Tyhjennä",
+    "clearedSince": "Näytetään vain merkinnät ajan {{time}} jälkeen.",
+    "showAll": "Näytä kaikki",
+    "noneSince": "Ei mitään uutta luettelon tyhjentämisen jälkeen"
   },
   "app": {
     "subtitle": "Tämä tietokone: palvelin, ylläpitoavain, ulkoasu.",
@@ -626,7 +641,8 @@
     "newAccountSound": "Ääni uudesta tilistä",
     "newAccountSoundHint": "Kaksoispiippaus aina, kun joku rekisteröityy. Toimii niin kauan kuin tämä paneeli on auki ja avattuna.",
     "newAccountSoundTest": "Toista",
-    "newAccountToast": "Uusia tilejä: {{n}}"
+    "newAccountToast": "Uusia tilejä: {{n}}",
+    "faceIdHint": "Ylläpitoavain säilytetään myös tämän laitteen Avainnipussa, ja se aukeaa Face ID:llä. Salasana toimii edelleen."
   },
   "bots": {
     "subtitle": "Tilien luomat botit. Poista käytöstä tai poista ne, jotka esiintyvät palveluna tai lähettävät pyytämätöntä sisältöä.",
@@ -703,5 +719,45 @@
       "unfinished": "Keskeneräinen"
     },
     "note": "Palvelin tietää vain, kuka tiedoston latasi, sen tyypin (viesti tai profiilikuva), koon ja päivämäärät. Se ei tiedä tiedoston nimeä, tiedostomuotoa, kenelle se lähetettiin tai mitä se sisältää: tiedostot salataan laitteella. Niitä ei voi ladata tai poistaa täältä."
+  },
+  "groups": {
+    "subtitle": "Kaikki ryhmät sekä se, mitä palvelin niistä tietää: kuka ne loi, ketkä niissä ovat ja mitkä säännöt niillä on. Ryhmien nimet on salattu päästä päähän, eivätkä ne koskaan pääse palvelimelle.",
+    "search": "Hae julkisella @nimellä, jäsenen numerolla tai @käyttäjänimellä tai ryhmän tunnuksella",
+    "empty": "Kukaan ei ole vielä luonut ryhmää.",
+    "noMatch": "Mikään ryhmä ei täsmää.",
+    "oldServer": "Tämä palvelin ei vielä listaa ryhmiä. Päivitä palvelin nähdäksesi ne.",
+    "filter": {
+      "all": "Kaikki",
+      "public": "Julkiset",
+      "link": "Linkillä"
+    },
+    "group": "Ryhmä",
+    "creator": "Luoja",
+    "members": "Jäsenet",
+    "created": "Luotu",
+    "lastJoin": "Viimeisin liittyminen",
+    "adminsCount": "{{n}} ylläpitäjää",
+    "total": "{{n}} ryhmää",
+    "nameHidden": "Nimi on salattu; tämä on ryhmän tunnuksen alku",
+    "public": "Julkinen",
+    "link": "Kutsulinkki",
+    "approval": "Hyväksyntä",
+    "adminsSend": "Vain ylläpitäjät kirjoittavat",
+    "adminsEdit": "Vain ylläpitäjät muokkaavat ryhmää",
+    "hideMembers": "Jäsenet piilossa toisiltaan",
+    "disappearing": "Katoavat viestit",
+    "creatorGone": "Tili poistettu",
+    "note": "Ei näytetä, koska palvelin ei voi lukea niitä: ryhmän nimi, kuvaus, kuva ja viestit. Puhelulinkkikin on ryhmä ja näyttää tässä samalta. Yksityisiä (v2) ryhmiä ei luetella.",
+    "detail": "Ryhmä",
+    "id": "Ryhmän tunnus",
+    "inviteLink": "Kutsulinkki",
+    "linkOpen": "Päällä, kuka tahansa linkin saanut liittyy",
+    "linkApproval": "Päällä, ylläpitäjä hyväksyy jokaisen pyynnön",
+    "requests": "Odottavat pyynnöt",
+    "bans": "Poistetut ja estetyt",
+    "memberList": "Jäsenet",
+    "noMembers": "Ei jäseniä.",
+    "admin": "Ylläpitäjä",
+    "banned": "Estetty"
   }
 }

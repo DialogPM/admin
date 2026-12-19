@@ -27,7 +27,8 @@
     "logs": "Logs",
     "settings": "Settings",
     "bots": "Bots",
-    "attachments": "Attachments"
+    "attachments": "Attachments",
+    "groups": "Groups"
   },
   "gate": {
     "tagline": "Operator panel for your Dialog server",
@@ -91,7 +92,9 @@
     "keyFingerprint": "Key",
     "touchId": "Unlock with Touch ID",
     "remember": "Remember on this Mac and unlock with Touch ID",
-    "touchIdReason": "unlock the admin key"
+    "touchIdReason": "unlock the admin key",
+    "faceId": "Unlock with Face ID",
+    "rememberFace": "Remember on this device and unlock with Face ID"
   },
   "password": {
     "strength": "Strength",
@@ -129,7 +132,9 @@
     "touch_id_changed": "The fingerprints on this Mac changed, so Touch ID was turned off. Enter the password.",
     "touch_id_missing": "The key is no longer in the Keychain. Enter the password.",
     "touch_id_unsupported": "Touch ID is not available on this computer.",
-    "invalid_key_code": "This is not a Dialog Admin key code."
+    "invalid_key_code": "This is not a Dialog Admin key code.",
+    "face_id_failed": "Face ID did not recognise you. Enter the password.",
+    "face_id_changed": "Face ID on this device changed, so it was turned off. Enter the password."
   },
   "privacy": {
     "notice": "The server holds no message content, social graph or IP addresses; this panel shows only operational data."
@@ -451,7 +456,13 @@
     "totalFiltered_other": "{{count}} accounts match the filter",
     "filterUnsupported": "The server does not know these filters yet (an older version): the list below is not filtered.",
     "aliases": "Aliases",
-    "noAliases": "No aliases"
+    "noAliases": "No aliases",
+    "view": {
+      "label": "Display",
+      "table": "Table",
+      "cards": "Cards",
+      "grid": "Grid"
+    }
   },
   "srv": {
     "subtitle": "Runtime settings. Changes apply immediately, without a restart.",
@@ -591,7 +602,11 @@
     "filter": "Filter (target or message)…",
     "auto": "Auto-refresh",
     "none": "No log entries",
-    "noMatch": "No entry matches the filter"
+    "noMatch": "No entry matches the filter",
+    "clear": "Clear",
+    "clearedSince": "Showing only entries after {{time}}.",
+    "showAll": "Show all",
+    "noneSince": "Nothing new since the list was cleared"
   },
   "app": {
     "subtitle": "This computer: server, admin key, appearance.",
@@ -626,7 +641,8 @@
     "newAccountSound": "Sound for a new account",
     "newAccountSoundHint": "A double beep each time someone registers. It works while this panel is open and unlocked.",
     "newAccountSoundTest": "Play",
-    "newAccountToast": "New accounts: {{n}}"
+    "newAccountToast": "New accounts: {{n}}",
+    "faceIdHint": "The admin key is also kept in the Keychain of this device and opens with Face ID. The password still works."
   },
   "bots": {
     "subtitle": "Bots created by accounts. Switch off or delete the ones that pass for the service or send what nobody asked for.",
@@ -703,5 +719,45 @@
       "unfinished": "Unfinished"
     },
     "note": "The server only knows who uploaded a file, its kind (message or profile picture), its size and the dates. It does not know the file's name, what kind of file it is, who it was sent to or what it contains: files are encrypted on the device. They cannot be downloaded or deleted from here."
+  },
+  "groups": {
+    "subtitle": "Every group, with what the server holds about it: who created it, who is in it and its rules. Group names are end-to-end encrypted and never reach the server.",
+    "search": "Search by @public name, member number or @username, or group ID",
+    "empty": "Nobody has created a group yet.",
+    "noMatch": "No group matches.",
+    "oldServer": "This server does not list groups yet. Update the server to see them.",
+    "filter": {
+      "all": "All",
+      "public": "Public",
+      "link": "With a link"
+    },
+    "group": "Group",
+    "creator": "Created by",
+    "members": "Members",
+    "created": "Created",
+    "lastJoin": "Last join",
+    "adminsCount": "{{n}} admins",
+    "total": "{{n}} groups",
+    "nameHidden": "The name is encrypted; this is the start of the group's ID",
+    "public": "Public",
+    "link": "Invite link",
+    "approval": "Approval",
+    "adminsSend": "Only admins write",
+    "adminsEdit": "Only admins edit the group",
+    "hideMembers": "Members hidden from each other",
+    "disappearing": "Disappearing messages",
+    "creatorGone": "Account deleted",
+    "note": "Not shown, because the server cannot read them: the group's name, description, picture and messages. A call link is a group too and looks the same here. Private (v2) groups are not listed.",
+    "detail": "Group",
+    "id": "Group ID",
+    "inviteLink": "Invite link",
+    "linkOpen": "On, anyone with the link joins",
+    "linkApproval": "On, an admin approves each request",
+    "requests": "Requests waiting",
+    "bans": "Removed and blocked",
+    "memberList": "Members",
+    "noMembers": "No members.",
+    "admin": "Admin",
+    "banned": "Banned"
   }
 }

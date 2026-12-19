@@ -1,5 +1,6 @@
 // First run (create the key) and later runs (unlock it with the password).
 import { Alert, Button, Checkbox, PasswordInput, Stack, Text } from "@mantine/core";
+import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -166,6 +167,7 @@ export function UnlockScreen() {
   const [remember, setRemember] = useState(false);
   const [touchBusy, setTouchBusy] = useState(false);
   const touchId = status?.touch_id_enabled ?? false;
+  const face = status?.biometry === "face";
 
   /** Saves the server typed on this screen, if it is another one. False when it was refused. */
   const applyServer = async () => {
@@ -221,6 +223,28 @@ export function UnlockScreen() {
     }
   };
 
+  // A key whose password is lost, or one made here before the real one was brought from another
+  // device, can only be replaced: deleting it leads back to the first screen.
+  const reset = () =>
+    modals.openConfirmModal({
+      title: t("app.resetTitle"),
+      children: (
+        <Stack gap="xs">
+          <Text size="sm">{t("app.resetBody")}</Text>
+          <Text size="sm" c="red" fw={600}>
+            {t("app.resetWarn")}
+          </Text>
+        </Stack>
+      ),
+      labels: { confirm: t("app.resetConfirm"), cancel: t("common.cancel") },
+      confirmProps: { color: "red" },
+      onConfirm: () =>
+        void backend
+          .resetKey()
+          .then(() => refresh())
+          .catch((err: unknown) => setError(localError(t, err))),
+    });
+
   return (
     <Shell>
       <form onSubmit={(e) => void submit(e)}>
@@ -241,7 +265,7 @@ export function UnlockScreen() {
               leftSection={<Icon name="fingerprint" size={18} />}
               onClick={() => void withTouchId()}
             >
-              {t("unlock.touchId")}
+              {t(face ? "unlock.faceId" : "unlock.touchId")}
             </Button>
           )}
           <PasswordInput
@@ -253,7 +277,7 @@ export function UnlockScreen() {
             autoComplete="current-password"
           />
           {!touchId && status?.touch_id_available && (
-            <Checkbox label={t("unlock.remember")} checked={remember} onChange={(e) => setRemember(e.currentTarget.checked)} />
+            <Checkbox label={t(face ? "unlock.rememberFace" : "unlock.remember")} checked={remember} onChange={(e) => setRemember(e.currentTarget.checked)} />
           )}
           <Button
             type="submit"
@@ -275,6 +299,9 @@ export function UnlockScreen() {
               {t("unlock.keyFingerprint")}: {status.public_key.slice(0, 16)}…
             </Text>
           )}
+          <Button variant="subtle" color="red" size="xs" disabled={busy || touchBusy} leftSection={<Icon name="trash" size={14} />} onClick={reset}>
+            {t("app.resetKey")}
+          </Button>
         </Stack>
       </form>
     </Shell>

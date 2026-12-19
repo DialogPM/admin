@@ -17,7 +17,7 @@ import type {
   Retention,
   SecurityStats,
   ServerSettings,
-  StatsDay, AdminBot } from "./types";
+  StatsDay, AdminBot, AdminGroup, AdminGroupMember } from "./types";
 
 const LS = "dialog-admin-mock";
 
@@ -401,6 +401,40 @@ function summary(a: MockAccount): AccountSummary {
   };
 }
 
+/** Classic groups as the server holds them: no names, only the public @name of a few. */
+const PUBLIC_GROUPS: Record<number, string> = { 1: "dialog_romania", 6: "anunturi_bloc", 13: "linux_ro" };
+const groupUuid = (i: number) => `${(0x7a3c0000 + i * 7919).toString(16)}-4b1e-4c6d-9a${(16 + i).toString(16)}-0f3e5d7c9b1a`;
+const mockGroups: (AdminGroup & { member_list: AdminGroupMember[] })[] = Array.from({ length: 64 }, (_, i) => {
+  const created = Date.now() - (i * 3 + 1) * 86_400_000 - int(0, 80_000_000);
+  const size = i in PUBLIC_GROUPS ? int(20, 46) : [1, 1, 2, 3, 3, 5, 7, 12][i % 8];
+  const first = (i * 5) % accounts.length;
+  const member_list: AdminGroupMember[] = Array.from({ length: Math.min(size, accounts.length) }, (_, k) => {
+    const a = accounts[(first + k) % accounts.length];
+    return { account_id: a.id, number: a.number ?? "", username: a.username ?? null, role: k === 0 || k === 4 ? "admin" : "member", joined_at: Math.min(Date.now() - 60_000, created + k * int(1, 9) * 3_600_000), banned_at: null };
+  });
+  const link = i in PUBLIC_GROUPS || i % 4 === 2;
+  return {
+    id: groupUuid(i),
+    created_at: created,
+    created_by: member_list[0].account_id,
+    creator_number: i === 9 ? null : member_list[0].number,
+    creator_username: i === 9 ? null : member_list[0].username,
+    public_name: PUBLIC_GROUPS[i] ?? null,
+    invite_link: link,
+    invite_approval: link && i % 3 === 0,
+    members: member_list.length,
+    admins: member_list.filter((m) => m.role === "admin").length,
+    last_joined_at: Math.max(...member_list.map((m) => m.joined_at)),
+    join_requests: link && i % 3 === 0 ? int(0, 4) : 0,
+    bans: i % 11 === 6 ? 2 : 0,
+    only_admins_send: i === 6 || i % 17 === 5,
+    only_admins_edit: i % 5 === 1,
+    disappearing_seconds: i % 7 === 3 ? 7 * 86_400 : 0,
+    hide_members: i === 1,
+    member_list,
+  };
+});
+
 const bots: AdminBot[] = [
   { id: "bot-1", username: "alerte_server_bot", name: "Alerte server", about: "Îți scrie când un server nu răspunde sau rămâne fără spațiu.", owner_account_id: accounts[3].id, owner_number: accounts[3].number ?? "", created_at: Date.now() - 20 * 86_400_000, disabled_at: null, subscribers: 14, pending_updates: 0 },
   { id: "bot-2", username: "meteo_bot", name: "Meteo", about: "Prognoza zilei și avertizări de vreme rea.", owner_account_id: accounts[7].id, owner_number: accounts[7].number ?? "", created_at: Date.now() - 90 * 86_400_000, disabled_at: null, subscribers: 1280, pending_updates: 3 },
@@ -517,6 +551,23 @@ function route(method: Method, path: string, body: unknown): RawResponse {
         registrations: Math.round(sum("registrations") * s),
       })),
     });
+  }
+  if (method === "GET" && p === "/groups/list") {
+    const needle = (q.get("query") ?? "").trim().replace(/^@/, "").toLowerCase();
+    const filter = q.get("filter") ?? "all";
+    const all = mockGroups.filter(
+      (g) =>
+        (filter === "all" || (filter === "public" ? !!g.public_name : g.invite_link)) &&
+        (!needle || !!g.public_name?.includes(needle) || g.id.startsWith(needle) || g.member_list.some((x) => x.number === needle || x.username === needle)),
+    );
+    const offset = Number(q.get("offset") ?? 0);
+    const items = all.slice(offset, offset + Number(q.get("limit") ?? 50)).map(({ member_list: _members, ...g }) => g);
+    return ok({ total: all.length, items });
+  }
+  const gm = p.match(/^\/groups\/([0-9a-f-]{36})$/);
+  if (method === "GET" && gm) {
+    const g = mockGroups.find((x) => x.id === gm[1]);
+    return g ? ok(g) : err(404, "not_found", "no such group");
   }
   if (method === "GET" && p === "/groups") {
     const n = num("days", 30);

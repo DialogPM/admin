@@ -327,9 +327,53 @@ deleted account leaves the counts). What the server holds for this is the device
 
 Counts only, computed at each request from the creation time and the member rows of the group
 tables. No group id, name (the server has none it can read), member, creator or membership of
-an account is read or returned, and nothing new is stored. There is no history: a group
+an account is read or returned by this endpoint (the list below names creators and members), and nothing new is stored. There is no history: a group
 deleted since (its last member left, or its account was deleted) leaves every number, the past
 days of `series` included.
+
+
+### GET /v1/admin/groups/list?query=&filter=all&limit=50&offset=0
+
+The classic (v1) groups, newest first, with what the server holds about each. `filter`: `all`
+(default), `public` (groups with a public name) or `link` (groups with an invite link). `limit`
+1..100 (default 50), `offset` from 0. `query` (at most 64 characters) keeps the groups that
+match any of: part of a public name (`@` optional), the start of a group id (4 or more
+characters), or a member's account number or username. 400 for a query that is none of these.
+
+```json
+{
+  "total": 32,
+  "items": [
+    {"id": "…", "created_at": 1765000000000, "created_by": "…",
+     "creator_number": "1234567890123456", "creator_username": "ana",
+     "public_name": "dialog_news", "invite_link": true, "invite_approval": false,
+     "members": 7, "admins": 1, "last_joined_at": 1765400000000,
+     "join_requests": 0, "bans": 0,
+     "only_admins_send": true, "only_admins_edit": true,
+     "disappearing_seconds": 0, "hide_members": false}
+  ]
+}
+```
+
+* `creator_number`, `creator_username`: null once the creator's account is deleted.
+* `public_name`: the name the admins published the group under (`PUT /v1/groups/{id}/public`),
+  null for a group that is not public.
+* `invite_link`: whether the group has an invite link now; `invite_approval`: whether joining
+  with it needs an admin's approval. `join_requests`: requests waiting; `bans`: accounts
+  removed and barred from coming back.
+* `last_joined_at`: when the newest of the current members joined, null for an empty group.
+
+What is not here because the server cannot read it: the group's name, description and
+picture (end-to-end encrypted with the group's key) and every message. A call link is a group
+with an invite link and cannot be told apart. Private (v2) groups are not listed: the server
+holds their members only as ciphertexts.
+
+### GET /v1/admin/groups/{id}
+
+One group: the fields of the list, plus `member_list`, the members oldest first (at most
+1000), each `{"account_id", "number", "username", "role": "admin"|"member", "joined_at",
+"banned_at"}`. 400 for a malformed id, 404 for an unknown group. This is the one place of the
+admin API that names the members of a group; the account detail still returns no groups.
 
 ### GET /v1/admin/attachments/summary?days=30
 

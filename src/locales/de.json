@@ -27,7 +27,8 @@
     "logs": "Protokolle",
     "settings": "Einstellungen",
     "bots": "Bots",
-    "attachments": "Anhänge"
+    "attachments": "Anhänge",
+    "groups": "Gruppen"
   },
   "gate": {
     "tagline": "Betreiberkonsole für Ihren Dialog-Server",
@@ -91,7 +92,9 @@
     "keyFingerprint": "Schlüssel",
     "touchId": "Mit Touch ID entsperren",
     "remember": "Auf diesem Mac merken und mit Touch ID entsperren",
-    "touchIdReason": "den Admin-Schlüssel entsperren"
+    "touchIdReason": "den Admin-Schlüssel entsperren",
+    "faceId": "Mit Face ID entsperren",
+    "rememberFace": "Auf diesem Gerät merken und mit Face ID entsperren"
   },
   "password": {
     "strength": "Stärke",
@@ -129,7 +132,9 @@
     "touch_id_changed": "Die Fingerabdrücke auf diesem Mac haben sich geändert, deshalb wurde Touch ID ausgeschaltet. Geben Sie das Passwort ein.",
     "touch_id_missing": "Der Schlüssel ist nicht mehr im Schlüsselbund. Geben Sie das Passwort ein.",
     "touch_id_unsupported": "Touch ID ist auf diesem Computer nicht verfügbar.",
-    "invalid_key_code": "Das ist kein Dialog-Admin-Schlüsselcode."
+    "invalid_key_code": "Das ist kein Dialog-Admin-Schlüsselcode.",
+    "face_id_failed": "Face ID hat Sie nicht erkannt. Geben Sie das Passwort ein.",
+    "face_id_changed": "Face ID auf diesem Gerät hat sich geändert, deshalb wurde es ausgeschaltet. Geben Sie das Passwort ein."
   },
   "privacy": {
     "notice": "Der Server speichert keine Nachrichteninhalte, keinen sozialen Graphen und keine IP-Adressen; dieses Panel zeigt nur Betriebsdaten."
@@ -451,7 +456,13 @@
     "totalFiltered_other": "{{count}} Konten entsprechen dem Filter",
     "filterUnsupported": "Der Server kennt diese Filter noch nicht (ältere Version): Die Liste unten ist nicht gefiltert.",
     "aliases": "Aliasse",
-    "noAliases": "Keine Aliasse"
+    "noAliases": "Keine Aliasse",
+    "view": {
+      "label": "Ansicht",
+      "table": "Tabelle",
+      "cards": "Karten",
+      "grid": "Raster"
+    }
   },
   "srv": {
     "subtitle": "Laufzeiteinstellungen. Änderungen gelten sofort, ohne Neustart.",
@@ -591,7 +602,11 @@
     "filter": "Filter (Ziel oder Meldung)…",
     "auto": "Automatisch aktualisieren",
     "none": "Keine Protokolleinträge",
-    "noMatch": "Kein Eintrag entspricht dem Filter"
+    "noMatch": "Kein Eintrag entspricht dem Filter",
+    "clear": "Leeren",
+    "clearedSince": "Es werden nur Einträge nach {{time}} angezeigt.",
+    "showAll": "Alle anzeigen",
+    "noneSince": "Nichts Neues, seit die Liste geleert wurde"
   },
   "app": {
     "subtitle": "Dieser Computer: Server, Admin-Schlüssel, Darstellung.",
@@ -626,7 +641,8 @@
     "newAccountSound": "Ton bei neuem Konto",
     "newAccountSoundHint": "Ein Doppelpiepton, sobald sich jemand registriert. Funktioniert, solange dieses Panel geöffnet und entsperrt ist.",
     "newAccountSoundTest": "Abspielen",
-    "newAccountToast": "Neue Konten: {{n}}"
+    "newAccountToast": "Neue Konten: {{n}}",
+    "faceIdHint": "Der Admin-Schlüssel liegt zusätzlich im Schlüsselbund dieses Geräts und lässt sich mit Face ID öffnen. Das Passwort funktioniert weiterhin."
   },
   "bots": {
     "subtitle": "Von Konten erstellte Bots. Schalten Sie diejenigen ab oder löschen Sie sie, die sich als der Dienst ausgeben oder Unerwünschtes senden.",
@@ -703,5 +719,45 @@
       "unfinished": "Unvollständig"
     },
     "note": "Der Server kennt nur, wer eine Datei hochgeladen hat, ihre Art (Nachricht oder Profilbild), ihre Größe und die Daten. Er kennt weder den Dateinamen noch den Dateityp, den Empfänger oder den Inhalt: Dateien werden auf dem Gerät verschlüsselt. Sie können hier weder heruntergeladen noch gelöscht werden."
+  },
+  "groups": {
+    "subtitle": "Jede Gruppe mit dem, was der Server über sie weiß: wer sie erstellt hat, wer darin ist und welche Regeln gelten. Gruppennamen sind Ende-zu-Ende-verschlüsselt und erreichen den Server nie.",
+    "search": "Suche nach @öffentlichem Namen, Mitgliedsnummer oder @Benutzername oder nach Gruppen-ID",
+    "empty": "Noch niemand hat eine Gruppe erstellt.",
+    "noMatch": "Keine Gruppe passt.",
+    "oldServer": "Dieser Server listet noch keine Gruppen auf. Aktualisieren Sie den Server, um sie zu sehen.",
+    "filter": {
+      "all": "Alle",
+      "public": "Öffentlich",
+      "link": "Mit Link"
+    },
+    "group": "Gruppe",
+    "creator": "Erstellt von",
+    "members": "Mitglieder",
+    "created": "Erstellt",
+    "lastJoin": "Letzter Beitritt",
+    "adminsCount": "{{n}} Admins",
+    "total": "{{n}} Gruppen",
+    "nameHidden": "Der Name ist verschlüsselt; das ist der Anfang der Gruppen-ID",
+    "public": "Öffentlich",
+    "link": "Einladungslink",
+    "approval": "Genehmigung",
+    "adminsSend": "Nur Admins schreiben",
+    "adminsEdit": "Nur Admins bearbeiten die Gruppe",
+    "hideMembers": "Mitglieder voreinander verborgen",
+    "disappearing": "Selbstlöschende Nachrichten",
+    "creatorGone": "Konto gelöscht",
+    "note": "Nicht angezeigt, weil der Server sie nicht lesen kann: Name, Beschreibung, Bild und Nachrichten der Gruppe. Ein Anruflink ist ebenfalls eine Gruppe und sieht hier genauso aus. Private Gruppen (v2) werden nicht aufgelistet.",
+    "detail": "Gruppe",
+    "id": "Gruppen-ID",
+    "inviteLink": "Einladungslink",
+    "linkOpen": "An, jeder mit dem Link tritt bei",
+    "linkApproval": "An, ein Admin genehmigt jede Anfrage",
+    "requests": "Wartende Anfragen",
+    "bans": "Entfernt und gesperrt",
+    "memberList": "Mitglieder",
+    "noMembers": "Keine Mitglieder.",
+    "admin": "Admin",
+    "banned": "Gesperrt"
   }
 }

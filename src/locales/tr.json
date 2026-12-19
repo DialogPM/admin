@@ -27,7 +27,8 @@
     "logs": "Günlükler",
     "settings": "Ayarlar",
     "bots": "Botlar",
-    "attachments": "Ekler"
+    "attachments": "Ekler",
+    "groups": "Gruplar"
   },
   "gate": {
     "tagline": "Dialog sunucunuz için operatör paneli",
@@ -91,7 +92,9 @@
     "keyFingerprint": "Anahtar",
     "touchId": "Touch ID ile kilidi aç",
     "remember": "Bu Mac'te hatırla ve Touch ID ile kilidi aç",
-    "touchIdReason": "yönetici anahtarının kilidini açmak"
+    "touchIdReason": "yönetici anahtarının kilidini açmak",
+    "faceId": "Face ID ile kilidi aç",
+    "rememberFace": "Bu cihazda hatırla ve Face ID ile kilidi aç"
   },
   "password": {
     "strength": "Güç",
@@ -129,7 +132,9 @@
     "touch_id_changed": "Bu Mac'teki parmak izleri değişti, bu yüzden Touch ID kapatıldı. Parolayı girin.",
     "touch_id_missing": "Anahtar artık Anahtar Zinciri'nde değil. Parolayı girin.",
     "touch_id_unsupported": "Touch ID bu bilgisayarda kullanılamıyor.",
-    "invalid_key_code": "Bu bir Dialog Admin anahtar kodu değil."
+    "invalid_key_code": "Bu bir Dialog Admin anahtar kodu değil.",
+    "face_id_failed": "Face ID sizi tanımadı. Parolayı girin.",
+    "face_id_changed": "Bu cihazdaki Face ID değişti, bu yüzden kapatıldı. Parolayı girin."
   },
   "privacy": {
     "notice": "Sunucu mesaj içeriği, sosyal ağ grafiği veya IP adresi tutmaz; bu panel yalnızca işletimsel verileri gösterir."
@@ -451,7 +456,13 @@
     "totalFiltered_other": "Filtreyle {{count}} hesap eşleşiyor",
     "filterUnsupported": "Sunucu bu filtreleri henüz tanımıyor (eski sürüm): aşağıdaki liste filtrelenmemiştir.",
     "aliases": "Takma adlar",
-    "noAliases": "Takma ad yok"
+    "noAliases": "Takma ad yok",
+    "view": {
+      "label": "Görünüm",
+      "table": "Tablo",
+      "cards": "Kartlar",
+      "grid": "Izgara"
+    }
   },
   "srv": {
     "subtitle": "Çalışma zamanı ayarları. Değişiklikler yeniden başlatma olmadan hemen uygulanır.",
@@ -591,7 +602,11 @@
     "filter": "Filtrele (hedef veya mesaj)…",
     "auto": "Otomatik yenile",
     "none": "Günlük kaydı yok",
-    "noMatch": "Filtreyle eşleşen kayıt yok"
+    "noMatch": "Filtreyle eşleşen kayıt yok",
+    "clear": "Temizle",
+    "clearedSince": "Yalnızca {{time}} sonrasındaki kayıtlar gösteriliyor.",
+    "showAll": "Tümünü göster",
+    "noneSince": "Liste temizlendiğinden beri yeni bir şey yok"
   },
   "app": {
     "subtitle": "Bu bilgisayar: sunucu, yönetici anahtarı, görünüm.",
@@ -626,7 +641,8 @@
     "newAccountSound": "Yeni hesap sesi",
     "newAccountSoundHint": "Biri kaydolduğunda her seferinde çift bip sesi. Bu panel açık ve kilidi açık olduğu sürece çalışır.",
     "newAccountSoundTest": "Çal",
-    "newAccountToast": "Yeni hesaplar: {{n}}"
+    "newAccountToast": "Yeni hesaplar: {{n}}",
+    "faceIdHint": "Yönetici anahtarı bu cihazın Anahtar Zinciri'nde de saklanır ve Face ID ile açılır. Parola çalışmaya devam eder."
   },
   "bots": {
     "subtitle": "Hesapların oluşturduğu botlar. Hizmetin kendisi gibi görünenleri veya kimsenin istemediği şeyleri gönderenleri kapatın ya da silin.",
@@ -703,5 +719,45 @@
       "unfinished": "Tamamlanmadı"
     },
     "note": "Sunucu yalnızca bir dosyayı kimin yüklediğini, türünü (mesaj veya profil fotoğrafı), boyutunu ve tarihleri bilir. Dosyanın adını, ne tür bir dosya olduğunu, kime gönderildiğini veya ne içerdiğini bilmez: dosyalar cihazda şifrelenir. Buradan indirilemez veya silinemezler."
+  },
+  "groups": {
+    "subtitle": "Her grup ve sunucunun onlar hakkında bildikleri: kim oluşturdu, kimler içinde ve kuralları neler. Grup adları uçtan uca şifrelidir ve sunucuya hiç ulaşmaz.",
+    "search": "Herkese açık @ada, üye numarasına veya @kullanıcı adına ya da grup kimliğine göre ara",
+    "empty": "Henüz kimse grup oluşturmadı.",
+    "noMatch": "Eşleşen grup yok.",
+    "oldServer": "Bu sunucu henüz grupları listelemiyor. Görmek için sunucuyu güncelleyin.",
+    "filter": {
+      "all": "Tümü",
+      "public": "Herkese açık",
+      "link": "Bağlantılı"
+    },
+    "group": "Grup",
+    "creator": "Oluşturan",
+    "members": "Üyeler",
+    "created": "Oluşturulma",
+    "lastJoin": "Son katılım",
+    "adminsCount": "{{n}} yönetici",
+    "total": "{{n}} grup",
+    "nameHidden": "Ad şifreli; bu, grup kimliğinin başlangıcıdır",
+    "public": "Herkese açık",
+    "link": "Davet bağlantısı",
+    "approval": "Onay",
+    "adminsSend": "Yalnızca yöneticiler yazar",
+    "adminsEdit": "Grubu yalnızca yöneticiler düzenler",
+    "hideMembers": "Üyeler birbirinden gizli",
+    "disappearing": "Kaybolan mesajlar",
+    "creatorGone": "Hesap silindi",
+    "note": "Gösterilmez, çünkü sunucu bunları okuyamaz: grubun adı, açıklaması, resmi ve mesajları. Bir arama bağlantısı da bir gruptur ve burada aynı görünür. Özel (v2) gruplar listelenmez.",
+    "detail": "Grup",
+    "id": "Grup kimliği",
+    "inviteLink": "Davet bağlantısı",
+    "linkOpen": "Açık, bağlantıya sahip herkes katılır",
+    "linkApproval": "Açık, her isteği bir yönetici onaylar",
+    "requests": "Bekleyen istekler",
+    "bans": "Çıkarılan ve engellenen",
+    "memberList": "Üyeler",
+    "noMembers": "Üye yok.",
+    "admin": "Yönetici",
+    "banned": "Yasaklı"
   }
 }

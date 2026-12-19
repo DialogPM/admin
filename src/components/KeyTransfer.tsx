@@ -108,6 +108,18 @@ export function KeyScan({ onDone, onBack }: { onDone: () => void; onBack: () => 
     [onDone, t],
   );
 
+  // The picture is attached once the <video> exists: it is drawn only after `camera` turns
+  // true, so attaching it where the camera is opened finds no element and the frame stays black.
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!camera || !v || !streamRef.current) return;
+    v.srcObject = streamRef.current;
+    void v.play().catch(() => undefined);
+    return () => {
+      v.srcObject = null;
+    };
+  }, [camera]);
+
   useEffect(() => {
     if (!camera) return;
     let raf = 0;
@@ -141,12 +153,6 @@ export function KeyScan({ onDone, onBack }: { onDone: () => void; onBack: () => 
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1920 } }, audio: false });
       streamRef.current = stream;
       setCamera(true);
-      requestAnimationFrame(() => {
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          void videoRef.current.play().catch(() => undefined);
-        }
-      });
     } catch {
       setError(t("setup.scanNoCamera"));
     }

@@ -27,7 +27,8 @@
     "logs": "Logs",
     "settings": "Instellingen",
     "bots": "Bots",
-    "attachments": "Bijlagen"
+    "attachments": "Bijlagen",
+    "groups": "Groepen"
   },
   "gate": {
     "tagline": "Beheerpaneel voor je Dialog-server",
@@ -91,7 +92,9 @@
     "keyFingerprint": "Sleutel",
     "touchId": "Ontgrendelen met Touch ID",
     "remember": "Onthouden op deze Mac en ontgrendelen met Touch ID",
-    "touchIdReason": "de beheersleutel ontgrendelen"
+    "touchIdReason": "de beheersleutel ontgrendelen",
+    "faceId": "Ontgrendelen met Face ID",
+    "rememberFace": "Onthouden op dit apparaat en ontgrendelen met Face ID"
   },
   "password": {
     "strength": "Sterkte",
@@ -129,7 +132,9 @@
     "touch_id_changed": "De vingerafdrukken op deze Mac zijn gewijzigd, daarom is Touch ID uitgeschakeld. Voer het wachtwoord in.",
     "touch_id_missing": "De sleutel staat niet meer in de Sleutelhanger. Voer het wachtwoord in.",
     "touch_id_unsupported": "Touch ID is niet beschikbaar op deze computer.",
-    "invalid_key_code": "Dit is geen Dialog Admin-sleutelcode."
+    "invalid_key_code": "Dit is geen Dialog Admin-sleutelcode.",
+    "face_id_failed": "Face ID herkende je niet. Voer het wachtwoord in.",
+    "face_id_changed": "Face ID op dit apparaat is gewijzigd, daarom is het uitgeschakeld. Voer het wachtwoord in."
   },
   "privacy": {
     "notice": "De server bewaart geen berichtinhoud, sociale graaf of IP-adressen; dit paneel toont alleen operationele gegevens."
@@ -451,7 +456,13 @@
     "totalFiltered_other": "{{count}} accounts voldoen aan het filter",
     "filterUnsupported": "De server kent deze filters nog niet (oudere versie): de lijst hieronder is niet gefilterd.",
     "aliases": "Aliassen",
-    "noAliases": "Geen aliassen"
+    "noAliases": "Geen aliassen",
+    "view": {
+      "label": "Weergave",
+      "table": "Tabel",
+      "cards": "Kaarten",
+      "grid": "Raster"
+    }
   },
   "srv": {
     "subtitle": "Runtime-instellingen. Wijzigingen gelden direct, zonder herstart.",
@@ -591,7 +602,11 @@
     "filter": "Filter (doel of bericht)…",
     "auto": "Automatisch vernieuwen",
     "none": "Geen logregels",
-    "noMatch": "Geen regel voldoet aan het filter"
+    "noMatch": "Geen regel voldoet aan het filter",
+    "clear": "Wissen",
+    "clearedSince": "Alleen items na {{time}} worden getoond.",
+    "showAll": "Alles tonen",
+    "noneSince": "Niets nieuws sinds de lijst is gewist"
   },
   "app": {
     "subtitle": "Deze computer: server, beheersleutel, weergave.",
@@ -626,7 +641,8 @@
     "newAccountSound": "Geluid bij nieuw account",
     "newAccountSoundHint": "Een dubbele piep telkens als iemand zich registreert. Werkt zolang dit paneel open en ontgrendeld is.",
     "newAccountSoundTest": "Afspelen",
-    "newAccountToast": "Nieuwe accounts: {{n}}"
+    "newAccountToast": "Nieuwe accounts: {{n}}",
+    "faceIdHint": "De beheersleutel wordt ook bewaard in de Sleutelhanger van dit apparaat en opent met Face ID. Het wachtwoord blijft werken."
   },
   "bots": {
     "subtitle": "Bots die door accounts zijn aangemaakt. Schakel de bots uit of verwijder ze die zich voordoen als de dienst of sturen wat niemand vroeg.",
@@ -703,5 +719,45 @@
       "unfinished": "Onvoltooid"
     },
     "note": "De server weet alleen wie een bestand uploadde, de soort (bericht of profielfoto), de grootte en de data. Hij kent de bestandsnaam niet, niet het type bestand, niet naar wie het is gestuurd en niet wat erin staat: bestanden worden op het apparaat versleuteld. Ze kunnen hier niet worden gedownload of verwijderd."
+  },
+  "groups": {
+    "subtitle": "Elke groep, met wat de server erover weet: wie hem heeft aangemaakt, wie erin zit en de regels. Groepsnamen zijn end-to-end versleuteld en bereiken de server nooit.",
+    "search": "Zoek op @publieke naam, lidnummer of @gebruikersnaam, of op groeps-ID",
+    "empty": "Niemand heeft nog een groep aangemaakt.",
+    "noMatch": "Geen groep komt overeen.",
+    "oldServer": "Deze server toont nog geen groepen. Werk de server bij om ze te zien.",
+    "filter": {
+      "all": "Alle",
+      "public": "Openbaar",
+      "link": "Met link"
+    },
+    "group": "Groep",
+    "creator": "Aangemaakt door",
+    "members": "Leden",
+    "created": "Aangemaakt",
+    "lastJoin": "Laatst toegetreden",
+    "adminsCount": "{{n}} beheerders",
+    "total": "{{n}} groepen",
+    "nameHidden": "De naam is versleuteld; dit is het begin van de groeps-ID",
+    "public": "Openbaar",
+    "link": "Uitnodigingslink",
+    "approval": "Goedkeuring",
+    "adminsSend": "Alleen beheerders schrijven",
+    "adminsEdit": "Alleen beheerders bewerken de groep",
+    "hideMembers": "Leden voor elkaar verborgen",
+    "disappearing": "Zelfwissende berichten",
+    "creatorGone": "Account verwijderd",
+    "note": "Niet getoond, omdat de server ze niet kan lezen: naam, beschrijving, afbeelding en berichten van de groep. Een gespreksoproeplink is ook een groep en ziet er hier hetzelfde uit. Privégroepen (v2) staan niet in de lijst.",
+    "detail": "Groep",
+    "id": "Groeps-ID",
+    "inviteLink": "Uitnodigingslink",
+    "linkOpen": "Aan, iedereen met de link treedt toe",
+    "linkApproval": "Aan, een beheerder keurt elk verzoek goed",
+    "requests": "Wachtende verzoeken",
+    "bans": "Verwijderd en geblokkeerd",
+    "memberList": "Leden",
+    "noMembers": "Geen leden.",
+    "admin": "Beheerder",
+    "banned": "Verbannen"
   }
 }

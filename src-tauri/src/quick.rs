@@ -1,4 +1,5 @@
-//! Unlocking with Touch ID (macOS), for an admin who asked for it.
+//! Unlocking with Touch ID (macOS) or Face ID / Touch ID (iPhone, iPad), for an admin who asked
+//! for it.
 //!
 //! Off by default: the key then lives only in the password-sealed file (keyfile.rs). When the
 //! admin turns it on, the 32-byte secret is also kept in the login Keychain, as an item of
@@ -8,6 +9,8 @@
 //!
 //! The set of enrolled fingerprints is remembered when the option is turned on. If it changes
 //! (someone added a finger), the saved key is deleted and the password is asked again.
+//!
+//! On a phone the item sits in the app's own Keychain, which no other app can read.
 //!
 //! On other systems nothing here is available and the commands answer `unsupported`.
 
@@ -43,12 +46,12 @@ impl std::fmt::Display for QuickError {
 
 /// The Keychain item of one admin key: named after its public key, so the key of another
 /// installation (or of a reset) is never taken for this one.
-#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+#[cfg_attr(not(any(target_os = "macos", target_os = "ios")), allow(dead_code))]
 fn account(public_key: &str) -> String {
     format!("admin-key:{public_key}")
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "ios"))]
 mod imp {
     use super::{account, QuickError};
     use base64::engine::general_purpose::STANDARD as B64;
@@ -98,6 +101,18 @@ mod imp {
             }
             Some(hex::encode(std::slice::from_raw_parts(ptr, len)))
         }
+    }
+
+    /// What the device reads: "face" (Face ID) or "touch" (a fingerprint). `None` when neither
+    /// can be used. Asked after `canEvaluatePolicy`, which is what fills it in.
+    pub fn biometry() -> Option<&'static str> {
+        let ctx = context();
+        if !can_evaluate(&ctx) {
+            return None;
+        }
+        // LABiometryType: 1 Touch ID, 2 Face ID.
+        let kind: isize = unsafe { msg_send![&*ctx, biometryType] };
+        Some(if kind == 2 { "face" } else { "touch" })
     }
 
     /// Shows the Touch ID prompt and waits for the answer. Blocking: call it off the main thread.
@@ -160,12 +175,15 @@ mod imp {
     }
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", target_os = "ios")))]
 mod imp {
     use super::QuickError;
     use ed25519_dalek::SigningKey;
 
     pub fn fingerprints() -> Option<String> {
+        None
+    }
+    pub fn biometry() -> Option<&'static str> {
         None
     }
     pub fn authenticate(_reason: &str) -> Result<(), QuickError> {
@@ -185,6 +203,11 @@ mod imp {
 /// Whether this computer can unlock with Touch ID right now.
 pub fn available() -> bool {
     imp::fingerprints().is_some()
+}
+
+/// "face" or "touch": what the quick unlock of this device reads ("" when it has none).
+pub fn biometry() -> &'static str {
+    imp::biometry().unwrap_or("")
 }
 
 /// Asks for a fingerprint, then keeps `key` in the Keychain. Returns the fingerprint set to

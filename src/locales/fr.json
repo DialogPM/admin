@@ -27,7 +27,8 @@
     "logs": "Journaux",
     "settings": "Paramètres",
     "bots": "Bots",
-    "attachments": "Pièces jointes"
+    "attachments": "Pièces jointes",
+    "groups": "Groupes"
   },
   "gate": {
     "tagline": "Panneau d'opérateur pour votre serveur Dialog",
@@ -91,7 +92,9 @@
     "keyFingerprint": "Clé",
     "touchId": "Déverrouiller avec Touch ID",
     "remember": "Mémoriser sur ce Mac et déverrouiller avec Touch ID",
-    "touchIdReason": "déverrouiller la clé d'administration"
+    "touchIdReason": "déverrouiller la clé d'administration",
+    "faceId": "Déverrouiller avec Face ID",
+    "rememberFace": "Mémoriser sur cet appareil et déverrouiller avec Face ID"
   },
   "password": {
     "strength": "Robustesse",
@@ -129,7 +132,9 @@
     "touch_id_changed": "Les empreintes de ce Mac ont changé, Touch ID a donc été désactivé. Saisissez le mot de passe.",
     "touch_id_missing": "La clé n'est plus dans le Trousseau. Saisissez le mot de passe.",
     "touch_id_unsupported": "Touch ID n'est pas disponible sur cet ordinateur.",
-    "invalid_key_code": "Ce n'est pas un code de clé Dialog Admin."
+    "invalid_key_code": "Ce n'est pas un code de clé Dialog Admin.",
+    "face_id_failed": "Face ID ne vous a pas reconnu. Saisissez le mot de passe.",
+    "face_id_changed": "Face ID a changé sur cet appareil, il a donc été désactivé. Saisissez le mot de passe."
   },
   "privacy": {
     "notice": "Le serveur ne conserve ni contenu de message, ni graphe social, ni adresse IP ; ce panneau n'affiche que des données d'exploitation."
@@ -451,7 +456,13 @@
     "totalFiltered_other": "{{count}} comptes correspondent au filtre",
     "filterUnsupported": "Le serveur ne connaît pas encore ces filtres (version plus ancienne) : la liste ci-dessous n'est pas filtrée.",
     "aliases": "Alias",
-    "noAliases": "Aucun alias"
+    "noAliases": "Aucun alias",
+    "view": {
+      "label": "Affichage",
+      "table": "Tableau",
+      "cards": "Cartes",
+      "grid": "Grille"
+    }
   },
   "srv": {
     "subtitle": "Paramètres d'exécution. Les modifications s'appliquent immédiatement, sans redémarrage.",
@@ -591,7 +602,11 @@
     "filter": "Filtrer (cible ou message)…",
     "auto": "Actualisation auto",
     "none": "Aucune entrée de journal",
-    "noMatch": "Aucune entrée ne correspond au filtre"
+    "noMatch": "Aucune entrée ne correspond au filtre",
+    "clear": "Effacer",
+    "clearedSince": "Seules les entrées postérieures à {{time}} sont affichées.",
+    "showAll": "Tout afficher",
+    "noneSince": "Rien de nouveau depuis que la liste a été effacée"
   },
   "app": {
     "subtitle": "Cet ordinateur : serveur, clé d'administration, apparence.",
@@ -626,7 +641,8 @@
     "newAccountSound": "Son pour un nouveau compte",
     "newAccountSoundHint": "Un double bip à chaque inscription. Fonctionne tant que ce panneau est ouvert et déverrouillé.",
     "newAccountSoundTest": "Lire",
-    "newAccountToast": "Nouveaux comptes : {{n}}"
+    "newAccountToast": "Nouveaux comptes : {{n}}",
+    "faceIdHint": "La clé d'administration est aussi conservée dans le Trousseau de cet appareil et s'ouvre avec Face ID. Le mot de passe fonctionne toujours."
   },
   "bots": {
     "subtitle": "Bots créés par les comptes. Désactivez ou supprimez ceux qui se font passer pour le service ou envoient ce que personne n'a demandé.",
@@ -703,5 +719,45 @@
       "unfinished": "Inachevé"
     },
     "note": "Le serveur sait seulement qui a envoyé un fichier, son type (message ou photo de profil), sa taille et les dates. Il ne connaît ni le nom du fichier, ni sa nature, ni à qui il a été envoyé, ni son contenu : les fichiers sont chiffrés sur l'appareil. Ils ne peuvent être ni téléchargés ni supprimés d'ici."
+  },
+  "groups": {
+    "subtitle": "Tous les groupes, avec ce que le serveur en sait : qui les a créés, qui en fait partie et leurs règles. Les noms des groupes sont chiffrés de bout en bout et n'atteignent jamais le serveur.",
+    "search": "Rechercher par nom public @, numéro de membre ou @nom d'utilisateur, ou par identifiant de groupe",
+    "empty": "Personne n'a encore créé de groupe.",
+    "noMatch": "Aucun groupe ne correspond.",
+    "oldServer": "Ce serveur ne liste pas encore les groupes. Mettez-le à jour pour les voir.",
+    "filter": {
+      "all": "Tous",
+      "public": "Publics",
+      "link": "Avec lien"
+    },
+    "group": "Groupe",
+    "creator": "Créé par",
+    "members": "Membres",
+    "created": "Créé",
+    "lastJoin": "Dernière arrivée",
+    "adminsCount": "{{n}} admins",
+    "total": "{{n}} groupes",
+    "nameHidden": "Le nom est chiffré ; voici le début de l'identifiant du groupe",
+    "public": "Public",
+    "link": "Lien d'invitation",
+    "approval": "Approbation",
+    "adminsSend": "Seuls les admins écrivent",
+    "adminsEdit": "Seuls les admins modifient le groupe",
+    "hideMembers": "Membres masqués les uns aux autres",
+    "disappearing": "Messages éphémères",
+    "creatorGone": "Compte supprimé",
+    "note": "Non affichés, car le serveur ne peut pas les lire : le nom, la description, l'image et les messages du groupe. Un lien d'appel est aussi un groupe et apparaît ici de la même façon. Les groupes privés (v2) ne sont pas listés.",
+    "detail": "Groupe",
+    "id": "Identifiant du groupe",
+    "inviteLink": "Lien d'invitation",
+    "linkOpen": "Activé, toute personne avec le lien rejoint",
+    "linkApproval": "Activé, un admin approuve chaque demande",
+    "requests": "Demandes en attente",
+    "bans": "Retirés et bloqués",
+    "memberList": "Membres",
+    "noMembers": "Aucun membre.",
+    "admin": "Admin",
+    "banned": "Banni"
   }
 }

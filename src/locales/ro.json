@@ -27,7 +27,8 @@
     "logs": "Jurnale",
     "settings": "Setări",
     "bots": "Boți",
-    "attachments": "Atașamente"
+    "attachments": "Atașamente",
+    "groups": "Grupuri"
   },
   "gate": {
     "tagline": "Panou de administrare pentru serverul Dialog",
@@ -91,7 +92,9 @@
     "keyFingerprint": "Cheie",
     "touchId": "Deblochează cu Touch ID",
     "remember": "Reține pe acest Mac și deblochează cu Touch ID",
-    "touchIdReason": "deblocheze cheia de admin"
+    "touchIdReason": "deblocheze cheia de admin",
+    "faceId": "Deblochează cu Face ID",
+    "rememberFace": "Reține pe acest dispozitiv și deblochează cu Face ID"
   },
   "password": {
     "strength": "Putere",
@@ -129,7 +132,9 @@
     "touch_id_changed": "Amprentele de pe acest Mac s-au schimbat, așa că Touch ID a fost oprit. Introdu parola.",
     "touch_id_missing": "Cheia nu mai este în Keychain. Introdu parola.",
     "touch_id_unsupported": "Touch ID nu este disponibil pe acest computer.",
-    "invalid_key_code": "Acesta nu este un cod de cheie Dialog Admin."
+    "invalid_key_code": "Acesta nu este un cod de cheie Dialog Admin.",
+    "face_id_failed": "Face ID nu te-a recunoscut. Introdu parola.",
+    "face_id_changed": "Face ID de pe acest dispozitiv s-a schimbat, așa că a fost oprit. Introdu parola."
   },
   "privacy": {
     "notice": "Serverul nu deține conținutul mesajelor, graful social sau adrese IP; acest panou afișează doar date operaționale."
@@ -455,7 +460,13 @@
     "totalFiltered_other": "{{count}} de conturi se potrivesc filtrului",
     "filterUnsupported": "Serverul nu cunoaște încă aceste filtre (o versiune mai veche): lista de mai jos e nefiltrată.",
     "aliases": "Aliasuri",
-    "noAliases": "Niciun alias"
+    "noAliases": "Niciun alias",
+    "view": {
+      "label": "Afișare",
+      "table": "Tabel",
+      "cards": "Carduri",
+      "grid": "Grilă"
+    }
   },
   "srv": {
     "subtitle": "Setări aplicate din mers. Modificările au efect imediat, fără repornire.",
@@ -596,7 +607,11 @@
     "filter": "Filtrează (țintă sau mesaj)…",
     "auto": "Actualizare automată",
     "none": "Nicio intrare în jurnal",
-    "noMatch": "Nicio intrare nu corespunde filtrului"
+    "noMatch": "Nicio intrare nu corespunde filtrului",
+    "clear": "Golește",
+    "clearedSince": "Se afișează doar intrările de după {{time}}.",
+    "showAll": "Arată tot",
+    "noneSince": "Nimic nou de când a fost golită lista"
   },
   "app": {
     "subtitle": "Acest calculator: server, cheie de administrator, aspect.",
@@ -631,7 +646,8 @@
     "newAccountSound": "Sunet la cont nou",
     "newAccountSoundHint": "Un bip dublu de fiecare dată când se înregistrează cineva. Funcționează cât timp panoul este deschis și deblocat.",
     "newAccountSoundTest": "Redă",
-    "newAccountToast": "Conturi noi: {{n}}"
+    "newAccountToast": "Conturi noi: {{n}}",
+    "faceIdHint": "Cheia de admin se păstrează și în Keychain-ul acestui dispozitiv și se deschide cu Face ID. Parola merge în continuare."
   },
   "bots": {
     "subtitle": "Boții creați de conturi. Oprește-i sau șterge-i pe cei care se dau drept serviciul sau trimit ce nu a cerut nimeni.",
@@ -708,5 +724,45 @@
       "unfinished": "Neterminat"
     },
     "note": "Serverul știe doar cine a încărcat fișierul, tipul (mesaj sau poză de profil), mărimea și datele. Nu știe numele fișierului, ce fel de fișier e, cui i-a fost trimis sau ce conține: fișierele sunt criptate pe dispozitiv. De aici nu se pot descărca sau șterge."
+  },
+  "groups": {
+    "subtitle": "Toate grupurile, cu ce știe serverul despre ele: cine le-a creat, cine face parte din ele și regulile lor. Numele grupurilor sunt criptate integral (end-to-end) și nu ajung niciodată la server.",
+    "search": "Caută după @nume public, număr de membru sau @utilizator, ori ID-ul grupului",
+    "empty": "Nimeni nu a creat încă un grup.",
+    "noMatch": "Niciun grup nu se potrivește.",
+    "oldServer": "Acest server nu listează încă grupurile. Actualizează serverul ca să le vezi.",
+    "filter": {
+      "all": "Toate",
+      "public": "Publice",
+      "link": "Cu link"
+    },
+    "group": "Grup",
+    "creator": "Creat de",
+    "members": "Membri",
+    "created": "Creat",
+    "lastJoin": "Ultima intrare",
+    "adminsCount": "{{n}} admini",
+    "total": "{{n}} grupuri",
+    "nameHidden": "Numele este criptat; acesta este începutul ID-ului grupului",
+    "public": "Public",
+    "link": "Link de invitație",
+    "approval": "Aprobare",
+    "adminsSend": "Doar adminii scriu",
+    "adminsEdit": "Doar adminii editează grupul",
+    "hideMembers": "Membri ascunși între ei",
+    "disappearing": "Mesaje temporare",
+    "creatorGone": "Cont șters",
+    "note": "Nu se afișează, pentru că serverul nu le poate citi: numele, descrierea, poza și mesajele grupului. Un link de apel este tot un grup și arată la fel aici. Grupurile private (v2) nu sunt listate.",
+    "detail": "Grup",
+    "id": "ID grup",
+    "inviteLink": "Link de invitație",
+    "linkOpen": "Activ, oricine are linkul intră",
+    "linkApproval": "Activ, un admin aprobă fiecare cerere",
+    "requests": "Cereri în așteptare",
+    "bans": "Scoși și blocați",
+    "memberList": "Membri",
+    "noMembers": "Niciun membru.",
+    "admin": "Admin",
+    "banned": "Blocat"
   }
 }

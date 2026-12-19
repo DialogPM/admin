@@ -27,7 +27,8 @@
     "logs": "Nhật ký",
     "settings": "Cài đặt",
     "bots": "Bot",
-    "attachments": "Tệp đính kèm"
+    "attachments": "Tệp đính kèm",
+    "groups": "Nhóm"
   },
   "gate": {
     "tagline": "Bảng quản trị cho máy chủ Dialog của bạn",
@@ -91,7 +92,9 @@
     "keyFingerprint": "Khóa",
     "touchId": "Mở khóa bằng Touch ID",
     "remember": "Ghi nhớ trên máy Mac này và mở khóa bằng Touch ID",
-    "touchIdReason": "mở khóa khóa quản trị"
+    "touchIdReason": "mở khóa khóa quản trị",
+    "faceId": "Mở khóa bằng Face ID",
+    "rememberFace": "Ghi nhớ trên thiết bị này và mở khóa bằng Face ID"
   },
   "password": {
     "strength": "Độ mạnh",
@@ -129,7 +132,9 @@
     "touch_id_changed": "Dấu vân tay trên máy Mac này đã thay đổi nên Touch ID đã bị tắt. Hãy nhập mật khẩu.",
     "touch_id_missing": "Khóa không còn trong Chuỗi khóa. Hãy nhập mật khẩu.",
     "touch_id_unsupported": "Touch ID không khả dụng trên máy tính này.",
-    "invalid_key_code": "Đây không phải mã khóa của Dialog Admin."
+    "invalid_key_code": "Đây không phải mã khóa của Dialog Admin.",
+    "face_id_failed": "Face ID không nhận ra bạn. Hãy nhập mật khẩu.",
+    "face_id_changed": "Face ID trên thiết bị này đã thay đổi nên đã bị tắt. Hãy nhập mật khẩu."
   },
   "privacy": {
     "notice": "Máy chủ không lưu nội dung tin nhắn, mạng quan hệ hay địa chỉ IP; bảng này chỉ hiển thị dữ liệu vận hành."
@@ -447,7 +452,13 @@
     "totalFiltered_other": "{{count}} tài khoản khớp bộ lọc",
     "filterUnsupported": "Máy chủ chưa hỗ trợ các bộ lọc này (phiên bản cũ hơn): danh sách bên dưới không được lọc.",
     "aliases": "Bí danh",
-    "noAliases": "Không có bí danh"
+    "noAliases": "Không có bí danh",
+    "view": {
+      "label": "Hiển thị",
+      "table": "Bảng",
+      "cards": "Thẻ",
+      "grid": "Lưới"
+    }
   },
   "srv": {
     "subtitle": "Cài đặt khi chạy. Thay đổi có hiệu lực ngay, không cần khởi động lại.",
@@ -586,7 +597,11 @@
     "filter": "Lọc (target hoặc thông điệp)…",
     "auto": "Tự làm mới",
     "none": "Không có mục nhật ký",
-    "noMatch": "Không có mục nào khớp bộ lọc"
+    "noMatch": "Không có mục nào khớp bộ lọc",
+    "clear": "Xóa",
+    "clearedSince": "Chỉ hiển thị các mục sau {{time}}.",
+    "showAll": "Hiện tất cả",
+    "noneSince": "Không có gì mới kể từ khi danh sách được xóa"
   },
   "app": {
     "subtitle": "Máy tính này: máy chủ, khóa quản trị, giao diện.",
@@ -621,7 +636,8 @@
     "newAccountSound": "Âm thanh khi có tài khoản mới",
     "newAccountSoundHint": "Hai tiếng bíp mỗi khi có người đăng ký. Hoạt động khi bảng điều khiển này đang mở và đã mở khóa.",
     "newAccountSoundTest": "Phát",
-    "newAccountToast": "Tài khoản mới: {{n}}"
+    "newAccountToast": "Tài khoản mới: {{n}}",
+    "faceIdHint": "Khóa quản trị cũng được lưu trong Chuỗi khóa của thiết bị này và mở được bằng Face ID. Mật khẩu vẫn dùng được."
   },
   "bots": {
     "subtitle": "Bot do các tài khoản tạo. Tắt hoặc xóa những bot mạo danh dịch vụ hoặc gửi những thứ không ai yêu cầu.",
@@ -698,5 +714,45 @@
       "unfinished": "Chưa xong"
     },
     "note": "Máy chủ chỉ biết ai đã tải tệp lên, loại tệp (tin nhắn hay ảnh đại diện), kích thước và các mốc thời gian. Máy chủ không biết tên tệp, định dạng tệp, tệp được gửi cho ai hay nội dung của nó: tệp được mã hóa trên thiết bị. Không thể tải xuống hoặc xóa tệp từ đây."
+  },
+  "groups": {
+    "subtitle": "Mọi nhóm, cùng những gì máy chủ biết về chúng: ai tạo, ai ở trong và các quy tắc. Tên nhóm được mã hóa đầu cuối và không bao giờ đến máy chủ.",
+    "search": "Tìm theo @tên công khai, số thành viên hoặc @tên người dùng, hoặc ID nhóm",
+    "empty": "Chưa ai tạo nhóm.",
+    "noMatch": "Không có nhóm nào khớp.",
+    "oldServer": "Máy chủ này chưa liệt kê nhóm. Hãy cập nhật máy chủ để xem.",
+    "filter": {
+      "all": "Tất cả",
+      "public": "Công khai",
+      "link": "Có liên kết"
+    },
+    "group": "Nhóm",
+    "creator": "Người tạo",
+    "members": "Thành viên",
+    "created": "Ngày tạo",
+    "lastJoin": "Tham gia gần nhất",
+    "adminsCount": "{{n}} quản trị viên",
+    "total": "{{n}} nhóm",
+    "nameHidden": "Tên đã được mã hóa; đây là phần đầu của ID nhóm",
+    "public": "Công khai",
+    "link": "Liên kết mời",
+    "approval": "Phê duyệt",
+    "adminsSend": "Chỉ quản trị viên nhắn",
+    "adminsEdit": "Chỉ quản trị viên sửa nhóm",
+    "hideMembers": "Thành viên ẩn với nhau",
+    "disappearing": "Tin nhắn tự xóa",
+    "creatorGone": "Tài khoản đã xóa",
+    "note": "Không hiển thị vì máy chủ không đọc được: tên, mô tả, ảnh và tin nhắn của nhóm. Liên kết cuộc gọi cũng là một nhóm và trông giống vậy ở đây. Nhóm riêng tư (v2) không được liệt kê.",
+    "detail": "Nhóm",
+    "id": "ID nhóm",
+    "inviteLink": "Liên kết mời",
+    "linkOpen": "Bật, ai có liên kết đều vào được",
+    "linkApproval": "Bật, quản trị viên duyệt từng yêu cầu",
+    "requests": "Yêu cầu đang chờ",
+    "bans": "Bị xóa và bị chặn",
+    "memberList": "Thành viên",
+    "noMembers": "Không có thành viên.",
+    "admin": "Quản trị viên",
+    "banned": "Bị cấm"
   }
 }

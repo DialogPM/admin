@@ -27,7 +27,8 @@
     "logs": "Log",
     "settings": "Pengaturan",
     "bots": "Bot",
-    "attachments": "Lampiran"
+    "attachments": "Lampiran",
+    "groups": "Grup"
   },
   "gate": {
     "tagline": "Panel operator untuk server Dialog Anda",
@@ -91,7 +92,9 @@
     "keyFingerprint": "Kunci",
     "touchId": "Buka kunci dengan Touch ID",
     "remember": "Ingat di Mac ini dan buka kunci dengan Touch ID",
-    "touchIdReason": "membuka kunci admin"
+    "touchIdReason": "membuka kunci admin",
+    "faceId": "Buka kunci dengan Face ID",
+    "rememberFace": "Ingat di perangkat ini dan buka kunci dengan Face ID"
   },
   "password": {
     "strength": "Kekuatan",
@@ -129,7 +132,9 @@
     "touch_id_changed": "Sidik jari di Mac ini berubah, jadi Touch ID dimatikan. Masukkan kata sandi.",
     "touch_id_missing": "Kunci tidak lagi ada di Rantai Kunci. Masukkan kata sandi.",
     "touch_id_unsupported": "Touch ID tidak tersedia di komputer ini.",
-    "invalid_key_code": "Ini bukan kode kunci Dialog Admin."
+    "invalid_key_code": "Ini bukan kode kunci Dialog Admin.",
+    "face_id_failed": "Face ID tidak mengenali Anda. Masukkan kata sandi.",
+    "face_id_changed": "Face ID di perangkat ini berubah, jadi dimatikan. Masukkan kata sandi."
   },
   "privacy": {
     "notice": "Server tidak menyimpan isi pesan, jaringan sosial, maupun alamat IP; panel ini hanya menampilkan data operasional."
@@ -447,7 +452,13 @@
     "totalFiltered_other": "{{count}} akun cocok dengan filter",
     "filterUnsupported": "Server belum mengenali filter ini (versi lama): daftar di bawah tidak difilter.",
     "aliases": "Alias",
-    "noAliases": "Tidak ada alias"
+    "noAliases": "Tidak ada alias",
+    "view": {
+      "label": "Tampilan",
+      "table": "Tabel",
+      "cards": "Kartu",
+      "grid": "Kisi"
+    }
   },
   "srv": {
     "subtitle": "Pengaturan runtime. Perubahan langsung berlaku, tanpa mulai ulang.",
@@ -586,7 +597,11 @@
     "filter": "Filter (target atau pesan)…",
     "auto": "Muat ulang otomatis",
     "none": "Tidak ada entri log",
-    "noMatch": "Tidak ada entri yang cocok dengan filter"
+    "noMatch": "Tidak ada entri yang cocok dengan filter",
+    "clear": "Bersihkan",
+    "clearedSince": "Hanya menampilkan entri setelah {{time}}.",
+    "showAll": "Tampilkan semua",
+    "noneSince": "Tidak ada yang baru sejak daftar dibersihkan"
   },
   "app": {
     "subtitle": "Komputer ini: server, kunci admin, tampilan.",
@@ -621,7 +636,8 @@
     "newAccountSound": "Suara akun baru",
     "newAccountSoundHint": "Bunyi bip ganda setiap kali seseorang mendaftar. Berfungsi selama panel ini terbuka dan tidak terkunci.",
     "newAccountSoundTest": "Putar",
-    "newAccountToast": "Akun baru: {{n}}"
+    "newAccountToast": "Akun baru: {{n}}",
+    "faceIdHint": "Kunci admin juga disimpan di Rantai Kunci perangkat ini dan terbuka dengan Face ID. Kata sandi tetap berfungsi."
   },
   "bots": {
     "subtitle": "Bot yang dibuat oleh akun. Matikan atau hapus bot yang menyamar sebagai layanan atau mengirim hal yang tidak diminta siapa pun.",
@@ -698,5 +714,45 @@
       "unfinished": "Belum selesai"
     },
     "note": "Server hanya mengetahui siapa yang mengunggah file, jenisnya (pesan atau foto profil), ukurannya, dan tanggalnya. Server tidak mengetahui nama file, jenis filenya, kepada siapa file dikirim, atau isinya: file dienkripsi di perangkat. File tidak dapat diunduh atau dihapus dari sini."
+  },
+  "groups": {
+    "subtitle": "Setiap grup, beserta yang diketahui server tentangnya: siapa pembuatnya, siapa saja anggotanya, dan aturannya. Nama grup dienkripsi end-to-end dan tidak pernah sampai ke server.",
+    "search": "Cari berdasarkan @nama publik, nomor anggota, atau @nama pengguna, atau ID grup",
+    "empty": "Belum ada yang membuat grup.",
+    "noMatch": "Tidak ada grup yang cocok.",
+    "oldServer": "Server ini belum mendaftar grup. Perbarui server untuk melihatnya.",
+    "filter": {
+      "all": "Semua",
+      "public": "Publik",
+      "link": "Dengan tautan"
+    },
+    "group": "Grup",
+    "creator": "Dibuat oleh",
+    "members": "Anggota",
+    "created": "Dibuat",
+    "lastJoin": "Bergabung terakhir",
+    "adminsCount": "{{n}} admin",
+    "total": "{{n}} grup",
+    "nameHidden": "Nama terenkripsi; ini adalah awal ID grup",
+    "public": "Publik",
+    "link": "Tautan undangan",
+    "approval": "Persetujuan",
+    "adminsSend": "Hanya admin yang menulis",
+    "adminsEdit": "Hanya admin yang mengubah grup",
+    "hideMembers": "Anggota saling tersembunyi",
+    "disappearing": "Pesan menghilang",
+    "creatorGone": "Akun dihapus",
+    "note": "Tidak ditampilkan, karena server tidak dapat membacanya: nama, deskripsi, gambar, dan pesan grup. Tautan panggilan juga sebuah grup dan tampak sama di sini. Grup privat (v2) tidak didaftar.",
+    "detail": "Grup",
+    "id": "ID grup",
+    "inviteLink": "Tautan undangan",
+    "linkOpen": "Aktif, siapa pun dengan tautan bisa bergabung",
+    "linkApproval": "Aktif, admin menyetujui setiap permintaan",
+    "requests": "Permintaan menunggu",
+    "bans": "Dikeluarkan dan diblokir",
+    "memberList": "Anggota",
+    "noMembers": "Tidak ada anggota.",
+    "admin": "Admin",
+    "banned": "Diblokir"
   }
 }

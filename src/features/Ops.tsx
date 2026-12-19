@@ -1,5 +1,5 @@
 // Security counters, calls & push status, server logs.
-import { Group, SegmentedControl, SimpleGrid, Switch, Table, Text, TextInput } from "@mantine/core";
+import { Anchor, Button, Group, SegmentedControl, SimpleGrid, Switch, Table, Text, TextInput } from "@mantine/core";
 import { type CSSProperties, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "../components/Icon";
@@ -337,17 +337,27 @@ function CallQuality({ f }: { f: CallFeedback }) {
   );
 }
 
+const LOGS_CLEARED_KEY = "dialog-admin-logs-cleared";
+
 export function Logs() {
   const { t } = useTranslation();
   const [level, setLevel] = useState<LogLevel>("warn");
   const [auto, setAuto] = useState(true);
   const [filter, setFilter] = useState("");
+  // "Clear" hides what is on the screen now, on this computer only: the server keeps its
+  // entries (other admins still see them), and whatever it logs from here on shows up.
+  const [clearedAt, setClearedAt] = useState<number>(() => Number(localStorage.getItem(LOGS_CLEARED_KEY)) || 0);
   const q = useAdminQuery<LogsT>(withQuery("/v1/admin/logs", { level, limit: 500 }), auto ? 10_000 : null);
   const items = useMemo(() => {
     const f = filter.trim().toLowerCase();
-    const list = q.data?.items ?? [];
+    const list = (q.data?.items ?? []).filter((l) => !clearedAt || Date.parse(l.ts) > clearedAt);
     return f ? list.filter((l) => `${l.target} ${l.message}`.toLowerCase().includes(f)) : list;
-  }, [q.data, filter]);
+  }, [q.data, filter, clearedAt]);
+  const clear = (at: number) => {
+    if (at) localStorage.setItem(LOGS_CLEARED_KEY, String(at));
+    else localStorage.removeItem(LOGS_CLEARED_KEY);
+    setClearedAt(at);
+  };
 
   return (
     <div className="page page-fill">
@@ -369,10 +379,30 @@ export function Logs() {
           style={{ flex: 1, minWidth: 200 }}
         />
         <Switch label={t("logs.auto")} checked={auto} onChange={(e) => setAuto(e.currentTarget.checked)} />
+        <Button
+          variant="default"
+          data-logs-clear
+          disabled={items.length === 0}
+          onClick={() => {
+            // Up to the newest entry shown, or now: whichever is later (the clocks may differ).
+            const newest = Math.max(0, ...(q.data?.items ?? []).map((l) => Date.parse(l.ts) || 0));
+            clear(Math.max(Date.now(), newest));
+          }}
+        >
+          {t("logs.clear")}
+        </Button>
       </Group>
+      {clearedAt > 0 && (
+        <Text size="sm" c="dimmed" data-logs-cleared>
+          {t("logs.clearedSince", { time: fmtDateTime(new Date(clearedAt).toISOString()) })}{" "}
+          <Anchor component="button" type="button" size="sm" onClick={() => clear(0)}>
+            {t("logs.showAll")}
+          </Anchor>
+        </Text>
+      )}
       {q.error && <ApiErrorAlert error={q.error} onRetry={q.reload} />}
       {!q.data && !q.error && <Loading />}
-      {q.data && items.length === 0 && <Empty text={filter ? t("logs.noMatch") : t("logs.none")} icon="list" />}
+      {q.data && items.length === 0 && <Empty text={filter ? t("logs.noMatch") : clearedAt ? t("logs.noneSince") : t("logs.none")} icon="list" />}
       {q.data && items.length > 0 && (
         <div className="logs card">
           {items.map((l, i) => (

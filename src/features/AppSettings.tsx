@@ -193,14 +193,14 @@ export function AppSettings() {
             <div className="form-rows">
               <div className="form-row">
                 <div className="form-row-text">
-                  <div className="form-row-label">{t("unlock.touchId")}</div>
-                  <div className="form-row-hint">{t("app.touchIdHint")}</div>
+                  <div className="form-row-label">{t(status.biometry === "face" ? "unlock.faceId" : "unlock.touchId")}</div>
+                  <div className="form-row-hint">{t(status.biometry === "face" ? "app.faceIdHint" : "app.touchIdHint")}</div>
                 </div>
                 <Switch
                   checked={status.touch_id_enabled}
                   disabled={touchBusy}
                   onChange={(e) => void setTouchId(e.currentTarget.checked)}
-                  aria-label={t("unlock.touchId")}
+                  aria-label={t(status.biometry === "face" ? "unlock.faceId" : "unlock.touchId")}
                 />
               </div>
             </div>

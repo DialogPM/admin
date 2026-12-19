@@ -11,6 +11,8 @@ import { DASH, fmtDateTime, fmtNum, fmtRelative, shortId } from "../lib/format";
 import { useAdminQuery } from "../lib/hooks";
 import { useSession } from "../lib/session";
 import type { AccountDetail, AccountList } from "../lib/types";
+
+type AccountRow = AccountList["items"][number];
 import { notifyError } from "../lib/errors";
 
 export function Accounts() {
@@ -37,6 +39,18 @@ export function Accounts() {
   const pages = !searching && q.data?.total ? Math.max(1, Math.ceil(q.data.total / PAGE_SIZE)) : 1;
   // A server older than the filters ignores them and lists every account: say so.
   const unfiltered = filter !== "all" && !!q.data && !q.data.filter;
+  const [view, setViewState] = useState<View>(loadView);
+  const setView = (v: View) => {
+    setViewState(v);
+    try {
+      localStorage.setItem(VIEW_KEY, v);
+    } catch {
+      /* ignore */
+    }
+  };
+  const systems = (a: AccountRow) => (a.platforms?.length ? a.platforms.map((p) => t(`acc.system.${p}`, { defaultValue: p })).join(", ") : null);
+  const status = (a: AccountRow) =>
+    a.banned_at ? <span className="pill tone-bad">{t("acc.banned")}</span> : <span className="pill tone-ok">{t("acc.active")}</span>;
 
   return (
     <div className="page">
@@ -52,16 +66,31 @@ export function Accounts() {
         autoFocus
         className="search"
       />
-      <SegmentedControl
-        size="sm"
-        mb="md"
-        value={filter}
-        onChange={(v) => {
-          setFilter(v as Filter);
-          setPage(1);
-        }}
-        data={FILTERS.map((f) => ({ value: f, label: t(`acc.filter.${f}`) }))}
-      />
+      <div className="acc-bar">
+        <SegmentedControl
+          size="sm"
+          value={filter}
+          onChange={(v) => {
+            setFilter(v as Filter);
+            setPage(1);
+          }}
+          data={FILTERS.map((f) => ({ value: f, label: t(`acc.filter.${f}`) }))}
+        />
+        <SegmentedControl
+          size="sm"
+          aria-label={t("acc.view.label")}
+          value={view}
+          onChange={(v) => setView(v as View)}
+          data={VIEWS.map((v) => ({
+            value: v,
+            label: (
+              <span className="acc-view-opt" title={t(`acc.view.${v}`)} aria-label={t(`acc.view.${v}`)}>
+                <Icon name={VIEW_ICON[v]} size={17} />
+              </span>
+            ),
+          }))}
+        />
+      </div>
       {unfiltered && (
         <Alert color="yellow" mb="md">
           {t("acc.filterUnsupported")}
@@ -76,10 +105,60 @@ export function Accounts() {
         </Text>
       )}
       {!tooShort && q.data && q.data.items.length === 0 && <Empty text={t("acc.none")} icon="users" />}
-      {!tooShort && q.data && q.data.items.length > 0 && (
+      {!tooShort && q.data && q.data.items.length > 0 && view === "cards" && (
+        <div className="acc-cards">
+          {q.data.items.map((a) => (
+            <button type="button" key={a.id} className="acc-card" onClick={() => openAccount(a.id)}>
+              <span className={`acc-avatar${a.banned_at ? " banned" : ""}`} aria-hidden>
+                {(a.username ?? "").slice(0, 1).toUpperCase() || <Icon name="user" size={18} />}
+              </span>
+              <span className="acc-card-main">
+                <span className="acc-card-top">
+                  <span className="acc-card-name">{a.username ? `@${a.username}` : (a.number ?? shortId(a.id))}</span>
+                  {status(a)}
+                </span>
+                <span className="acc-card-line">
+                  {a.username && a.number ? `${a.number} · ` : ""}
+                  <span className="mono">{shortId(a.id)}</span>
+                </span>
+                <span className="acc-card-facts">
+                  <span>
+                    <Icon name="devices" size={14} /> {fmtNum(a.devices)}
+                    {systems(a) ? ` · ${systems(a)}` : ""}
+                  </span>
+                  <span>
+                    <Icon name="clock" size={14} /> {a.last_seen_at ? fmtRelative(a.last_seen_at) : DASH}
+                  </span>
+                  {a.created_at && (
+                    <span>
+                      <Icon name="plus" size={14} /> {fmtDateTime(a.created_at)}
+                    </span>
+                  )}
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+      {!tooShort && q.data && q.data.items.length > 0 && view === "grid" && (
+        <div className="acc-grid">
+          {q.data.items.map((a) => (
+            <button type="button" key={a.id} className="acc-tile" onClick={() => openAccount(a.id)}>
+              <span className={`acc-avatar${a.banned_at ? " banned" : ""}`} aria-hidden>
+                {(a.username ?? "").slice(0, 1).toUpperCase() || <Icon name="user" size={18} />}
+              </span>
+              <span className="acc-tile-name">{a.username ? `@${a.username}` : (a.number ?? shortId(a.id))}</span>
+              <span className="acc-tile-sub">{systems(a) ?? DASH}</span>
+              <span className="acc-tile-sub">{a.last_seen_at ? fmtRelative(a.last_seen_at) : DASH}</span>
+              {status(a)}
+            </button>
+          ))}
+        </div>
+      )}
+      {!tooShort && q.data && q.data.items.length > 0 && view === "table" && (
         <div className="card table-card">
           <Table.ScrollContainer minWidth={900}>
-            <Table className="stack" verticalSpacing="sm" highlightOnHover>
+            <Table verticalSpacing="sm" highlightOnHover>
               <Table.Thead>
                 <Table.Tr>
                   <Table.Th>{t("acc.number")}</Table.Th>
@@ -130,6 +209,20 @@ export function Accounts() {
 }
 
 const PAGE_SIZE = 50;
+const VIEWS = ["table", "cards", "grid"] as const;
+type View = (typeof VIEWS)[number];
+const VIEW_ICON = { table: "list", cards: "cards", grid: "grid" } as const;
+const VIEW_KEY = "dialog-admin-accounts-view";
+/** The choice kept on this device; before one is made, cards on a phone and the table elsewhere. */
+function loadView(): View {
+  try {
+    const v = localStorage.getItem(VIEW_KEY);
+    if (v === "table" || v === "cards" || v === "grid") return v;
+  } catch {
+    /* ignore */
+  }
+  return window.matchMedia("(max-width: 767px)").matches ? "cards" : "table";
+}
 const FILTERS = ["all", "active24", "active48", "today"] as const;
 type Filter = (typeof FILTERS)[number];
 

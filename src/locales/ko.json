@@ -27,7 +27,8 @@
     "logs": "로그",
     "settings": "설정",
     "bots": "봇",
-    "attachments": "첨부 파일"
+    "attachments": "첨부 파일",
+    "groups": "그룹"
   },
   "gate": {
     "tagline": "Dialog 서버 운영 패널",
@@ -91,7 +92,9 @@
     "keyFingerprint": "키",
     "touchId": "Touch ID로 잠금 해제",
     "remember": "이 Mac에 기억하고 Touch ID로 잠금 해제",
-    "touchIdReason": "관리자 키 잠금 해제"
+    "touchIdReason": "관리자 키 잠금 해제",
+    "faceId": "Face ID로 잠금 해제",
+    "rememberFace": "이 기기에 기억하고 Face ID로 잠금 해제"
   },
   "password": {
     "strength": "강도",
@@ -129,7 +132,9 @@
     "touch_id_changed": "이 Mac의 지문이 변경되어 Touch ID를 껐습니다. 비밀번호를 입력하세요.",
     "touch_id_missing": "키가 더 이상 키체인에 없습니다. 비밀번호를 입력하세요.",
     "touch_id_unsupported": "이 컴퓨터에서는 Touch ID를 사용할 수 없습니다.",
-    "invalid_key_code": "Dialog Admin 키 코드가 아닙니다."
+    "invalid_key_code": "Dialog Admin 키 코드가 아닙니다.",
+    "face_id_failed": "Face ID가 얼굴을 인식하지 못했습니다. 비밀번호를 입력하세요.",
+    "face_id_changed": "이 기기의 Face ID가 변경되어 껐습니다. 비밀번호를 입력하세요."
   },
   "privacy": {
     "notice": "서버는 메시지 내용, 소셜 관계, IP 주소를 보관하지 않으며, 이 패널은 운영 데이터만 표시합니다."
@@ -447,7 +452,13 @@
     "totalFiltered_other": "필터와 일치하는 계정 {{count}}개",
     "filterUnsupported": "서버가 아직 이 필터를 지원하지 않습니다(이전 버전). 아래 목록은 필터링되지 않았습니다.",
     "aliases": "별칭",
-    "noAliases": "별칭 없음"
+    "noAliases": "별칭 없음",
+    "view": {
+      "label": "보기",
+      "table": "표",
+      "cards": "카드",
+      "grid": "격자"
+    }
   },
   "srv": {
     "subtitle": "런타임 설정. 변경 사항은 다시 시작하지 않아도 즉시 적용됩니다.",
@@ -586,7 +597,11 @@
     "filter": "필터(대상 또는 메시지)…",
     "auto": "자동 새로고침",
     "none": "로그 항목 없음",
-    "noMatch": "필터와 일치하는 항목 없음"
+    "noMatch": "필터와 일치하는 항목 없음",
+    "clear": "지우기",
+    "clearedSince": "{{time}} 이후의 항목만 표시합니다.",
+    "showAll": "모두 보기",
+    "noneSince": "목록을 지운 이후 새 항목이 없습니다"
   },
   "app": {
     "subtitle": "이 컴퓨터: 서버, 관리자 키, 화면.",
@@ -621,7 +636,8 @@
     "newAccountSound": "새 계정 알림음",
     "newAccountSoundHint": "누군가 가입할 때마다 삐삐 하고 두 번 울립니다. 이 패널이 열려 있고 잠금 해제된 동안 작동합니다.",
     "newAccountSoundTest": "재생",
-    "newAccountToast": "새 계정: {{n}}"
+    "newAccountToast": "새 계정: {{n}}",
+    "faceIdHint": "관리자 키는 이 기기의 키체인에도 보관되며 Face ID로 열 수 있습니다. 비밀번호는 계속 사용할 수 있습니다."
   },
   "bots": {
     "subtitle": "계정이 만든 봇입니다. 서비스를 사칭하거나 아무도 원하지 않는 것을 보내는 봇은 끄거나 삭제하세요.",
@@ -698,5 +714,45 @@
       "unfinished": "미완료"
     },
     "note": "서버는 파일을 업로드한 사람, 종류(메시지 또는 프로필 사진), 크기, 날짜만 압니다. 파일 이름, 파일 형식, 받는 사람, 내용은 알지 못합니다. 파일은 기기에서 암호화됩니다. 여기에서 파일을 다운로드하거나 삭제할 수 없습니다."
+  },
+  "groups": {
+    "subtitle": "모든 그룹과 서버가 아는 정보(만든 사람, 멤버, 규칙)입니다. 그룹 이름은 종단 간 암호화되어 서버에 전달되지 않습니다.",
+    "search": "공개 @이름, 멤버 번호, @사용자 이름 또는 그룹 ID로 검색",
+    "empty": "아직 그룹을 만든 사람이 없습니다.",
+    "noMatch": "일치하는 그룹이 없습니다.",
+    "oldServer": "이 서버는 아직 그룹을 목록으로 표시하지 않습니다. 서버를 업데이트하세요.",
+    "filter": {
+      "all": "전체",
+      "public": "공개",
+      "link": "링크 있음"
+    },
+    "group": "그룹",
+    "creator": "만든 사람",
+    "members": "멤버",
+    "created": "생성일",
+    "lastJoin": "최근 참여",
+    "adminsCount": "관리자 {{n}}명",
+    "total": "그룹 {{n}}개",
+    "nameHidden": "이름은 암호화되어 있습니다. 그룹 ID의 앞부분입니다",
+    "public": "공개",
+    "link": "초대 링크",
+    "approval": "승인",
+    "adminsSend": "관리자만 작성",
+    "adminsEdit": "관리자만 그룹 편집",
+    "hideMembers": "멤버끼리 서로 숨김",
+    "disappearing": "사라지는 메시지",
+    "creatorGone": "삭제된 계정",
+    "note": "서버가 읽을 수 없어 표시되지 않음: 그룹 이름, 설명, 사진, 메시지. 통화 링크도 그룹이며 여기서 똑같이 보입니다. 비공개(v2) 그룹은 목록에 없습니다.",
+    "detail": "그룹",
+    "id": "그룹 ID",
+    "inviteLink": "초대 링크",
+    "linkOpen": "켜짐, 링크가 있으면 누구나 참여",
+    "linkApproval": "켜짐, 관리자가 요청마다 승인",
+    "requests": "대기 중인 요청",
+    "bans": "제거 및 차단됨",
+    "memberList": "멤버",
+    "noMembers": "멤버가 없습니다.",
+    "admin": "관리자",
+    "banned": "정지됨"
   }
 }

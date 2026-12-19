@@ -27,7 +27,8 @@
     "logs": "日志",
     "settings": "设置",
     "bots": "机器人",
-    "attachments": "附件"
+    "attachments": "附件",
+    "groups": "群组"
   },
   "gate": {
     "tagline": "Dialog 服务器的运维面板",
@@ -91,7 +92,9 @@
     "keyFingerprint": "密钥",
     "touchId": "使用触控 ID 解锁",
     "remember": "在这台 Mac 上记住，并使用触控 ID 解锁",
-    "touchIdReason": "解锁管理员密钥"
+    "touchIdReason": "解锁管理员密钥",
+    "faceId": "使用面容 ID 解锁",
+    "rememberFace": "在这台设备上记住，并使用面容 ID 解锁"
   },
   "password": {
     "strength": "强度",
@@ -129,7 +132,9 @@
     "touch_id_changed": "这台 Mac 上的指纹已更改，触控 ID 已关闭。请输入密码。",
     "touch_id_missing": "钥匙串中已没有该密钥。请输入密码。",
     "touch_id_unsupported": "这台电脑无法使用触控 ID。",
-    "invalid_key_code": "这不是 Dialog Admin 的密钥二维码。"
+    "invalid_key_code": "这不是 Dialog Admin 的密钥二维码。",
+    "face_id_failed": "面容 ID 未能识别你。请输入密码。",
+    "face_id_changed": "这台设备上的面容 ID 已更改，已将其关闭。请输入密码。"
   },
   "privacy": {
     "notice": "服务器不保存任何消息内容、社交关系或 IP 地址；此面板仅显示运维数据。"
@@ -447,7 +452,13 @@
     "totalFiltered_other": "{{count}} 个账户符合筛选条件",
     "filterUnsupported": "服务器尚不支持这些筛选条件（旧版本）：下方列表未经筛选。",
     "aliases": "别名",
-    "noAliases": "没有别名"
+    "noAliases": "没有别名",
+    "view": {
+      "label": "显示",
+      "table": "表格",
+      "cards": "卡片",
+      "grid": "网格"
+    }
   },
   "srv": {
     "subtitle": "运行时设置。更改立即生效，无需重启。",
@@ -586,7 +597,11 @@
     "filter": "筛选（target 或消息）…",
     "auto": "自动刷新",
     "none": "没有日志条目",
-    "noMatch": "没有符合筛选条件的条目"
+    "noMatch": "没有符合筛选条件的条目",
+    "clear": "清空",
+    "clearedSince": "仅显示 {{time}} 之后的条目。",
+    "showAll": "显示全部",
+    "noneSince": "清空列表后没有新内容"
   },
   "app": {
     "subtitle": "本机：服务器、管理员密钥、外观。",
@@ -621,7 +636,8 @@
     "newAccountSound": "新账户提示音",
     "newAccountSoundHint": "每当有人注册时发出两声短促的提示音。仅在此面板打开且已解锁时有效。",
     "newAccountSoundTest": "播放",
-    "newAccountToast": "新账户：{{n}}"
+    "newAccountToast": "新账户：{{n}}",
+    "faceIdHint": "管理员密钥同时保存在这台设备的钥匙串中，可使用面容 ID 打开。密码仍然可用。"
   },
   "bots": {
     "subtitle": "由账户创建的机器人。关闭或删除冒充服务或发送无人请求内容的机器人。",
@@ -698,5 +714,45 @@
       "unfinished": "未完成"
     },
     "note": "服务器只知道文件由谁上传、类型（消息或头像）、大小和日期。它不知道文件名、文件格式、发送给了谁或包含什么：文件在设备上加密。无法在此下载或删除文件。"
+  },
+  "groups": {
+    "subtitle": "所有群组，以及服务器掌握的相关信息：创建者、成员和规则。群组名称经端到端加密，不会到达服务器。",
+    "search": "按公开 @名称、成员号码或 @用户名，或群组 ID 搜索",
+    "empty": "还没有人创建群组。",
+    "noMatch": "没有匹配的群组。",
+    "oldServer": "此服务器尚不支持列出群组。请更新服务器后查看。",
+    "filter": {
+      "all": "全部",
+      "public": "公开",
+      "link": "有链接"
+    },
+    "group": "群组",
+    "creator": "创建者",
+    "members": "成员",
+    "created": "创建时间",
+    "lastJoin": "最近加入",
+    "adminsCount": "{{n}} 名管理员",
+    "total": "{{n}} 个群组",
+    "nameHidden": "名称已加密；这是群组 ID 的开头",
+    "public": "公开",
+    "link": "邀请链接",
+    "approval": "审批",
+    "adminsSend": "仅管理员可发言",
+    "adminsEdit": "仅管理员可编辑群组",
+    "hideMembers": "成员互相隐藏",
+    "disappearing": "限时消息",
+    "creatorGone": "账户已删除",
+    "note": "因服务器无法读取而不显示：群组名称、简介、头像和消息。通话链接也是一种群组，在这里看起来相同。私密（v2）群组不会列出。",
+    "detail": "群组",
+    "id": "群组 ID",
+    "inviteLink": "邀请链接",
+    "linkOpen": "开启，持链接者可直接加入",
+    "linkApproval": "开启，由管理员审批每个申请",
+    "requests": "待处理的申请",
+    "bans": "已移除并拉黑",
+    "memberList": "成员",
+    "noMembers": "暂无成员。",
+    "admin": "管理员",
+    "banned": "已封禁"
   }
 }

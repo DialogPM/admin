@@ -27,7 +27,8 @@
     "logs": "Logi",
     "settings": "Ustawienia",
     "bots": "Boty",
-    "attachments": "Załączniki"
+    "attachments": "Załączniki",
+    "groups": "Grupy"
   },
   "gate": {
     "tagline": "Panel operatora Twojego serwera Dialog",
@@ -91,7 +92,9 @@
     "keyFingerprint": "Klucz",
     "touchId": "Odblokuj przez Touch ID",
     "remember": "Zapamiętaj na tym Macu i odblokowuj przez Touch ID",
-    "touchIdReason": "odblokować klucz administratora"
+    "touchIdReason": "odblokować klucz administratora",
+    "faceId": "Odblokuj przez Face ID",
+    "rememberFace": "Zapamiętaj na tym urządzeniu i odblokowuj przez Face ID"
   },
   "password": {
     "strength": "Siła",
@@ -129,7 +132,9 @@
     "touch_id_changed": "Odciski palców na tym Macu zmieniły się, więc Touch ID został wyłączony. Wpisz hasło.",
     "touch_id_missing": "Klucza nie ma już w Pęku kluczy. Wpisz hasło.",
     "touch_id_unsupported": "Touch ID nie jest dostępny na tym komputerze.",
-    "invalid_key_code": "To nie jest kod klucza Dialog Admin."
+    "invalid_key_code": "To nie jest kod klucza Dialog Admin.",
+    "face_id_failed": "Face ID nie rozpoznał Cię. Wpisz hasło.",
+    "face_id_changed": "Face ID na tym urządzeniu zmienił się, więc został wyłączony. Wpisz hasło."
   },
   "privacy": {
     "notice": "Serwer nie przechowuje treści wiadomości, grafu społecznego ani adresów IP; ten panel pokazuje tylko dane operacyjne."
@@ -459,7 +464,13 @@
     "totalFiltered_other": "{{count}} konta pasuje do filtra",
     "filterUnsupported": "Serwer nie zna jeszcze tych filtrów (starsza wersja): lista poniżej nie jest filtrowana.",
     "aliases": "Aliasy",
-    "noAliases": "Brak aliasów"
+    "noAliases": "Brak aliasów",
+    "view": {
+      "label": "Widok",
+      "table": "Tabela",
+      "cards": "Karty",
+      "grid": "Siatka"
+    }
   },
   "srv": {
     "subtitle": "Ustawienia w czasie działania. Zmiany obowiązują od razu, bez restartu.",
@@ -601,7 +612,11 @@
     "filter": "Filtr (cel lub komunikat)…",
     "auto": "Autoodświeżanie",
     "none": "Brak wpisów w logu",
-    "noMatch": "Żaden wpis nie pasuje do filtra"
+    "noMatch": "Żaden wpis nie pasuje do filtra",
+    "clear": "Wyczyść",
+    "clearedSince": "Widoczne są tylko wpisy po {{time}}.",
+    "showAll": "Pokaż wszystko",
+    "noneSince": "Nic nowego od wyczyszczenia listy"
   },
   "app": {
     "subtitle": "Ten komputer: serwer, klucz administratora, wygląd.",
@@ -636,7 +651,8 @@
     "newAccountSound": "Dźwięk nowego konta",
     "newAccountSoundHint": "Podwójny sygnał za każdym razem, gdy ktoś się zarejestruje. Działa, dopóki ten panel jest otwarty i odblokowany.",
     "newAccountSoundTest": "Odtwórz",
-    "newAccountToast": "Nowe konta: {{n}}"
+    "newAccountToast": "Nowe konta: {{n}}",
+    "faceIdHint": "Klucz administratora jest też przechowywany w Pęku kluczy tego urządzenia i otwiera się przez Face ID. Hasło nadal działa."
   },
   "bots": {
     "subtitle": "Boty utworzone przez konta. Wyłącz lub usuń te, które podszywają się pod serwis albo wysyłają to, o co nikt nie prosił.",
@@ -713,5 +729,45 @@
       "unfinished": "Niedokończone"
     },
     "note": "Serwer wie tylko, kto przesłał plik, jego rodzaj (wiadomość lub zdjęcie profilowe), rozmiar i daty. Nie zna nazwy pliku, jego typu, odbiorcy ani zawartości: pliki są szyfrowane na urządzeniu. Nie można ich stąd pobrać ani usunąć."
+  },
+  "groups": {
+    "subtitle": "Każda grupa wraz z tym, co serwer o niej wie: kto ją utworzył, kto w niej jest i jakie ma zasady. Nazwy grup są szyfrowane end-to-end i nigdy nie trafiają na serwer.",
+    "search": "Szukaj według publicznej @nazwy, numeru członka lub @nazwy użytkownika albo ID grupy",
+    "empty": "Nikt jeszcze nie utworzył grupy.",
+    "noMatch": "Żadna grupa nie pasuje.",
+    "oldServer": "Ten serwer nie wyświetla jeszcze grup. Zaktualizuj serwer, aby je zobaczyć.",
+    "filter": {
+      "all": "Wszystkie",
+      "public": "Publiczne",
+      "link": "Z linkiem"
+    },
+    "group": "Grupa",
+    "creator": "Utworzona przez",
+    "members": "Członkowie",
+    "created": "Utworzono",
+    "lastJoin": "Ostatnie dołączenie",
+    "adminsCount": "Adminów: {{n}}",
+    "total": "Grup: {{n}}",
+    "nameHidden": "Nazwa jest zaszyfrowana; to początek ID grupy",
+    "public": "Publiczna",
+    "link": "Link zapraszający",
+    "approval": "Zatwierdzanie",
+    "adminsSend": "Piszą tylko admini",
+    "adminsEdit": "Grupę edytują tylko admini",
+    "hideMembers": "Członkowie ukryci przed sobą",
+    "disappearing": "Znikające wiadomości",
+    "creatorGone": "Konto usunięte",
+    "note": "Niewidoczne, bo serwer nie może ich odczytać: nazwa, opis, zdjęcie i wiadomości grupy. Link do połączenia też jest grupą i wygląda tu tak samo. Grupy prywatne (v2) nie są wyświetlane.",
+    "detail": "Grupa",
+    "id": "ID grupy",
+    "inviteLink": "Link zapraszający",
+    "linkOpen": "Włączony, każdy z linkiem dołącza",
+    "linkApproval": "Włączony, admin zatwierdza każde zgłoszenie",
+    "requests": "Oczekujące prośby",
+    "bans": "Usunięci i zablokowani",
+    "memberList": "Członkowie",
+    "noMembers": "Brak członków.",
+    "admin": "Admin",
+    "banned": "Zbanowany"
   }
 }

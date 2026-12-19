@@ -15,6 +15,8 @@ export interface AdminStatus {
   touch_id_available: boolean;
   /** "Unlock with Touch ID" is on: the key is also in the Keychain of this Mac. */
   touch_id_enabled: boolean;
+  /** What the quick unlock reads on this device: a fingerprint, Face ID, or nothing. */
+  biometry?: "touch" | "face" | "";
 }
 
 /** The app's own signed update (src-tauri/src/updater.rs). */
@@ -365,6 +367,48 @@ export interface AdminBot {
 export interface AdminBots {
   items: AdminBot[];
   total: number;
+}
+
+/** One classic group as the server holds it (`GET /v1/admin/groups/list`). Its name is end-to-end encrypted: never here. */
+export interface AdminGroup {
+  id: string;
+  created_at: number;
+  created_by: string;
+  /** Null once the creator's account is gone. */
+  creator_number: string | null;
+  creator_username: string | null;
+  /** The @name the admins published the group under, if any. */
+  public_name: string | null;
+  invite_link: boolean;
+  invite_approval: boolean;
+  members: number;
+  admins: number;
+  last_joined_at: number | null;
+  join_requests: number;
+  bans: number;
+  only_admins_send: boolean;
+  only_admins_edit: boolean;
+  disappearing_seconds: number;
+  hide_members: boolean;
+}
+
+export interface AdminGroups {
+  items: AdminGroup[];
+  total: number;
+}
+
+export interface AdminGroupMember {
+  account_id: string;
+  number: string;
+  username: string | null;
+  role: "admin" | "member";
+  joined_at: number;
+  banned_at: number | null;
+}
+
+/** `GET /v1/admin/groups/{id}`: the row of the list plus the members, oldest first. */
+export interface AdminGroupDetail extends AdminGroup {
+  member_list: AdminGroupMember[];
 }
 
 /** Groups of one kind (`GET /v1/admin/groups`): "v1" with the member list on the server, "v2" private groups. */
