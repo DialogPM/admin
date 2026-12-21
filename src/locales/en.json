@@ -166,6 +166,7 @@
     "newHint": "+{{d}} 24h · +{{w}} 7d",
     "banned": "Banned",
     "devicesActive": "Active devices 24h",
+    "devicesActive1h": "Active devices 1h",
     "devicesHint": "{{w}} in 7d · {{total}} total",
     "online": "Online now",
     "queued": "Queued messages",
@@ -487,7 +488,9 @@
       "client_latest_ios": "iPhone and iPad: latest version",
       "client_min_ios": "iPhone and iPad: minimum version",
       "calls_relay_strangers": "Relay calls with non-contacts",
-      "calls_large_enabled": "Large group calls"
+      "calls_large_enabled": "Large group calls",
+      "default_call_show_caller": "Show who is calling",
+      "default_call_system_history": "Calls in the phone's call history"
     },
     "h": {
       "registration_enabled": "When off, nobody can create a new account.",
@@ -503,7 +506,9 @@
       "client_min": "Apps older than this must update before they can be used. Set it only once the new version is available in every store. Empty: no requirement.",
       "calls_relay_strangers": "Calls with people who are not in a user's contacts go only through the relay server (TURN), so they do not see the user's IP address. Uses the relay server's bandwidth. Apps apply it the next time they connect.",
       "calls_large_enabled": "Group calls with many participants go through a separately installed media server (server-sfu). When off, group calls work as before: each device connected to every other.",
-      "calls_large_unconfigured": "No media server is configured on this server (CHATAPP_SFU_URL), so this cannot be turned on."
+      "calls_large_unconfigured": "No media server is configured on this server (CHATAPP_SFU_URL), so this cannot be turned on.",
+      "default_call_show_caller": "The phone's call screen and call notifications show the caller's name. Off: only the app's name.",
+      "default_call_system_history": "Calls appear in the phone's own call history, from where they can be called back."
     },
     "source": {
       "env": "env",
@@ -529,7 +534,9 @@
     "versionsHint": "Announce a new version here once it is published. The apps read this at start and compare it with their own version; they never download anything from the server.",
     "versionFormat": "Use a version like 1.0.1",
     "versionMinAboveLatest": "The minimum cannot be above the latest version",
-    "versionNone": "not announced"
+    "versionNone": "not announced",
+    "appDefaultsTitle": "Defaults for the apps",
+    "appDefaultsHint": "An app follows these until its user changes the setting on their device. A change reaches the apps the next time they connect."
   },
   "sec": {
     "subtitle": "Counters since the server started.",
@@ -595,7 +602,87 @@
       "version": "Version",
       "perDay": "Ratings per day",
       "empty": "No ratings yet. The apps ask after a call now and then.",
-      "note": "The apps ask now and then, after a call, for one to five stars and what went wrong. The server keeps daily totals only: not who rated, not which call. Days are UTC."
+      "note": "The apps ask now and then, after a call, for one to five stars and what went wrong. The server keeps daily totals, and a rating of 3 stars or less that came with technical statistics also as a report (below): not who rated, not which call. Days are UTC."
+    },
+    "rep": {
+      "title": "Reports of bad calls",
+      "note": "A rating of 3 stars or less that came with technical statistics is kept as a report for 90 days: the hour, the system and version, the statistics, and the country and network operator derived from the connection. Not who rated, not the call, not the address.",
+      "empty": "No reports here.",
+      "allSystems": "All systems",
+      "allIssues": "All problems",
+      "hour": "Hour",
+      "system": "System",
+      "device": "Device",
+      "stars": "Rating",
+      "issues": "Problems",
+      "path": "Connection",
+      "net": "Network",
+      "country": "Country",
+      "operator": "Operator",
+      "setup": "Time to connect",
+      "never": "Did not connect",
+      "older": "Older",
+      "newest": "Newest",
+      "detail": "Call report",
+      "kind": "Kind of call",
+      "audio": "Voice call",
+      "video": "Video call",
+      "yes": "Yes",
+      "no": "No",
+      "unknown": "Unknown",
+      "p50p90": "Two values: the median and the 90th percentile over the call.",
+      "f": {
+        "device": "Device",
+        "os": "System version",
+        "role": "Side",
+        "setup_ms": "Time to connect",
+        "ring_ms": "Ringing until answered",
+        "ice_ms": "Answer to connection",
+        "reconnects": "Reconnections",
+        "local_cand": "Local candidate",
+        "remote_cand": "Remote candidate",
+        "net_changed": "Network changed during the call",
+        "duration_s": "Connected time",
+        "end": "How it ended",
+        "rtt": "Round trip",
+        "jitter": "Jitter",
+        "loss": "Packet loss",
+        "codecs": "Codecs",
+        "freezes": "Video freezes",
+        "video_down": "Video stepped down",
+        "step": "lowest step {{n}}",
+        "video_reduced_s": "Time with reduced video",
+        "samples": "Readings"
+      },
+      "val": {
+        "path": {
+          "direct": "Direct",
+          "relay": "Relay"
+        },
+        "net": {
+          "wifi": "Wi-Fi",
+          "cellular": "Mobile data",
+          "ethernet": "Ethernet",
+          "other": "Other",
+          "none": "None"
+        },
+        "role": {
+          "caller": "Caller",
+          "callee": "Called"
+        },
+        "end": {
+          "local": "Hung up here",
+          "remote": "Hung up by the other side",
+          "dropped": "Connection lost",
+          "failed": "Never connected"
+        },
+        "cand": {
+          "host": "Local address",
+          "srflx": "Public address",
+          "prflx": "Discovered address",
+          "relay": "Relay"
+        }
+      }
     }
   },
   "logs": {

@@ -166,6 +166,7 @@
     "newHint": "+{{d}} 24 小时 · +{{w}} 7 天",
     "banned": "已封禁",
     "devicesActive": "24 小时活跃设备",
+    "devicesActive1h": "1 小时活跃设备",
     "devicesHint": "7 天内 {{w}} · 共 {{total}}",
     "online": "当前在线",
     "queued": "排队中的消息",
@@ -483,7 +484,9 @@
       "client_latest_ios": "iPhone 和 iPad：最新版本",
       "client_min_ios": "iPhone 和 iPad：最低版本",
       "calls_relay_strangers": "中继与非联系人的通话",
-      "calls_large_enabled": "大型群组通话"
+      "calls_large_enabled": "大型群组通话",
+      "default_call_show_caller": "显示来电者",
+      "default_call_system_history": "通话显示在手机通话记录中"
     },
     "h": {
       "registration_enabled": "关闭后，任何人都无法创建新账户。",
@@ -499,7 +502,9 @@
       "client_min": "低于此版本的应用必须更新后才能使用。请仅在新版本已在所有应用商店上架后设置。留空：不作要求。",
       "calls_relay_strangers": "与不在用户联系人中的人通话时，仅通过中继服务器 (TURN) 传输，对方看不到用户的 IP 地址。会占用中继服务器的带宽。应用在下次连接时生效。",
       "calls_large_enabled": "参与人数较多的群组通话通过单独安装的媒体服务器 (server-sfu) 进行。关闭时，群组通话与以前一样：每台设备与其他所有设备相连。",
-      "calls_large_unconfigured": "此服务器未配置媒体服务器 (CHATAPP_SFU_URL)，因此无法开启。"
+      "calls_large_unconfigured": "此服务器未配置媒体服务器 (CHATAPP_SFU_URL)，因此无法开启。",
+      "default_call_show_caller": "手机的来电界面和来电通知显示来电者的名字。关闭时只显示应用名称。",
+      "default_call_system_history": "通话会出现在手机自带的通话记录中，可从那里回拨。"
     },
     "source": {
       "env": "env",
@@ -524,7 +529,9 @@
     "versionsHint": "新版本发布后在此公布。应用在启动时读取此信息并与自身版本比较；应用从不从服务器下载任何内容。",
     "versionFormat": "请使用类似 1.0.1 的版本号",
     "versionMinAboveLatest": "最低版本不能高于最新版本",
-    "versionNone": "未公布"
+    "versionNone": "未公布",
+    "appDefaultsTitle": "应用的默认设置",
+    "appDefaultsHint": "在用户于自己的设备上更改该设置之前，应用都遵循这些默认值。更改会在应用下次连接时生效。"
   },
   "sec": {
     "subtitle": "自服务器启动以来的计数。",
@@ -590,7 +597,87 @@
       "version": "版本",
       "perDay": "每日评分",
       "empty": "暂无评分。应用会在通话后不定期询问。",
-      "note": "应用会在通话后不定期请用户给出一到五星的评分并选择出现的问题。服务器只保存每日总数：不保存是谁评分，也不保存是哪次通话。日期为 UTC。"
+      "note": "应用会在通话后不时请用户打一到五星并说明哪里出了问题。服务器保存每日总数，另外把附带技术统计的三星及以下评分保存为报告（见下方）：不保存是谁评分，也不保存是哪次通话。日期为 UTC。"
+    },
+    "rep": {
+      "title": "质量差的通话报告",
+      "note": "附带技术统计的三星及以下评分会作为报告保存 90 天：小时、系统和版本、统计数据，以及根据连接推断的国家/地区和网络运营商。不保存是谁评分、哪次通话或地址。",
+      "empty": "没有报告。",
+      "allSystems": "所有系统",
+      "allIssues": "所有问题",
+      "hour": "小时",
+      "system": "系统",
+      "device": "设备",
+      "stars": "评分",
+      "issues": "问题",
+      "path": "连接",
+      "net": "网络",
+      "country": "国家/地区",
+      "operator": "运营商",
+      "setup": "连接用时",
+      "never": "未连接",
+      "older": "更早",
+      "newest": "最新",
+      "detail": "通话报告",
+      "kind": "通话类型",
+      "audio": "语音通话",
+      "video": "视频通话",
+      "yes": "是",
+      "no": "否",
+      "unknown": "未知",
+      "p50p90": "两个值：通话期间的中位数和第 90 百分位数。",
+      "f": {
+        "device": "设备",
+        "os": "系统版本",
+        "role": "一方",
+        "setup_ms": "连接用时",
+        "ring_ms": "响铃至接听",
+        "ice_ms": "接听至连接",
+        "reconnects": "重新连接次数",
+        "local_cand": "本地候选",
+        "remote_cand": "远端候选",
+        "net_changed": "通话期间网络发生变化",
+        "duration_s": "连接时长",
+        "end": "结束方式",
+        "rtt": "往返时间",
+        "jitter": "抖动",
+        "loss": "丢包",
+        "codecs": "编解码器",
+        "freezes": "画面卡住",
+        "video_down": "视频降级",
+        "step": "最低档位 {{n}}",
+        "video_reduced_s": "视频降级时长",
+        "samples": "测量次数"
+      },
+      "val": {
+        "path": {
+          "direct": "直连",
+          "relay": "经中继"
+        },
+        "net": {
+          "wifi": "Wi-Fi",
+          "cellular": "移动数据",
+          "ethernet": "以太网",
+          "other": "其他",
+          "none": "无"
+        },
+        "role": {
+          "caller": "主叫",
+          "callee": "被叫"
+        },
+        "end": {
+          "local": "在此挂断",
+          "remote": "对方挂断",
+          "dropped": "连接中断",
+          "failed": "从未连接"
+        },
+        "cand": {
+          "host": "本地地址",
+          "srflx": "公网地址",
+          "prflx": "发现的地址",
+          "relay": "中继"
+        }
+      }
     }
   },
   "logs": {

@@ -166,6 +166,7 @@
     "newHint": "+{{d}} 24 h · +{{w}} 7 T",
     "banned": "Gesperrt",
     "devicesActive": "Aktive Geräte 24 h",
+    "devicesActive1h": "Aktive Geräte 1 h",
     "devicesHint": "{{w}} in 7 T · {{total}} insgesamt",
     "online": "Jetzt online",
     "queued": "Wartende Nachrichten",
@@ -487,7 +488,9 @@
       "client_latest_ios": "iPhone und iPad: neueste Version",
       "client_min_ios": "iPhone und iPad: Mindestversion",
       "calls_relay_strangers": "Anrufe mit Nicht-Kontakten über das Relay",
-      "calls_large_enabled": "Große Gruppenanrufe"
+      "calls_large_enabled": "Große Gruppenanrufe",
+      "default_call_show_caller": "Anrufer anzeigen",
+      "default_call_system_history": "Anrufe in der Anrufliste des Telefons"
     },
     "h": {
       "registration_enabled": "Wenn aus, kann niemand ein neues Konto erstellen.",
@@ -503,7 +506,9 @@
       "client_min": "Ältere Apps müssen aktualisiert werden, bevor sie genutzt werden können. Erst setzen, wenn die neue Version in allen Stores verfügbar ist. Leer: keine Vorgabe.",
       "calls_relay_strangers": "Anrufe mit Personen, die nicht in den Kontakten eines Nutzers sind, laufen nur über den Relay-Server (TURN), sodass sie seine IP-Adresse nicht sehen. Verbraucht Bandbreite des Relay-Servers. Die Apps übernehmen es bei der nächsten Verbindung.",
       "calls_large_enabled": "Gruppenanrufe mit vielen Teilnehmern laufen über einen separat installierten Medienserver (server-sfu). Wenn aus, funktionieren Gruppenanrufe wie bisher: jedes Gerät ist mit jedem verbunden.",
-      "calls_large_unconfigured": "Auf diesem Server ist kein Medienserver konfiguriert (CHATAPP_SFU_URL), daher lässt sich dies nicht einschalten."
+      "calls_large_unconfigured": "Auf diesem Server ist kein Medienserver konfiguriert (CHATAPP_SFU_URL), daher lässt sich dies nicht einschalten.",
+      "default_call_show_caller": "Anrufbildschirm und Anrufbenachrichtigungen des Telefons zeigen den Namen des Anrufers. Aus: nur den Namen der App.",
+      "default_call_system_history": "Anrufe erscheinen in der eigenen Anrufliste des Telefons und können von dort zurückgerufen werden."
     },
     "source": {
       "env": "env",
@@ -529,7 +534,9 @@
     "versionsHint": "Kündigen Sie hier eine neue Version an, sobald sie veröffentlicht ist. Die Apps lesen dies beim Start und vergleichen es mit ihrer eigenen Version; sie laden nie etwas vom Server herunter.",
     "versionFormat": "Verwenden Sie eine Version wie 1.0.1",
     "versionMinAboveLatest": "Die Mindestversion darf nicht über der neuesten Version liegen",
-    "versionNone": "nicht angekündigt"
+    "versionNone": "nicht angekündigt",
+    "appDefaultsTitle": "Standardwerte für die Apps",
+    "appDefaultsHint": "Eine App folgt diesen Werten, bis ihr Nutzer die Einstellung auf seinem Gerät ändert. Eine Änderung erreicht die Apps bei der nächsten Verbindung."
   },
   "sec": {
     "subtitle": "Zähler seit dem Start des Servers.",
@@ -595,7 +602,87 @@
       "version": "Version",
       "perDay": "Bewertungen pro Tag",
       "empty": "Noch keine Bewertungen. Die Apps fragen ab und zu nach einem Anruf.",
-      "note": "Die Apps fragen ab und zu nach einem Anruf nach ein bis fünf Sternen und danach, was schiefging. Der Server speichert nur Tagessummen: nicht, wer bewertet hat, und nicht, welcher Anruf. Tage in UTC."
+      "note": "Die Apps fragen ab und zu nach einem Anruf nach ein bis fünf Sternen und danach, was schiefging. Der Server speichert Tagessummen und eine Bewertung mit 3 Sternen oder weniger, die mit technischen Statistiken kam, zusätzlich als Bericht (unten): nicht, wer bewertet hat, und nicht, welcher Anruf. Tage in UTC."
+    },
+    "rep": {
+      "title": "Berichte über schlechte Anrufe",
+      "note": "Eine Bewertung mit 3 Sternen oder weniger, die mit technischen Statistiken kam, wird 90 Tage lang als Bericht gespeichert: die Stunde, System und Version, die Statistiken sowie Land und Netzbetreiber, aus der Verbindung abgeleitet. Nicht, wer bewertet hat, nicht der Anruf, nicht die Adresse.",
+      "empty": "Keine Berichte.",
+      "allSystems": "Alle Systeme",
+      "allIssues": "Alle Probleme",
+      "hour": "Stunde",
+      "system": "System",
+      "device": "Gerät",
+      "stars": "Bewertung",
+      "issues": "Probleme",
+      "path": "Verbindung",
+      "net": "Netz",
+      "country": "Land",
+      "operator": "Betreiber",
+      "setup": "Verbindungsaufbau",
+      "never": "Nicht verbunden",
+      "older": "Ältere",
+      "newest": "Neueste",
+      "detail": "Anrufbericht",
+      "kind": "Art des Anrufs",
+      "audio": "Sprachanruf",
+      "video": "Videoanruf",
+      "yes": "Ja",
+      "no": "Nein",
+      "unknown": "Unbekannt",
+      "p50p90": "Zwei Werte: Median und 90. Perzentil über den Anruf.",
+      "f": {
+        "device": "Gerät",
+        "os": "Systemversion",
+        "role": "Seite",
+        "setup_ms": "Verbindungsaufbau",
+        "ring_ms": "Klingeln bis zur Annahme",
+        "ice_ms": "Annahme bis Verbindung",
+        "reconnects": "Wiederverbindungen",
+        "local_cand": "Lokaler Kandidat",
+        "remote_cand": "Entfernter Kandidat",
+        "net_changed": "Netz während des Anrufs gewechselt",
+        "duration_s": "Verbundene Zeit",
+        "end": "Wie er endete",
+        "rtt": "Umlaufzeit",
+        "jitter": "Jitter",
+        "loss": "Paketverlust",
+        "codecs": "Codecs",
+        "freezes": "Bildaussetzer",
+        "video_down": "Video heruntergestuft",
+        "step": "niedrigste Stufe {{n}}",
+        "video_reduced_s": "Zeit mit reduziertem Video",
+        "samples": "Messungen"
+      },
+      "val": {
+        "path": {
+          "direct": "Direkt",
+          "relay": "Relay"
+        },
+        "net": {
+          "wifi": "WLAN",
+          "cellular": "Mobile Daten",
+          "ethernet": "Ethernet",
+          "other": "Andere",
+          "none": "Keines"
+        },
+        "role": {
+          "caller": "Anrufer",
+          "callee": "Angerufen"
+        },
+        "end": {
+          "local": "Hier aufgelegt",
+          "remote": "Von der Gegenseite aufgelegt",
+          "dropped": "Verbindung verloren",
+          "failed": "Nie verbunden"
+        },
+        "cand": {
+          "host": "Lokale Adresse",
+          "srflx": "Öffentliche Adresse",
+          "prflx": "Ermittelte Adresse",
+          "relay": "Relay"
+        }
+      }
     }
   },
   "logs": {

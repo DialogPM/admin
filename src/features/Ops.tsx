@@ -1,13 +1,13 @@
 // Security counters, calls & push status, server logs.
-import { Anchor, Button, Group, SegmentedControl, SimpleGrid, Switch, Table, Text, TextInput } from "@mantine/core";
+import { Anchor, Button, Group, Modal, SegmentedControl, Select, SimpleGrid, Switch, Table, Text, TextInput } from "@mantine/core";
 import { type CSSProperties, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "../components/Icon";
 import { ApiErrorAlert, Card, Empty, Kpi, Loading, PageHeader, StatusChip, type Tone } from "../components/ui";
 import { withQuery } from "../lib/api";
-import { DASH, fmtDateTime, fmtFixed, fmtNum, fmtRelative, fmtTime } from "../lib/format";
+import { countryName, DASH, fmtDateTime, fmtFixed, fmtNum, fmtRelative, fmtTime } from "../lib/format";
 import { useAdminQuery } from "../lib/hooks";
-import type { CallFeedback, CallsStats, LogLevel, Logs as LogsT, SecurityStats, Stats } from "../lib/types";
+import type { CallFeedback, CallIssue, CallReport, CallReports as CallReportsT, CallReportStats, CallsStats, LogLevel, Logs as LogsT, SecurityStats, Stats } from "../lib/types";
 import { Chart } from "../components/charts";
 
 export function Security() {
@@ -182,6 +182,8 @@ export function Calls() {
               <CallQuality f={feedback.data} />
             </Card>
           )}
+          {/* Older servers keep no reports (no count in the feedback answer): no card. */}
+          {feedback.data?.reports !== undefined && <CallReportsCard />}
         </>
       )}
     </div>
@@ -332,6 +334,201 @@ function CallQuality({ f }: { f: CallFeedback }) {
       </div>
       <Text size="xs" c="dimmed" mt="sm">
         {t("calls.fb.note")}
+      </Text>
+    </>
+  );
+}
+
+const SYSTEMS = ["android", "ios", "windows", "macos", "linux", "desktop", "other"] as const;
+const ISSUES: CallIssue[] = ["cut", "echo", "silent", "delay", "noise", "frozen", "blurry", "dropped", "slow"];
+
+/** "840 ms" or "8.4 s". */
+const fmtMs = (ms: number | undefined) => (ms === undefined ? DASH : ms < 1000 ? `${fmtNum(ms)} ms` : `${fmtFixed(ms / 1000, 1)} s`);
+/** "40 s" or "12 min 5 s". */
+const fmtSecs = (s: number | undefined) => {
+  if (s === undefined) return DASH;
+  if (s < 60) return `${fmtNum(s)} s`;
+  const m = Math.floor(s / 60);
+  return `${fmtNum(m)} min ${fmtNum(Math.round(s - m * 60))} s`;
+};
+
+/** The hour a report was kept under, "21 Dec 2026, 14:00". */
+const fmtHour = (ms: number) => fmtDateTime(new Date(ms).toISOString());
+
+/** Reports of bad calls: one row per rating of 3 stars or less that came with statistics. */
+function CallReportsCard() {
+  const { t } = useTranslation();
+  const [system, setSystem] = useState<string | null>(null);
+  const [issue, setIssue] = useState<string | null>(null);
+  // The `before` of each page shown so far ("" for the first): back goes one step up.
+  const [pages, setPages] = useState<string[]>([""]);
+  const [open, setOpen] = useState<CallReport | null>(null);
+  const before = pages[pages.length - 1];
+  const q = useAdminQuery<CallReportsT>(withQuery("/v1/admin/calls/reports", { limit: 50, system, issue, before }), 120_000);
+  const filter = (set: (v: string | null) => void) => (v: string | null) => {
+    set(v);
+    setPages([""]);
+  };
+  const r = q.data;
+  return (
+    <Card title={t("calls.rep.title")} icon="alert" extra={r ? <Text size="sm" c="dimmed">{t("common.totalItems", { n: fmtNum(r.total) })}</Text> : undefined}>
+      <Group gap="md" mb="md" wrap="wrap">
+        <Select
+          placeholder={t("calls.rep.allSystems")}
+          clearable
+          value={system}
+          onChange={filter(setSystem)}
+          data={SYSTEMS.map((s) => ({ value: s, label: t(`acc.system.${s}`, { defaultValue: s }) }))}
+          w={200}
+          aria-label={t("calls.rep.system")}
+        />
+        <Select
+          placeholder={t("calls.rep.allIssues")}
+          clearable
+          value={issue}
+          onChange={filter(setIssue)}
+          data={ISSUES.map((i) => ({ value: i, label: t(`calls.fb.issue.${i}`) }))}
+          w={240}
+          aria-label={t("calls.rep.issues")}
+        />
+      </Group>
+      {q.error && <ApiErrorAlert error={q.error} onRetry={q.reload} />}
+      {!r && !q.error && <Loading />}
+      {r && r.items.length === 0 && <Empty text={t("calls.rep.empty")} icon="okcircle" />}
+      {r && r.items.length > 0 && (
+        <Table.ScrollContainer minWidth={1000}>
+          <Table verticalSpacing="xs" highlightOnHover>
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>{t("calls.rep.hour")}</Table.Th>
+                <Table.Th>{t("calls.rep.system")}</Table.Th>
+                <Table.Th>{t("calls.rep.device")}</Table.Th>
+                <Table.Th>{t("calls.rep.stars")}</Table.Th>
+                <Table.Th>{t("calls.rep.issues")}</Table.Th>
+                <Table.Th>{t("calls.rep.path")}</Table.Th>
+                <Table.Th>{t("calls.rep.net")}</Table.Th>
+                <Table.Th>{t("calls.rep.country")}</Table.Th>
+                <Table.Th>{t("calls.rep.operator")}</Table.Th>
+                <Table.Th ta="end">{t("calls.rep.setup")}</Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
+              {r.items.map((c) => (
+                <Table.Tr key={c.id} onClick={() => setOpen(c)} style={{ cursor: "pointer" }}>
+                  <Table.Td style={{ whiteSpace: "nowrap" }}>{fmtHour(c.created_at)}</Table.Td>
+                  <Table.Td>
+                    {t(`acc.system.${c.system}`, { defaultValue: c.system })}
+                    {c.version && (
+                      <Text span c="dimmed" className="mono" size="sm">
+                        {" "}
+                        {c.version}
+                      </Text>
+                    )}
+                  </Table.Td>
+                  <Table.Td>{[c.stats.device, c.stats.os].filter(Boolean).join(" · ") || DASH}</Table.Td>
+                  <Table.Td style={{ whiteSpace: "nowrap", color: starTone(c.stars) }}>
+                    {c.stars} {STAR}
+                  </Table.Td>
+                  <Table.Td>{c.issues.length ? c.issues.map((i) => t(`calls.fb.issue.${i}`)).join(", ") : DASH}</Table.Td>
+                  <Table.Td>{pathLabel(t, c.stats)}</Table.Td>
+                  <Table.Td>{c.stats.net ? t(`calls.rep.val.net.${c.stats.net}`) : DASH}</Table.Td>
+                  <Table.Td>{c.country ? countryName(c.country, t("calls.rep.unknown")) : DASH}</Table.Td>
+                  <Table.Td>{c.operator ?? (c.asn ? `AS${c.asn}` : DASH)}</Table.Td>
+                  <Table.Td ta="end">{c.stats.setup_ms !== undefined ? fmtMs(c.stats.setup_ms) : c.stats.v === 2 ? t("calls.rep.never") : DASH}</Table.Td>
+                </Table.Tr>
+              ))}
+            </Table.Tbody>
+          </Table>
+        </Table.ScrollContainer>
+      )}
+      {r && (pages.length > 1 || r.next) && (
+        <Group justify="flex-end" mt="sm" gap="sm">
+          <Button variant="default" size="xs" disabled={pages.length <= 1} onClick={() => setPages([""])}>
+            {t("calls.rep.newest")}
+          </Button>
+          <Button variant="default" size="xs" disabled={!r.next} onClick={() => r.next && setPages([...pages, r.next])}>
+            {t("calls.rep.older")}
+          </Button>
+        </Group>
+      )}
+      <Text size="xs" c="dimmed" mt="sm">
+        {t("calls.rep.note")}
+      </Text>
+      <Modal opened={open !== null} onClose={() => setOpen(null)} title={t("calls.rep.detail")} size="lg">
+        {open && <CallReportDetail c={open} />}
+      </Modal>
+    </Card>
+  );
+}
+
+type T = ReturnType<typeof useTranslation>["t"];
+
+/** "Direct", or "Relay (TLS)". */
+function pathLabel(t: T, s: CallReportStats): string {
+  if (s.path === "relay") return s.relay_proto ? `${t("calls.rep.val.path.relay")} (${s.relay_proto.toUpperCase()})` : t("calls.rep.val.path.relay");
+  if (s.path === "direct") return t("calls.rep.val.path.direct");
+  if (s.relayed !== undefined) return t(s.relayed ? "calls.rep.val.path.relay" : "calls.rep.val.path.direct");
+  return DASH;
+}
+
+/** Every field of one report, with readable labels. */
+function CallReportDetail({ c }: { c: CallReport }) {
+  const { t } = useTranslation();
+  const s = c.stats;
+  const yes = (v: boolean | undefined) => (v === undefined ? undefined : t(v ? "calls.rep.yes" : "calls.rep.no"));
+  const val = (group: string, v: string | undefined) => (v === undefined ? undefined : t(`calls.rep.val.${group}.${v}`, { defaultValue: v }));
+  const pct = (v: number | undefined) => (v === undefined ? undefined : `${fmtFixed(v, 1)} %`);
+  const ms = (v: number | undefined) => (v === undefined ? undefined : fmtMs(v));
+  const num = (v: number | undefined) => (v === undefined ? undefined : fmtNum(v));
+  const rows: [string, string | undefined][] = [
+    [t("calls.rep.hour"), fmtHour(c.created_at)],
+    [t("calls.rep.system"), `${t(`acc.system.${c.system}`, { defaultValue: c.system })}${c.version ? ` ${c.version}` : ""}`],
+    [t("calls.rep.f.device"), s.device],
+    [t("calls.rep.f.os"), s.os],
+    [t("calls.rep.kind"), t(c.video ? "calls.rep.video" : "calls.rep.audio")],
+    [t("calls.rep.stars"), `${c.stars} ${STAR}`],
+    [t("calls.rep.issues"), c.issues.length ? c.issues.map((i) => t(`calls.fb.issue.${i}`)).join(", ") : DASH],
+    [t("calls.rep.country"), c.country ? countryName(c.country, t("calls.rep.unknown")) : undefined],
+    [t("calls.rep.operator"), c.operator || c.asn ? [c.operator, c.asn ? `AS${c.asn}` : null].filter(Boolean).join(" · ") : undefined],
+    [t("calls.rep.f.role"), val("role", s.role)],
+    [t("calls.rep.f.setup_ms"), s.setup_ms !== undefined ? fmtMs(s.setup_ms) : s.v === 2 ? t("calls.rep.never") : undefined],
+    [t("calls.rep.f.ring_ms"), ms(s.ring_ms)],
+    [t("calls.rep.f.ice_ms"), ms(s.ice_ms)],
+    [t("calls.rep.f.reconnects"), num(s.reconnects)],
+    [t("calls.rep.path"), pathLabel(t, s) === DASH ? undefined : pathLabel(t, s)],
+    [t("calls.rep.f.local_cand"), val("cand", s.local_cand)],
+    [t("calls.rep.f.remote_cand"), val("cand", s.remote_cand)],
+    [t("calls.rep.net"), val("net", s.net)],
+    [t("calls.rep.f.net_changed"), yes(s.net_changed)],
+    [t("calls.rep.f.duration_s"), s.duration_s === undefined ? undefined : fmtSecs(s.duration_s)],
+    [t("calls.rep.f.end"), val("end", s.end)],
+    [t("calls.rep.f.rtt"), s.rtt_p50 === undefined && s.rtt_p90 === undefined ? undefined : `${ms(s.rtt_p50) ?? DASH} / ${ms(s.rtt_p90) ?? DASH}`],
+    [t("calls.rep.f.jitter"), s.jitter_p50 === undefined && s.jitter_p90 === undefined ? undefined : `${ms(s.jitter_p50) ?? DASH} / ${ms(s.jitter_p90) ?? DASH}`],
+    [t("calls.rep.f.loss"), s.loss_p50 === undefined && s.loss_p90 === undefined ? undefined : `${pct(s.loss_p50) ?? DASH} / ${pct(s.loss_p90) ?? DASH}`],
+    [t("calls.rep.f.codecs"), [s.audio_codec, s.video_codec].filter(Boolean).join(" · ") || undefined],
+    [t("calls.rep.f.freezes"), s.freezes === undefined ? undefined : `${fmtNum(s.freezes)}${s.freeze_s !== undefined ? ` (${fmtSecs(s.freeze_s)})` : ""}`],
+    [t("calls.rep.f.video_down"), s.video_down === undefined ? undefined : `${fmtNum(s.video_down)}${s.video_step_max !== undefined ? ` (${t("calls.rep.f.step", { n: s.video_step_max })})` : ""}`],
+    [t("calls.rep.f.video_reduced_s"), s.video_reduced_s === undefined ? undefined : fmtSecs(s.video_reduced_s)],
+    [t("calls.rep.f.samples"), num(s.samples)],
+  ];
+  return (
+    <>
+      <Table verticalSpacing={6}>
+        <Table.Tbody>
+          {rows
+            .filter(([, v]) => v !== undefined && v !== "")
+            .map(([k, v]) => (
+              <Table.Tr key={k}>
+                <Table.Td c="dimmed" w="45%">
+                  {k}
+                </Table.Td>
+                <Table.Td fw={500}>{v}</Table.Td>
+              </Table.Tr>
+            ))}
+        </Table.Tbody>
+      </Table>
+      <Text size="xs" c="dimmed" mt="sm">
+        {t("calls.rep.p50p90")}
       </Text>
     </>
   );

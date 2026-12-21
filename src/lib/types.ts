@@ -35,7 +35,7 @@ export interface Overview {
   server: { version: string | null; commit: string | null; started_at: string | null; uptime_s: N; name: string | null };
   /** `aliases`: aliases that exist; `with_aliases`: accounts with at least one (absent on an older server). */
   accounts: { total: N; new_24h: N; new_7d: N; banned: N; aliases?: N; with_aliases?: N };
-  devices: { total: N; active_24h: N; active_7d: N; online_now: N };
+  devices: { total: N; active_1h?: N; active_24h: N; active_7d: N; online_now: N };
   messages: { queued_envelopes: N; queued_bytes: N; oldest_queued_at: string | null };
   storage: { attachments_count: N; attachments_bytes: N; vault_bytes: N };
   database: { size_bytes: N };
@@ -222,6 +222,12 @@ export interface ServerSettings {
   calls_relay_strangers?: SettingValue<boolean>;
   /** Large group calls through the media server (off by default); servers before it omit it. */
   calls_large_enabled?: SettingValue<boolean>;
+  /** Defaults for the apps (`defaults` of /v1/info, on by default), followed by an app until
+   *  its user changes the setting on the device; servers before them omit them. The phone's
+   *  call screen and notifications show who is calling. */
+  default_call_show_caller?: SettingValue<boolean>;
+  /** Calls appear in the phone's own call history and can be called back from there. */
+  default_call_system_history?: SettingValue<boolean>;
   /** Not a setting, a fact: a media server is configured (CHATAPP_SFU_URL). Read only. */
   sfu_configured?: boolean;
 }
@@ -244,6 +250,8 @@ export type SettingsPatch = Partial<{
   client_min_ios: string;
   calls_relay_strangers: boolean;
   calls_large_enabled: boolean;
+  default_call_show_caller: boolean;
+  default_call_system_history: boolean;
 }>;
 
 /** Adaptive registration proof-of-work (features.pow_adaptive in /overview). */
@@ -570,6 +578,68 @@ export interface CallFeedback extends CallRatings {
   issues: { issue: CallIssue; count: number }[];
   /** One entry per UTC day, oldest first. */
   series: { date: string; total: number; average: N }[];
+  /** Reports of bad calls kept over the same days (absent from older servers). */
+  reports?: number;
+}
+
+/** Technical statistics of a rated call, as the server checked and kept them. All optional. */
+export interface CallReportStats {
+  v?: number;
+  duration_s?: number;
+  rtt_p50?: number;
+  rtt_p90?: number;
+  jitter_p50?: number;
+  jitter_p90?: number;
+  loss_p50?: number;
+  loss_p90?: number;
+  freezes?: number;
+  freeze_s?: number;
+  relayed?: boolean;
+  audio_codec?: string;
+  video_codec?: string;
+  video_down?: number;
+  video_step_max?: number;
+  video_reduced_s?: number;
+  end?: "local" | "remote" | "dropped" | "failed";
+  samples?: number;
+  role?: "caller" | "callee";
+  setup_ms?: number;
+  ring_ms?: number;
+  ice_ms?: number;
+  reconnects?: number;
+  path?: "direct" | "relay";
+  relay_proto?: "udp" | "tcp" | "tls";
+  local_cand?: "host" | "srflx" | "prflx" | "relay";
+  remote_cand?: "host" | "srflx" | "prflx" | "relay";
+  net?: "wifi" | "cellular" | "ethernet" | "other" | "none";
+  net_changed?: boolean;
+  device?: string;
+  os?: string;
+}
+
+/** One report of a bad call (3 stars or less, with statistics): no account, no call, no address. */
+export interface CallReport {
+  id: number;
+  /** The hour (ms since 1970, UTC); never finer. */
+  created_at: number;
+  system: PlatformStat["platform"];
+  version: string | null;
+  video: boolean;
+  stars: number;
+  issues: CallIssue[];
+  stats: CallReportStats;
+  /** ISO 3166-1 alpha-2, derived from the connection; null without a country database. */
+  country: string | null;
+  /** Network operator derived from the connection; null without an operator database. */
+  asn: number | null;
+  operator: string | null;
+}
+
+/** `GET /v1/admin/calls/reports`: newest first; `next` is the `before` of the following page. */
+export interface CallReports {
+  total: number;
+  items: CallReport[];
+  next: string | null;
 }
 
 /** New accounts of a period and how many came back (`eligible_*`: old enough to be judged). */

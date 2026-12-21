@@ -166,6 +166,7 @@
     "newHint": "+{{d}} 24h · +{{w}} 7 ngày",
     "banned": "Bị cấm",
     "devicesActive": "Thiết bị hoạt động 24h",
+    "devicesActive1h": "Thiết bị hoạt động 1h",
     "devicesHint": "{{w}} trong 7 ngày · tổng {{total}}",
     "online": "Đang trực tuyến",
     "queued": "Tin nhắn trong hàng đợi",
@@ -483,7 +484,9 @@
       "client_latest_ios": "iPhone và iPad: phiên bản mới nhất",
       "client_min_ios": "iPhone và iPad: phiên bản tối thiểu",
       "calls_relay_strangers": "Chuyển tiếp cuộc gọi với người ngoài danh bạ",
-      "calls_large_enabled": "Cuộc gọi nhóm lớn"
+      "calls_large_enabled": "Cuộc gọi nhóm lớn",
+      "default_call_show_caller": "Hiển thị người gọi",
+      "default_call_system_history": "Cuộc gọi trong nhật ký cuộc gọi của điện thoại"
     },
     "h": {
       "registration_enabled": "Khi tắt, không ai có thể tạo tài khoản mới.",
@@ -499,7 +502,9 @@
       "client_min": "Ứng dụng cũ hơn phiên bản này phải cập nhật mới dùng được. Chỉ đặt khi phiên bản mới đã có trên mọi cửa hàng. Để trống: không bắt buộc.",
       "calls_relay_strangers": "Cuộc gọi với những người không có trong danh bạ của người dùng chỉ đi qua máy chủ chuyển tiếp (TURN), nên họ không thấy địa chỉ IP của người dùng. Tốn băng thông của máy chủ chuyển tiếp. Ứng dụng áp dụng ở lần kết nối tiếp theo.",
       "calls_large_enabled": "Cuộc gọi nhóm nhiều người tham gia đi qua một máy chủ phương tiện được cài riêng (server-sfu). Khi tắt, cuộc gọi nhóm hoạt động như trước: mỗi thiết bị kết nối với mọi thiết bị khác.",
-      "calls_large_unconfigured": "Máy chủ này chưa cấu hình máy chủ phương tiện (CHATAPP_SFU_URL) nên không thể bật."
+      "calls_large_unconfigured": "Máy chủ này chưa cấu hình máy chủ phương tiện (CHATAPP_SFU_URL) nên không thể bật.",
+      "default_call_show_caller": "Màn hình cuộc gọi và thông báo cuộc gọi của điện thoại hiển thị tên người gọi. Tắt: chỉ tên ứng dụng.",
+      "default_call_system_history": "Cuộc gọi xuất hiện trong nhật ký cuộc gọi của chính điện thoại, từ đó có thể gọi lại."
     },
     "source": {
       "env": "env",
@@ -524,7 +529,9 @@
     "versionsHint": "Thông báo phiên bản mới tại đây sau khi phát hành. Ứng dụng đọc thông tin này khi khởi động và so sánh với phiên bản của chính nó; ứng dụng không bao giờ tải gì xuống từ máy chủ.",
     "versionFormat": "Dùng phiên bản dạng 1.0.1",
     "versionMinAboveLatest": "Phiên bản tối thiểu không được cao hơn phiên bản mới nhất",
-    "versionNone": "chưa thông báo"
+    "versionNone": "chưa thông báo",
+    "appDefaultsTitle": "Mặc định cho ứng dụng",
+    "appDefaultsHint": "Ứng dụng làm theo các giá trị này cho đến khi người dùng thay đổi cài đặt trên thiết bị của họ. Thay đổi đến với ứng dụng vào lần kết nối tiếp theo."
   },
   "sec": {
     "subtitle": "Bộ đếm từ khi máy chủ khởi động.",
@@ -590,7 +597,87 @@
       "version": "Phiên bản",
       "perDay": "Đánh giá mỗi ngày",
       "empty": "Chưa có đánh giá. Thỉnh thoảng ứng dụng hỏi sau một cuộc gọi.",
-      "note": "Thỉnh thoảng, sau một cuộc gọi, ứng dụng hỏi đánh giá từ một đến năm sao và sự cố gặp phải. Máy chủ chỉ lưu tổng hằng ngày: không lưu ai đánh giá, cũng không lưu cuộc gọi nào. Ngày theo UTC."
+      "note": "Thỉnh thoảng, sau một cuộc gọi, ứng dụng hỏi đánh giá từ một đến năm sao và điều gì chưa ổn. Máy chủ giữ tổng theo ngày, và đánh giá từ 3 sao trở xuống gửi kèm thống kê kỹ thuật còn được giữ dưới dạng báo cáo (bên dưới): không ai đánh giá, không cuộc gọi nào. Ngày theo UTC."
+    },
+    "rep": {
+      "title": "Báo cáo cuộc gọi kém",
+      "note": "Đánh giá từ 3 sao trở xuống gửi kèm thống kê kỹ thuật được giữ làm báo cáo trong 90 ngày: giờ, hệ thống và phiên bản, thống kê, cùng quốc gia và nhà mạng suy ra từ kết nối. Không lưu ai đánh giá, cuộc gọi hay địa chỉ.",
+      "empty": "Không có báo cáo.",
+      "allSystems": "Mọi hệ thống",
+      "allIssues": "Mọi vấn đề",
+      "hour": "Giờ",
+      "system": "Hệ thống",
+      "device": "Thiết bị",
+      "stars": "Đánh giá",
+      "issues": "Vấn đề",
+      "path": "Kết nối",
+      "net": "Mạng",
+      "country": "Quốc gia",
+      "operator": "Nhà mạng",
+      "setup": "Thời gian kết nối",
+      "never": "Không kết nối được",
+      "older": "Cũ hơn",
+      "newest": "Mới nhất",
+      "detail": "Báo cáo cuộc gọi",
+      "kind": "Loại cuộc gọi",
+      "audio": "Cuộc gọi thoại",
+      "video": "Cuộc gọi video",
+      "yes": "Có",
+      "no": "Không",
+      "unknown": "Không rõ",
+      "p50p90": "Hai giá trị: trung vị và phân vị 90 trong cuộc gọi.",
+      "f": {
+        "device": "Thiết bị",
+        "os": "Phiên bản hệ thống",
+        "role": "Phía",
+        "setup_ms": "Thời gian kết nối",
+        "ring_ms": "Đổ chuông đến khi trả lời",
+        "ice_ms": "Từ trả lời đến kết nối",
+        "reconnects": "Số lần kết nối lại",
+        "local_cand": "Ứng viên cục bộ",
+        "remote_cand": "Ứng viên từ xa",
+        "net_changed": "Mạng thay đổi trong cuộc gọi",
+        "duration_s": "Thời gian đã kết nối",
+        "end": "Kết thúc thế nào",
+        "rtt": "Thời gian khứ hồi",
+        "jitter": "Jitter",
+        "loss": "Mất gói",
+        "codecs": "Codec",
+        "freezes": "Hình bị đứng",
+        "video_down": "Video bị hạ chất lượng",
+        "step": "mức thấp nhất {{n}}",
+        "video_reduced_s": "Thời gian video bị hạ",
+        "samples": "Số lần đo"
+      },
+      "val": {
+        "path": {
+          "direct": "Trực tiếp",
+          "relay": "Qua relay"
+        },
+        "net": {
+          "wifi": "Wi-Fi",
+          "cellular": "Dữ liệu di động",
+          "ethernet": "Ethernet",
+          "other": "Khác",
+          "none": "Không có"
+        },
+        "role": {
+          "caller": "Người gọi",
+          "callee": "Người nhận"
+        },
+        "end": {
+          "local": "Kết thúc tại đây",
+          "remote": "Bên kia kết thúc",
+          "dropped": "Mất kết nối",
+          "failed": "Chưa từng kết nối"
+        },
+        "cand": {
+          "host": "Địa chỉ cục bộ",
+          "srflx": "Địa chỉ công khai",
+          "prflx": "Địa chỉ phát hiện",
+          "relay": "Relay"
+        }
+      }
     }
   },
   "logs": {

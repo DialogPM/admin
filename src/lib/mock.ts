@@ -9,6 +9,8 @@ import type {
   AdminStatus,
   CallFeedback, DirectTransfers,
   CallIssue,
+  CallReport,
+  CallReports,
   CallsStats,
   LogLine,
   Overview,
@@ -168,6 +170,8 @@ const settings: ServerSettings = {
   client_min_ios: { value: "", source: "env" },
   calls_relay_strangers: { value: false, source: "env" },
   calls_large_enabled: { value: false, source: "env" },
+  default_call_show_caller: { value: true, source: "env" },
+  default_call_system_history: { value: true, source: "env" },
   sfu_configured: true,
 };
 
@@ -251,7 +255,7 @@ function overview(): Overview {
   return {
     server: { version: "0.9.4", commit: "a1c9e3f", started_at: iso(6 * D + 3 * H), uptime_s: Math.round((6 * D + 3 * H) / 1000), name: "dialogapp" },
     accounts: { total: 1284 + registeredNow, new_24h: 17 + registeredNow, new_7d: 96, banned, aliases: accounts.reduce((n, a) => n + (a.aliases?.length ?? 0), 0), with_aliases: accounts.filter((a) => a.aliases?.length).length },
-    devices: { total: 2311, active_24h: 842, active_7d: 1630, online_now: 213 },
+    devices: { total: 2311, active_1h: 327, active_24h: 842, active_7d: 1630, online_now: 213 },
     messages: { queued_envelopes: 3712, queued_bytes: 41_200_000, oldest_queued_at: iso(11 * D) },
     storage: { attachments_count: 48_211, attachments_bytes: 23_600_000_000, vault_bytes: 1_250_000_000 },
     database: { size_bytes: 612_000_000 },
@@ -386,7 +390,78 @@ function callFeedback(n: number): CallFeedback {
   const low = stars[0] + stars[1] + stars[2] + Math.floor(stars[3] / 2);
   const weights: [CallIssue, number][] = [["cut", 0.34], ["echo", 0.22], ["silent", 0.08], ["delay", 0.19], ["noise", 0.12], ["frozen", 0.15], ["blurry", 0.11], ["dropped", 0.06], ["slow", 0]];
   const issues = weights.map(([issue, w]) => ({ issue, count: Math.round(low * w) }));
-  return { days: series.length, ...ratings(stars), audio: ratings(audioStars), video: ratings(videoStars), systems, versions, issues, series };
+  const reports = mockCallReports.filter((r) => r.created_at >= NOW - series.length * D).length;
+  return { days: series.length, ...ratings(stars), audio: ratings(audioStars), video: ratings(videoStars), systems, versions, issues, series, reports };
+}
+
+/** Reports of bad calls: made up, a few per day, to the hour. */
+const mockCallReports: CallReport[] = (() => {
+  const H = 3_600_000;
+  const out: CallReport[] = [];
+  const devices: [CallReport["system"], string, string, string][] = [
+    ["android", "Pixel 8", "Android 14", "1.0.32"],
+    ["android", "Galaxy A54 (SM-A546B)", "Android 14", "1.0.31"],
+    ["ios", "iPhone 13", "iOS 18.2", "1.0.32"],
+    ["windows", "Desktop", "Windows 11", "0.2.18"],
+    ["macos", "MacBook Air (M2)", "macOS 15.2", "0.2.18"],
+  ];
+  const nets: [string, number][] = [["RCS & RDS S.A.", 8708], ["Orange Romania Communication S.A.", 8953], ["Vodafone Romania S.A.", 12302], ["Telekom Romania Mobile", 6810]];
+  const issueSets: CallIssue[][] = [["slow"], ["cut", "delay"], ["dropped"], ["echo"], ["frozen", "blurry"], ["slow", "dropped"], []];
+  for (let i = 0; i < 140; i++) {
+    const [system, device, os, version] = devices[i % devices.length];
+    const [operator, asn] = nets[(i * 7) % nets.length];
+    const relay = i % 3 === 0;
+    const connected = i % 9 !== 4;
+    const caller = i % 2 === 0;
+    out.push({
+      id: 4_000_000_000 + i * 7919,
+      created_at: Math.floor((NOW - i * 5.3 * H) / H) * H,
+      system,
+      version,
+      video: i % 4 === 1,
+      stars: 1 + (i % 3),
+      issues: issueSets[i % issueSets.length],
+      stats: {
+        v: 2,
+        duration_s: connected ? 30 + ((i * 37) % 900) : 0,
+        rtt_p50: 60 + ((i * 53) % 500),
+        rtt_p90: 120 + ((i * 71) % 900),
+        jitter_p50: 5 + (i % 40),
+        loss_p90: (i % 13) * 0.8,
+        relayed: relay,
+        audio_codec: "opus",
+        end: connected ? (i % 5 === 0 ? "dropped" : "local") : "failed",
+        samples: 20 + (i % 200),
+        role: caller ? "caller" : "callee",
+        ...(connected ? { setup_ms: 1800 + ((i * 911) % 14000), ice_ms: 400 + ((i * 313) % 6000) } : {}),
+        ...(caller ? { ring_ms: 2000 + ((i * 577) % 9000) } : {}),
+        reconnects: i % 6 === 0 ? 2 : 0,
+        path: relay ? "relay" : "direct",
+        ...(relay ? { relay_proto: (["udp", "tcp", "tls"] as const)[i % 3] } : {}),
+        local_cand: relay ? "relay" : "srflx",
+        remote_cand: relay ? "relay" : "host",
+        net: (["wifi", "cellular", "wifi", "ethernet"] as const)[i % 4],
+        net_changed: i % 8 === 3,
+        device,
+        os,
+      },
+      country: i % 11 === 10 ? "IT" : "RO",
+      asn,
+      operator,
+    });
+  }
+  return out;
+})();
+
+function callReports(q: URLSearchParams, limit: number): CallReports {
+  const list = mockCallReports.filter(
+    (r) => (!q.get("system") || r.system === q.get("system")) && (!q.get("issue") || r.issues.includes(q.get("issue") as CallIssue)) && (!q.get("stars") || r.stars === Number(q.get("stars"))),
+  );
+  const before = q.get("before");
+  const [at, id] = before ? before.split(".").map(Number) : [Infinity, Infinity];
+  const page = list.filter((r) => r.created_at < at || (r.created_at === at && r.id < id)).slice(0, limit);
+  const last = page[page.length - 1];
+  return { total: list.length, items: page, next: page.length === limit && last ? `${last.created_at}.${last.id}` : null };
 }
 
 function retention(n: number): Retention {
@@ -786,7 +861,13 @@ function route(method: Method, path: string, body: unknown): RawResponse {
       message_ttl_days: [1, 365],
     };
     for (const [k, v] of Object.entries(b)) {
-      if (k === "registration_enabled" || k === "calls_relay_strangers" || k === "calls_large_enabled") {
+      if (
+        k === "registration_enabled" ||
+        k === "calls_relay_strangers" ||
+        k === "calls_large_enabled" ||
+        k === "default_call_show_caller" ||
+        k === "default_call_system_history"
+      ) {
         if (typeof v !== "boolean") return err(400, "bad_request", `${k} must be a boolean`);
         settings[k] = { value: v, source: "override" };
       } else if (k in ranges) {
@@ -808,6 +889,7 @@ function route(method: Method, path: string, body: unknown): RawResponse {
   }
   if (method === "GET" && p === "/calls") return ok(calls());
   if (method === "GET" && p === "/calls/feedback") return ok(callFeedback(num("days", 30)));
+  if (method === "GET" && p === "/calls/reports") return ok(callReports(q, num("limit", 50)));
   if (method === "GET" && p === "/transfers") return ok(directTransfers(num("days", 30)));
   if (method === "GET" && p === "/retention") return ok(retention(num("weeks", 12)));
   return { status: 404, json: null };

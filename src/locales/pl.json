@@ -166,6 +166,7 @@
     "newHint": "+{{d}} 24 h · +{{w}} 7 dni",
     "banned": "Zbanowane",
     "devicesActive": "Aktywne urządzenia 24 h",
+    "devicesActive1h": "Aktywne urządzenia 1 h",
     "devicesHint": "{{w}} w 7 dni · łącznie {{total}}",
     "online": "Teraz online",
     "queued": "Wiadomości w kolejce",
@@ -495,7 +496,9 @@
       "client_latest_ios": "iPhone i iPad: najnowsza wersja",
       "client_min_ios": "iPhone i iPad: wersja minimalna",
       "calls_relay_strangers": "Połączenia z osobami spoza kontaktów przez przekaźnik",
-      "calls_large_enabled": "Duże połączenia grupowe"
+      "calls_large_enabled": "Duże połączenia grupowe",
+      "default_call_show_caller": "Pokazuj, kto dzwoni",
+      "default_call_system_history": "Połączenia w historii telefonu"
     },
     "h": {
       "registration_enabled": "Gdy wyłączone, nikt nie może utworzyć nowego konta.",
@@ -511,7 +514,9 @@
       "client_min": "Starsze aplikacje muszą zostać zaktualizowane, zanim będzie można ich używać. Ustaw dopiero, gdy nowa wersja jest dostępna w każdym sklepie. Puste: brak wymogu.",
       "calls_relay_strangers": "Połączenia z osobami, których użytkownik nie ma w kontaktach, przechodzą wyłącznie przez serwer przekaźnikowy (TURN), więc nie widzą one jego adresu IP. Zużywa przepustowość serwera przekaźnikowego. Aplikacje stosują to przy następnym połączeniu.",
       "calls_large_enabled": "Połączenia grupowe z wieloma uczestnikami przechodzą przez osobno instalowany serwer multimediów (server-sfu). Gdy wyłączone, połączenia grupowe działają jak dotąd: każde urządzenie połączone z każdym.",
-      "calls_large_unconfigured": "Na tym serwerze nie skonfigurowano serwera multimediów (CHATAPP_SFU_URL), więc nie można tego włączyć."
+      "calls_large_unconfigured": "Na tym serwerze nie skonfigurowano serwera multimediów (CHATAPP_SFU_URL), więc nie można tego włączyć.",
+      "default_call_show_caller": "Ekran połączenia i powiadomienia o połączeniach w telefonie pokazują nazwę dzwoniącego. Wyłączone: tylko nazwę aplikacji.",
+      "default_call_system_history": "Połączenia pojawiają się we własnej historii połączeń telefonu, skąd można oddzwonić."
     },
     "source": {
       "env": "env",
@@ -539,7 +544,9 @@
     "versionsHint": "Ogłoś tu nową wersję, gdy zostanie opublikowana. Aplikacje odczytują to przy starcie i porównują z własną wersją; nigdy niczego nie pobierają z serwera.",
     "versionFormat": "Użyj wersji w formacie 1.0.1",
     "versionMinAboveLatest": "Wersja minimalna nie może być wyższa niż najnowsza",
-    "versionNone": "nieogłoszona"
+    "versionNone": "nieogłoszona",
+    "appDefaultsTitle": "Domyślne ustawienia aplikacji",
+    "appDefaultsHint": "Aplikacja stosuje je, dopóki użytkownik nie zmieni ustawienia na swoim urządzeniu. Zmiana dociera do aplikacji przy ich następnym połączeniu."
   },
   "sec": {
     "subtitle": "Liczniki od uruchomienia serwera.",
@@ -605,7 +612,87 @@
       "version": "Wersja",
       "perDay": "Oceny dziennie",
       "empty": "Brak ocen. Aplikacje pytają o nie co jakiś czas po połączeniu.",
-      "note": "Aplikacje co jakiś czas pytają po połączeniu o ocenę od jednej do pięciu gwiazdek i o to, co poszło nie tak. Serwer przechowuje tylko sumy dzienne: nie wie, kto ocenił ani które połączenie. Dni w UTC."
+      "note": "Aplikacje co jakiś czas, po rozmowie, proszą o ocenę od jednej do pięciu gwiazdek i o to, co poszło źle. Serwer przechowuje sumy dzienne, a ocenę 3 gwiazdek lub niższą wysłaną ze statystykami technicznymi także jako raport (poniżej): nie kto ocenił ani która rozmowa. Dni w UTC."
+    },
+    "rep": {
+      "title": "Raporty o złych rozmowach",
+      "note": "Ocena 3 gwiazdek lub niższa wysłana ze statystykami technicznymi jest przechowywana jako raport przez 90 dni: godzina, system i wersja, statystyki oraz kraj i operator sieci ustalone na podstawie połączenia. Nie kto ocenił, nie rozmowa, nie adres.",
+      "empty": "Brak raportów.",
+      "allSystems": "Wszystkie systemy",
+      "allIssues": "Wszystkie problemy",
+      "hour": "Godzina",
+      "system": "System",
+      "device": "Urządzenie",
+      "stars": "Ocena",
+      "issues": "Problemy",
+      "path": "Połączenie",
+      "net": "Sieć",
+      "country": "Kraj",
+      "operator": "Operator",
+      "setup": "Czas łączenia",
+      "never": "Nie połączono",
+      "older": "Starsze",
+      "newest": "Najnowsze",
+      "detail": "Raport o rozmowie",
+      "kind": "Rodzaj rozmowy",
+      "audio": "Rozmowa głosowa",
+      "video": "Rozmowa wideo",
+      "yes": "Tak",
+      "no": "Nie",
+      "unknown": "Nieznany",
+      "p50p90": "Dwie wartości: mediana i 90. percentyl w trakcie rozmowy.",
+      "f": {
+        "device": "Urządzenie",
+        "os": "Wersja systemu",
+        "role": "Strona",
+        "setup_ms": "Czas łączenia",
+        "ring_ms": "Dzwonienie do odebrania",
+        "ice_ms": "Od odebrania do połączenia",
+        "reconnects": "Ponowne połączenia",
+        "local_cand": "Kandydat lokalny",
+        "remote_cand": "Kandydat zdalny",
+        "net_changed": "Sieć zmieniła się w trakcie rozmowy",
+        "duration_s": "Czas połączenia",
+        "end": "Jak się skończyła",
+        "rtt": "Czas w obie strony",
+        "jitter": "Jitter",
+        "loss": "Utrata pakietów",
+        "codecs": "Kodeki",
+        "freezes": "Zamrożenia obrazu",
+        "video_down": "Obniżenia jakości wideo",
+        "step": "najniższy poziom {{n}}",
+        "video_reduced_s": "Czas z obniżonym wideo",
+        "samples": "Pomiary"
+      },
+      "val": {
+        "path": {
+          "direct": "Bezpośrednie",
+          "relay": "Przekaźnik"
+        },
+        "net": {
+          "wifi": "Wi-Fi",
+          "cellular": "Dane komórkowe",
+          "ethernet": "Ethernet",
+          "other": "Inna",
+          "none": "Brak"
+        },
+        "role": {
+          "caller": "Dzwoniący",
+          "callee": "Odbierający"
+        },
+        "end": {
+          "local": "Rozłączono tutaj",
+          "remote": "Rozłączyła druga strona",
+          "dropped": "Utracono połączenie",
+          "failed": "Nigdy nie połączono"
+        },
+        "cand": {
+          "host": "Adres lokalny",
+          "srflx": "Adres publiczny",
+          "prflx": "Wykryty adres",
+          "relay": "Przekaźnik"
+        }
+      }
     }
   },
   "logs": {

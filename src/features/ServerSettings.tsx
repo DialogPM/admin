@@ -31,7 +31,12 @@ interface Form {
   client_min_ios: string;
   calls_relay_strangers: boolean;
   calls_large_enabled: boolean;
+  default_call_show_caller: boolean;
+  default_call_system_history: boolean;
 }
+
+/** Defaults of per-device settings of the apps (`defaults` of /v1/info). */
+const DEFAULT_KEYS = ["default_call_show_caller", "default_call_system_history"] as const;
 
 /** App versions announced to the apps (`client_versions` of /v1/info): "" = not announced. */
 const VERSION_KEYS = [
@@ -98,6 +103,9 @@ function fromSettings(s: Settings): Form {
     // Servers before the setting do not relay the calls with strangers.
     calls_relay_strangers: s.calls_relay_strangers?.value ?? false,
     calls_large_enabled: s.calls_large_enabled?.value ?? false,
+    // On unless the operator turns them off.
+    default_call_show_caller: s.default_call_show_caller?.value ?? true,
+    default_call_system_history: s.default_call_system_history?.value ?? true,
   };
 }
 
@@ -144,12 +152,16 @@ function SettingsForm({ settings }: { settings: Settings }) {
   }
   if (form.calls_relay_strangers !== initial.calls_relay_strangers) patch.calls_relay_strangers = form.calls_relay_strangers;
   if (form.calls_large_enabled !== initial.calls_large_enabled) patch.calls_large_enabled = form.calls_large_enabled;
+  for (const k of DEFAULT_KEYS) {
+    if (form[k] !== initial[k]) patch[k] = form[k];
+  }
   const changed = Object.keys(patch);
   const hasErrors = (Object.keys(RANGES) as NumKey[]).some((k) => invalid(form, k)) || VERSION_KEYS.some((k) => versionError(form, k) !== null);
   const versionsSupported = settings.client_latest_desktop !== undefined;
   // A server that does not know the setting would refuse the whole change: not shown there.
   const relayStrangersSupported = settings.calls_relay_strangers !== undefined;
   const largeCallsSupported = settings.calls_large_enabled !== undefined;
+  const appDefaultsSupported = settings.default_call_show_caller !== undefined;
   // Without a media server the setting does nothing: it can be turned off, not on.
   const noMediaServer = settings.sfu_configured === false;
 
@@ -297,6 +309,27 @@ function SettingsForm({ settings }: { settings: Settings }) {
             </Row>
           )}
         </div>
+        {appDefaultsSupported && (
+          <>
+            <div className="form-section-title">{t("srv.appDefaultsTitle")}</div>
+            <div className="form-section-hint">{t("srv.appDefaultsHint")}</div>
+            <div className="form-rows">
+              {DEFAULT_KEYS.map((k) => (
+                <Row key={k} label={t(`srv.f.${k}`)} hint={t(`srv.h.${k}`)} source={settings[k]?.source ?? "default"}>
+                  <Switch
+                    size="md"
+                    checked={form[k]}
+                    onChange={(e) => {
+                      const v = e.currentTarget.checked;
+                      setForm((f) => ({ ...f, [k]: v }));
+                    }}
+                    aria-label={t(`srv.f.${k}`)}
+                  />
+                </Row>
+              ))}
+            </div>
+          </>
+        )}
         {versionsSupported && (
           <>
             <div className="form-section-title">{t("srv.versionsTitle")}</div>

@@ -153,7 +153,7 @@ Database aggregates are cached for 10 s (ban/unban/resolve clear the cache).
 {
   "server":   {"version": "1.0.0", "commit": "abc1234" | null, "started_at": 1790000000000, "uptime_s": 3600, "name": "Dialog"},
   "accounts": {"total": 120, "new_24h": 3, "new_7d": 11, "banned": 1, "aliases": 14, "with_aliases": 9},
-  "devices":  {"total": 190, "active_24h": 80, "active_7d": 140, "online_now": 42},
+  "devices":  {"total": 190, "active_1h": 35, "active_24h": 80, "active_7d": 140, "online_now": 42},
   "messages": {"queued_envelopes": 530, "queued_bytes": 1048576, "oldest_queued_at": 1789990000000 | null},
   "storage":  {"attachments_count": 900, "attachments_bytes": 734003200, "vault_bytes": 52428800},
   "database": {"size_bytes": 209715200},
@@ -710,6 +710,8 @@ free, and the people who had started it are told (204).
   "inactive_device_days": {"value": 30, "source": "env"},
   "calls_relay_strangers": {"value": false, "source": "env"},
   "calls_large_enabled":  {"value": false, "source": "env"},
+  "default_call_show_caller":    {"value": true, "source": "env"},
+  "default_call_system_history": {"value": true, "source": "env"},
   "sfu_configured": false
 }
 ```
@@ -729,8 +731,12 @@ removes an override (back to the env value). Validation (400 on any error, nothi
 | `client_latest_desktop`, `client_latest_android`, `client_latest_ios` | string | `major.minor.patch` or `""`: apps older than this offer the update (`client_versions` of `/v1/info`) |
 | `client_min_desktop`, `client_min_android`, `client_min_ios` | string | `major.minor.patch` or `""`: apps older than this must update |
 | `calls_relay_strangers` | boolean | default `false`. When on, the apps send calls with people who are not the user's contacts through the TURN relay only: a stranger does not learn the user's IP address, at the cost of the relay's bandwidth (`calls_relay_strangers` of `/v1/info`; apps pick it up the next time they connect) |
-
 | `calls_large_enabled` | boolean | default `false` (`CHATAPP_CALLS_LARGE_ENABLED`). When on and a media server is configured (`CHATAPP_SFU_URL`, docs/SFU.md), large group calls go through it: `/v1/info` says `sfu_enabled: true` and `POST /v1/calls/sfu` issues tokens. When off, or without a media server, group calls stay peer to peer and the token endpoint answers 404 |
+| `default_call_show_caller` | boolean | default `true`. Default for the apps: the phone's call screen and call notifications show who is calling; off, only the app's name (`defaults.call_show_caller` of `/v1/info`) |
+| `default_call_system_history` | boolean | default `true`. Default for the apps: calls appear in the phone's own call history and can be called back from there (`defaults.call_system_history` of `/v1/info`) |
+
+The two `default_*` settings only set what an app does until its user changes that setting on
+the device; a change reaches the apps the next time they connect.
 
 `sfu_configured` is not a setting but a read-only fact in both answers (it cannot be sent in
 `PUT`): whether the server has a media server configured at all. Without one
@@ -777,8 +783,9 @@ of ≥ 32 base64/hex characters (possible tokens) `[redacted]`.
 ### GET /v1/admin/calls/feedback?days=30
 
 The ratings people gave to calls (`POST /v1/calls/feedback`, docs/API.md), over the last
-`days` days (1 to 365). Only totals exist: the server does not record which account rated,
-nor which call.
+`days` days (1 to 365). These are totals: the server does not record which account rated,
+nor which call. `reports` is how many reports of bad calls (below) were kept over the same
+days.
 
 ```json
 {"days": 30, "total": 6, "average": 4.0, "stars": [1, 0, 0, 2, 3],
@@ -787,7 +794,8 @@ nor which call.
  "systems": [{"system": "android", "total": 4, "average": 4.0, "stars": [1, 0, 0, 0, 3]}],
  "versions": [{"system": "windows", "version": "0.2.18", "total": 2, "average": 4.0}],
  "issues": [{"issue": "cut", "count": 0}, {"issue": "echo", "count": 2}],
- "series": [{"date": "2026-12-08", "total": 3, "average": 4.33}]}
+ "series": [{"date": "2026-12-08", "total": 3, "average": 4.33}],
+ "reports": 1}
 ```
 
 * `stars`: how many ratings of one star (first) to five stars (last). `average`: to two
@@ -798,6 +806,47 @@ nor which call.
 * `issues`: all nine, in a fixed order (`cut`, `echo`, `silent`, `delay`, `noise`, `frozen`,
   `blurry`, `dropped`, `slow`), with how often each was ticked.
 * `series`: one entry per day, oldest first.
+
+### GET /v1/admin/calls/reports?limit=50&before=&system=&issue=&stars=
+
+Reports of bad calls, newest first: one per rating of 3 stars or less that came with
+technical statistics (docs/API.md, `POST /v1/calls/feedback`). A report names no account,
+device, call, peer or address; its time is the hour it came in (never finer), and reports of
+the same hour are in a random order. Kept 90 days, at most the newest 5000 (the maintenance
+jobs prune them).
+
+* `limit`: 1 to 200 (default 50).
+* `before`: the `next` of the previous page, to get the following (older) one.
+* `system`: one of the systems of `/v1/admin/platforms` (`android`, `ios`, `windows`,
+  `macos`, `linux`, `desktop`, `other`).
+* `issue`: one of the nine issues; only reports where it was ticked.
+* `stars`: 1 to 5 (in practice 1 to 3).
+
+Unknown values are refused (400).
+
+```json
+{"total": 1,
+ "items": [{"id": 4821733156021, "created_at": 1766325600000, "system": "android",
+            "version": "1.0.32", "video": false, "stars": 2, "issues": ["slow", "dropped"],
+            "stats": {"v": 2, "duration_s": 41, "rtt_p50": 180, "loss_p90": 6.5, "relayed": true,
+                      "audio_codec": "opus", "end": "dropped", "role": "caller", "setup_ms": 8400,
+                      "ring_ms": 5100, "ice_ms": 3300, "reconnects": 2, "path": "relay",
+                      "relay_proto": "tls", "local_cand": "relay", "remote_cand": "srflx",
+                      "net": "cellular", "net_changed": true, "device": "Pixel 8", "os": "Android 14"},
+            "country": "RO", "asn": 8953, "operator": "Orange Romania Communication S.A."}],
+ "next": null}
+```
+
+* `id`: random (up to 2^53), not an order of arrival. `created_at`: the hour, ms since 1970, UTC.
+* `total`: reports matching the filters (all pages).
+* `stats`: the fields the app sent, as checked (docs/API.md lists them); absent ones are left
+  out.
+* `country`: from `CHATAPP_GEOIP_DB`; `asn` and `operator` (the network's AS number and
+  organisation) from `CHATAPP_GEOIP_ASN_DB`: a CSV of `first,last,asn,name` ranges, the layout
+  of the free DB-IP "IP to ASN Lite" file (CC BY 4.0; a header line is skipped, a name with
+  commas is quoted). Without the database, `null`. Both are looked up from the address of the
+  request in memory; the address is not stored.
+* `next`: the `before` of the next page, `null` on the last one.
 
 
 ### GET /v1/admin/transfers?days=30

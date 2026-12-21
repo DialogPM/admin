@@ -166,6 +166,7 @@
     "newHint": "+{{d}} 24 u · +{{w}} 7 d",
     "banned": "Verbannen",
     "devicesActive": "Actieve apparaten 24 u",
+    "devicesActive1h": "Actieve apparaten 1 u",
     "devicesHint": "{{w}} in 7 d · {{total}} in totaal",
     "online": "Nu online",
     "queued": "Berichten in wachtrij",
@@ -487,7 +488,9 @@
       "client_latest_ios": "iPhone en iPad: nieuwste versie",
       "client_min_ios": "iPhone en iPad: minimumversie",
       "calls_relay_strangers": "Gesprekken met niet-contacten via de relay",
-      "calls_large_enabled": "Grote groepsgesprekken"
+      "calls_large_enabled": "Grote groepsgesprekken",
+      "default_call_show_caller": "Tonen wie er belt",
+      "default_call_system_history": "Gesprekken in de oproepgeschiedenis"
     },
     "h": {
       "registration_enabled": "Als dit uit staat, kan niemand een nieuw account aanmaken.",
@@ -503,7 +506,9 @@
       "client_min": "Oudere apps moeten worden bijgewerkt voordat ze kunnen worden gebruikt. Stel dit pas in als de nieuwe versie in elke store beschikbaar is. Leeg: geen vereiste.",
       "calls_relay_strangers": "Gesprekken met mensen die niet in de contacten van een gebruiker staan, lopen alleen via de relayserver (TURN), zodat zij het IP-adres van de gebruiker niet zien. Kost bandbreedte van de relayserver. Apps passen het toe bij de volgende verbinding.",
       "calls_large_enabled": "Groepsgesprekken met veel deelnemers lopen via een apart geïnstalleerde mediaserver (server-sfu). Indien uit, werken groepsgesprekken zoals voorheen: elk apparaat verbonden met elk ander.",
-      "calls_large_unconfigured": "Op deze server is geen mediaserver geconfigureerd (CHATAPP_SFU_URL), dus dit kan niet worden ingeschakeld."
+      "calls_large_unconfigured": "Op deze server is geen mediaserver geconfigureerd (CHATAPP_SFU_URL), dus dit kan niet worden ingeschakeld.",
+      "default_call_show_caller": "Het belscherm en de belmeldingen van de telefoon tonen de naam van de beller. Uit: alleen de naam van de app.",
+      "default_call_system_history": "Gesprekken verschijnen in de eigen oproepgeschiedenis van de telefoon, van waaruit kan worden teruggebeld."
     },
     "source": {
       "env": "env",
@@ -529,7 +534,9 @@
     "versionsHint": "Kondig hier een nieuwe versie aan zodra die gepubliceerd is. De apps lezen dit bij het starten en vergelijken het met hun eigen versie; ze downloaden nooit iets van de server.",
     "versionFormat": "Gebruik een versie zoals 1.0.1",
     "versionMinAboveLatest": "De minimumversie mag niet hoger zijn dan de nieuwste versie",
-    "versionNone": "niet aangekondigd"
+    "versionNone": "niet aangekondigd",
+    "appDefaultsTitle": "Standaardwaarden voor de apps",
+    "appDefaultsHint": "Een app volgt deze tot de gebruiker de instelling op het eigen apparaat wijzigt. Een wijziging bereikt de apps de volgende keer dat ze verbinding maken."
   },
   "sec": {
     "subtitle": "Tellers sinds de start van de server.",
@@ -595,7 +602,87 @@
       "version": "Versie",
       "perDay": "Beoordelingen per dag",
       "empty": "Nog geen beoordelingen. De apps vragen er af en toe om na een oproep.",
-      "note": "De apps vragen af en toe na een oproep om één tot vijf sterren en wat er misging. De server bewaart alleen dagtotalen: niet wie beoordeelde, niet welke oproep. Dagen in UTC."
+      "note": "De apps vragen af en toe, na een gesprek, om één tot vijf sterren en wat er misging. De server bewaart dagtotalen en daarnaast een beoordeling van 3 sterren of minder die met technische statistieken kwam als rapport (hieronder): niet wie beoordeelde, niet welk gesprek. Dagen in UTC."
+    },
+    "rep": {
+      "title": "Rapporten van slechte gesprekken",
+      "note": "Een beoordeling van 3 sterren of minder die met technische statistieken kwam, wordt 90 dagen als rapport bewaard: het uur, het systeem en de versie, de statistieken, en het land en de netwerkprovider afgeleid uit de verbinding. Niet wie beoordeelde, niet het gesprek, niet het adres.",
+      "empty": "Geen rapporten.",
+      "allSystems": "Alle systemen",
+      "allIssues": "Alle problemen",
+      "hour": "Uur",
+      "system": "Systeem",
+      "device": "Apparaat",
+      "stars": "Beoordeling",
+      "issues": "Problemen",
+      "path": "Verbinding",
+      "net": "Netwerk",
+      "country": "Land",
+      "operator": "Provider",
+      "setup": "Verbindingstijd",
+      "never": "Niet verbonden",
+      "older": "Ouder",
+      "newest": "Nieuwste",
+      "detail": "Gespreksrapport",
+      "kind": "Soort gesprek",
+      "audio": "Spraakgesprek",
+      "video": "Videogesprek",
+      "yes": "Ja",
+      "no": "Nee",
+      "unknown": "Onbekend",
+      "p50p90": "Twee waarden: de mediaan en het 90e percentiel over het gesprek.",
+      "f": {
+        "device": "Apparaat",
+        "os": "Systeemversie",
+        "role": "Kant",
+        "setup_ms": "Verbindingstijd",
+        "ring_ms": "Overgaan tot opnemen",
+        "ice_ms": "Van opnemen tot verbinding",
+        "reconnects": "Herverbindingen",
+        "local_cand": "Lokale kandidaat",
+        "remote_cand": "Externe kandidaat",
+        "net_changed": "Netwerk veranderde tijdens het gesprek",
+        "duration_s": "Verbonden tijd",
+        "end": "Hoe het eindigde",
+        "rtt": "Rondreistijd",
+        "jitter": "Jitter",
+        "loss": "Pakketverlies",
+        "codecs": "Codecs",
+        "freezes": "Haperingen in beeld",
+        "video_down": "Video verlaagd",
+        "step": "laagste stap {{n}}",
+        "video_reduced_s": "Tijd met verlaagde video",
+        "samples": "Metingen"
+      },
+      "val": {
+        "path": {
+          "direct": "Direct",
+          "relay": "Relay"
+        },
+        "net": {
+          "wifi": "Wifi",
+          "cellular": "Mobiele data",
+          "ethernet": "Ethernet",
+          "other": "Anders",
+          "none": "Geen"
+        },
+        "role": {
+          "caller": "Beller",
+          "callee": "Gebeld"
+        },
+        "end": {
+          "local": "Hier opgehangen",
+          "remote": "Door de ander opgehangen",
+          "dropped": "Verbinding verbroken",
+          "failed": "Nooit verbonden"
+        },
+        "cand": {
+          "host": "Lokaal adres",
+          "srflx": "Openbaar adres",
+          "prflx": "Ontdekt adres",
+          "relay": "Relay"
+        }
+      }
     }
   },
   "logs": {

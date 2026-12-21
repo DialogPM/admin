@@ -166,6 +166,7 @@
     "newHint": "+{{d}} 24h · +{{w}} 7z",
     "banned": "Blocate",
     "devicesActive": "Dispozitive active 24h",
+    "devicesActive1h": "Dispozitive active 1h",
     "devicesHint": "{{w}} în 7z · {{total}} total",
     "online": "Conectate acum",
     "queued": "Mesaje în coadă",
@@ -491,7 +492,9 @@
       "client_latest_ios": "iPhone și iPad: ultima versiune",
       "client_min_ios": "iPhone și iPad: versiunea minimă",
       "calls_relay_strangers": "Apeluri prin releu cu persoane din afara contactelor",
-      "calls_large_enabled": "Apeluri de grup mari"
+      "calls_large_enabled": "Apeluri de grup mari",
+      "default_call_show_caller": "Arată cine sună",
+      "default_call_system_history": "Apelurile în istoricul telefonului"
     },
     "h": {
       "registration_enabled": "Când e oprit, nimeni nu poate crea un cont nou.",
@@ -507,7 +510,9 @@
       "client_min": "Aplicațiile mai vechi trebuie actualizate înainte de a putea fi folosite. Setează doar după ce versiunea nouă e disponibilă în toate magazinele. Gol: fără cerință.",
       "calls_relay_strangers": "Apelurile cu persoane care nu sunt în contactele utilizatorului trec doar prin serverul releu (TURN), astfel încât acestea nu îi văd adresa IP. Consumă lățimea de bandă a serverului releu. Aplicațiile o aplică la următoarea conectare.",
       "calls_large_enabled": "Apelurile de grup cu mulți participanți trec printr-un server media instalat separat (server-sfu). Când e dezactivat, apelurile de grup funcționează ca până acum: fiecare dispozitiv conectat cu fiecare.",
-      "calls_large_unconfigured": "Pe acest server nu este configurat niciun server media (CHATAPP_SFU_URL), deci opțiunea nu poate fi activată."
+      "calls_large_unconfigured": "Pe acest server nu este configurat niciun server media (CHATAPP_SFU_URL), deci opțiunea nu poate fi activată.",
+      "default_call_show_caller": "Ecranul de apel și notificările de apel ale telefonului arată numele celui care sună. Dezactivat: doar numele aplicației.",
+      "default_call_system_history": "Apelurile apar în istoricul de apeluri al telefonului, de unde se poate suna înapoi."
     },
     "source": {
       "env": "env",
@@ -534,7 +539,9 @@
     "versionsHint": "Anunță aici o versiune nouă după ce a fost publicată. Aplicațiile citesc valorile la pornire și le compară cu versiunea lor; nu descarcă niciodată nimic de pe server.",
     "versionFormat": "Folosește o versiune de forma 1.0.1",
     "versionMinAboveLatest": "Versiunea minimă nu poate fi peste ultima versiune",
-    "versionNone": "neanunțată"
+    "versionNone": "neanunțată",
+    "appDefaultsTitle": "Valori implicite pentru aplicații",
+    "appDefaultsHint": "O aplicație le urmează până când utilizatorul schimbă setarea pe dispozitivul său. O modificare ajunge la aplicații la următoarea conectare."
   },
   "sec": {
     "subtitle": "Contoare de la pornirea serverului.",
@@ -600,7 +607,87 @@
       "version": "Versiune",
       "perDay": "Evaluări pe zi",
       "empty": "Încă nu există evaluări. Aplicațiile întreabă din când în când, după un apel.",
-      "note": "Aplicațiile cer din când în când, după un apel, o notă de la una la cinci stele și ce nu a mers bine. Serverul păstrează doar totaluri zilnice: nu cine a evaluat și nici care apel. Zilele sunt UTC."
+      "note": "Aplicațiile cer din când în când, după un apel, o notă de la una la cinci stele și ce nu a mers bine. Serverul păstrează totaluri zilnice, iar o notă de 3 stele sau mai puțin trimisă cu statistici tehnice și ca raport (mai jos): nu cine a evaluat și nici care apel. Zilele sunt UTC."
+    },
+    "rep": {
+      "title": "Rapoarte despre apeluri proaste",
+      "note": "O notă de 3 stele sau mai puțin trimisă cu statistici tehnice se păstrează ca raport timp de 90 de zile: ora, sistemul și versiunea, statisticile, plus țara și operatorul de rețea deduse din conexiune. Nu se păstrează cine a evaluat, apelul sau adresa IP.",
+      "empty": "Niciun raport aici.",
+      "allSystems": "Toate sistemele",
+      "allIssues": "Toate problemele",
+      "hour": "Ora",
+      "system": "Sistem",
+      "device": "Dispozitiv",
+      "stars": "Notă",
+      "issues": "Probleme",
+      "path": "Conexiune",
+      "net": "Rețea",
+      "country": "Țară",
+      "operator": "Operator",
+      "setup": "Timp de conectare",
+      "never": "Nu s-a conectat",
+      "older": "Mai vechi",
+      "newest": "Cele mai noi",
+      "detail": "Raport despre apel",
+      "kind": "Tipul apelului",
+      "audio": "Apel audio",
+      "video": "Apel video",
+      "yes": "Da",
+      "no": "Nu",
+      "unknown": "Necunoscută",
+      "p50p90": "Două valori: mediana și percentila 90 pe durata apelului.",
+      "f": {
+        "device": "Dispozitiv",
+        "os": "Versiunea sistemului",
+        "role": "Rol",
+        "setup_ms": "Timp de conectare",
+        "ring_ms": "A sunat până la răspuns",
+        "ice_ms": "De la răspuns la conectare",
+        "reconnects": "Reconectări",
+        "local_cand": "Candidat local",
+        "remote_cand": "Candidat la distanță",
+        "net_changed": "Rețeaua s-a schimbat în timpul apelului",
+        "duration_s": "Timp conectat",
+        "end": "Cum s-a terminat",
+        "rtt": "Timp dus-întors",
+        "jitter": "Jitter",
+        "loss": "Pachete pierdute",
+        "codecs": "Codecuri",
+        "freezes": "Blocări ale imaginii",
+        "video_down": "Reduceri ale calității video",
+        "step": "cel mai jos nivel {{n}}",
+        "video_reduced_s": "Timp cu video redus",
+        "samples": "Măsurători"
+      },
+      "val": {
+        "path": {
+          "direct": "Direct",
+          "relay": "Prin releu"
+        },
+        "net": {
+          "wifi": "Wi-Fi",
+          "cellular": "Date mobile",
+          "ethernet": "Ethernet",
+          "other": "Alta",
+          "none": "Niciuna"
+        },
+        "role": {
+          "caller": "A sunat",
+          "callee": "A fost sunat"
+        },
+        "end": {
+          "local": "Închis de aici",
+          "remote": "Închis de celălalt",
+          "dropped": "Conexiune pierdută",
+          "failed": "Nu s-a conectat deloc"
+        },
+        "cand": {
+          "host": "Adresă locală",
+          "srflx": "Adresă publică",
+          "prflx": "Adresă descoperită",
+          "relay": "Releu"
+        }
+      }
     }
   },
   "logs": {

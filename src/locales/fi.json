@@ -166,6 +166,7 @@
     "newHint": "+{{d}} 24 h · +{{w}} 7 pv",
     "banned": "Estetyt",
     "devicesActive": "Aktiiviset laitteet 24 h",
+    "devicesActive1h": "Aktiiviset laitteet 1 h",
     "devicesHint": "{{w}} 7 pv:ssä · {{total}} yhteensä",
     "online": "Nyt paikalla",
     "queued": "Jonossa olevat viestit",
@@ -487,7 +488,9 @@
       "client_latest_ios": "iPhone ja iPad: uusin versio",
       "client_min_ios": "iPhone ja iPad: vähimmäisversio",
       "calls_relay_strangers": "Välitä puhelut muiden kuin yhteystietojen kanssa",
-      "calls_large_enabled": "Suuret ryhmäpuhelut"
+      "calls_large_enabled": "Suuret ryhmäpuhelut",
+      "default_call_show_caller": "Näytä, kuka soittaa",
+      "default_call_system_history": "Puhelut puhelimen puhelulokissa"
     },
     "h": {
       "registration_enabled": "Kun pois päältä, kukaan ei voi luoda uutta tiliä.",
@@ -503,7 +506,9 @@
       "client_min": "Tätä vanhemmat sovellukset on päivitettävä ennen käyttöä. Aseta vasta, kun uusi versio on saatavilla jokaisessa sovelluskaupassa. Tyhjä: ei vaatimusta.",
       "calls_relay_strangers": "Puhelut sellaisten henkilöiden kanssa, jotka eivät ole käyttäjän yhteystiedoissa, kulkevat vain välityspalvelimen (TURN) kautta, joten he eivät näe käyttäjän IP-osoitetta. Kuluttaa välityspalvelimen kaistaa. Sovellukset ottavat asetuksen käyttöön seuraavalla yhteydellä.",
       "calls_large_enabled": "Monen osallistujan ryhmäpuhelut kulkevat erikseen asennetun mediapalvelimen (server-sfu) kautta. Kun asetus on pois päältä, ryhmäpuhelut toimivat kuten ennenkin: jokainen laite on yhteydessä jokaiseen muuhun.",
-      "calls_large_unconfigured": "Tälle palvelimelle ei ole määritetty mediapalvelinta (CHATAPP_SFU_URL), joten asetusta ei voi ottaa käyttöön."
+      "calls_large_unconfigured": "Tälle palvelimelle ei ole määritetty mediapalvelinta (CHATAPP_SFU_URL), joten asetusta ei voi ottaa käyttöön.",
+      "default_call_show_caller": "Puhelimen puhelunäkymä ja puheluilmoitukset näyttävät soittajan nimen. Pois: vain sovelluksen nimen.",
+      "default_call_system_history": "Puhelut näkyvät puhelimen omassa puhelulokissa, josta voi soittaa takaisin."
     },
     "source": {
       "env": "env",
@@ -529,7 +534,9 @@
     "versionsHint": "Ilmoita uudesta versiosta täällä, kun se on julkaistu. Sovellukset lukevat tämän käynnistyessään ja vertaavat sitä omaan versioonsa; ne eivät koskaan lataa mitään palvelimelta.",
     "versionFormat": "Käytä versiota kuten 1.0.1",
     "versionMinAboveLatest": "Vähimmäisversio ei voi olla uusinta versiota suurempi",
-    "versionNone": "ei ilmoitettu"
+    "versionNone": "ei ilmoitettu",
+    "appDefaultsTitle": "Sovellusten oletukset",
+    "appDefaultsHint": "Sovellus noudattaa näitä, kunnes sen käyttäjä muuttaa asetusta laitteellaan. Muutos tavoittaa sovellukset, kun ne seuraavan kerran muodostavat yhteyden."
   },
   "sec": {
     "subtitle": "Laskurit palvelimen käynnistyksestä lähtien.",
@@ -595,7 +602,87 @@
       "version": "Versio",
       "perDay": "Arviot päivässä",
       "empty": "Ei vielä arvioita. Sovellukset kysyvät silloin tällöin puhelun jälkeen.",
-      "note": "Sovellukset kysyvät silloin tällöin puhelun jälkeen yhdestä viiteen tähteä ja mikä meni vikaan. Palvelin säilyttää vain päiväsummat: ei sitä, kuka arvioi, eikä mitä puhelua. Päivät UTC-ajassa."
+      "note": "Sovellukset kysyvät silloin tällöin puhelun jälkeen arvion yhdestä viiteen tähteen ja mikä meni vikaan. Palvelin säilyttää päiväsummat, ja lisäksi teknisten tilastojen kanssa tulleen enintään 3 tähden arvion raporttina (alla): ei sitä, kuka arvioi, eikä mikä puhelu. Päivät ovat UTC-aikaa."
+    },
+    "rep": {
+      "title": "Raportit huonoista puheluista",
+      "note": "Teknisten tilastojen kanssa tullut enintään 3 tähden arvio säilytetään raporttina 90 päivää: tunti, järjestelmä ja versio, tilastot sekä yhteydestä päätelty maa ja verkko-operaattori. Ei sitä, kuka arvioi, ei puhelua eikä osoitetta.",
+      "empty": "Ei raportteja.",
+      "allSystems": "Kaikki järjestelmät",
+      "allIssues": "Kaikki ongelmat",
+      "hour": "Tunti",
+      "system": "Järjestelmä",
+      "device": "Laite",
+      "stars": "Arvio",
+      "issues": "Ongelmat",
+      "path": "Yhteys",
+      "net": "Verkko",
+      "country": "Maa",
+      "operator": "Operaattori",
+      "setup": "Yhdistämisaika",
+      "never": "Ei yhdistynyt",
+      "older": "Vanhemmat",
+      "newest": "Uusimmat",
+      "detail": "Puheluraportti",
+      "kind": "Puhelun tyyppi",
+      "audio": "Äänipuhelu",
+      "video": "Videopuhelu",
+      "yes": "Kyllä",
+      "no": "Ei",
+      "unknown": "Tuntematon",
+      "p50p90": "Kaksi arvoa: mediaani ja 90. persentiili puhelun ajalta.",
+      "f": {
+        "device": "Laite",
+        "os": "Järjestelmän versio",
+        "role": "Osapuoli",
+        "setup_ms": "Yhdistämisaika",
+        "ring_ms": "Soi vastaamiseen asti",
+        "ice_ms": "Vastaamisesta yhteyteen",
+        "reconnects": "Uudelleenyhdistämiset",
+        "local_cand": "Paikallinen ehdokas",
+        "remote_cand": "Etäehdokas",
+        "net_changed": "Verkko vaihtui puhelun aikana",
+        "duration_s": "Yhdistetty aika",
+        "end": "Miten päättyi",
+        "rtt": "Edestakainen viive",
+        "jitter": "Värinä",
+        "loss": "Pakettihävikki",
+        "codecs": "Koodekit",
+        "freezes": "Kuvan jäätymiset",
+        "video_down": "Videon laadun laskut",
+        "step": "alin taso {{n}}",
+        "video_reduced_s": "Aika heikennetyllä videolla",
+        "samples": "Mittaukset"
+      },
+      "val": {
+        "path": {
+          "direct": "Suora",
+          "relay": "Välityspalvelin"
+        },
+        "net": {
+          "wifi": "Wi-Fi",
+          "cellular": "Mobiilidata",
+          "ethernet": "Ethernet",
+          "other": "Muu",
+          "none": "Ei mitään"
+        },
+        "role": {
+          "caller": "Soittaja",
+          "callee": "Vastaanottaja"
+        },
+        "end": {
+          "local": "Suljettu täällä",
+          "remote": "Toinen osapuoli sulki",
+          "dropped": "Yhteys katkesi",
+          "failed": "Ei koskaan yhdistynyt"
+        },
+        "cand": {
+          "host": "Paikallinen osoite",
+          "srflx": "Julkinen osoite",
+          "prflx": "Löydetty osoite",
+          "relay": "Välityspalvelin"
+        }
+      }
     }
   },
   "logs": {

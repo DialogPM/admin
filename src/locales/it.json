@@ -166,6 +166,7 @@
     "newHint": "+{{d}} 24 h · +{{w}} 7 g",
     "banned": "Bannati",
     "devicesActive": "Dispositivi attivi 24 h",
+    "devicesActive1h": "Dispositivi attivi 1 h",
     "devicesHint": "{{w}} in 7 g · {{total}} in totale",
     "online": "Online ora",
     "queued": "Messaggi in coda",
@@ -487,7 +488,9 @@
       "client_latest_ios": "iPhone e iPad: ultima versione",
       "client_min_ios": "iPhone e iPad: versione minima",
       "calls_relay_strangers": "Inoltra le chiamate con i non contatti",
-      "calls_large_enabled": "Chiamate di gruppo grandi"
+      "calls_large_enabled": "Chiamate di gruppo grandi",
+      "default_call_show_caller": "Mostra chi chiama",
+      "default_call_system_history": "Chiamate nella cronologia del telefono"
     },
     "h": {
       "registration_enabled": "Se disattivato, nessuno può creare un nuovo account.",
@@ -503,7 +506,9 @@
       "client_min": "Le app più vecchie di questa devono aggiornarsi prima di poter essere usate. Impostala solo quando la nuova versione è disponibile in tutti gli store. Vuoto: nessun obbligo.",
       "calls_relay_strangers": "Le chiamate con persone che non sono tra i contatti di un utente passano solo dal server di inoltro (TURN), così non vedono il suo indirizzo IP. Consuma la banda del server di inoltro. Le app lo applicano alla connessione successiva.",
       "calls_large_enabled": "Le chiamate di gruppo con molti partecipanti passano da un server multimediale installato a parte (server-sfu). Se disattivato, le chiamate di gruppo funzionano come prima: ogni dispositivo collegato a tutti gli altri.",
-      "calls_large_unconfigured": "Su questo server non è configurato alcun server multimediale (CHATAPP_SFU_URL), quindi non può essere attivato."
+      "calls_large_unconfigured": "Su questo server non è configurato alcun server multimediale (CHATAPP_SFU_URL), quindi non può essere attivato.",
+      "default_call_show_caller": "La schermata di chiamata e le notifiche di chiamata del telefono mostrano il nome di chi chiama. Disattivato: solo il nome dell'app.",
+      "default_call_system_history": "Le chiamate compaiono nella cronologia chiamate del telefono, da cui si può richiamare."
     },
     "source": {
       "env": "env",
@@ -529,7 +534,9 @@
     "versionsHint": "Annuncia qui una nuova versione quando è pubblicata. Le app lo leggono all'avvio e lo confrontano con la propria versione; non scaricano mai nulla dal server.",
     "versionFormat": "Usa una versione come 1.0.1",
     "versionMinAboveLatest": "La minima non può superare l'ultima versione",
-    "versionNone": "non annunciata"
+    "versionNone": "non annunciata",
+    "appDefaultsTitle": "Valori predefiniti per le app",
+    "appDefaultsHint": "Un'app li segue finché il suo utente non cambia l'impostazione sul proprio dispositivo. Una modifica raggiunge le app alla loro connessione successiva."
   },
   "sec": {
     "subtitle": "Contatori dall'avvio del server.",
@@ -595,7 +602,87 @@
       "version": "Versione",
       "perDay": "Valutazioni al giorno",
       "empty": "Ancora nessuna valutazione. Le app lo chiedono ogni tanto dopo una chiamata.",
-      "note": "Ogni tanto, dopo una chiamata, le app chiedono da una a cinque stelle e cosa non ha funzionato. Il server conserva solo totali giornalieri: né chi ha valutato né quale chiamata. I giorni sono in UTC."
+      "note": "Le app chiedono ogni tanto, dopo una chiamata, un voto da una a cinque stelle e cosa non ha funzionato. Il server conserva totali giornalieri e, inoltre, un voto di 3 stelle o meno inviato con statistiche tecniche come segnalazione (sotto): non chi ha votato né quale chiamata. I giorni sono in UTC."
+    },
+    "rep": {
+      "title": "Segnalazioni di chiamate andate male",
+      "note": "Un voto di 3 stelle o meno inviato con statistiche tecniche viene conservato come segnalazione per 90 giorni: l’ora, il sistema e la versione, le statistiche, e il paese e l’operatore di rete ricavati dalla connessione. Non chi ha votato, né la chiamata, né l’indirizzo.",
+      "empty": "Nessuna segnalazione.",
+      "allSystems": "Tutti i sistemi",
+      "allIssues": "Tutti i problemi",
+      "hour": "Ora",
+      "system": "Sistema",
+      "device": "Dispositivo",
+      "stars": "Voto",
+      "issues": "Problemi",
+      "path": "Connessione",
+      "net": "Rete",
+      "country": "Paese",
+      "operator": "Operatore",
+      "setup": "Tempo di connessione",
+      "never": "Non connessa",
+      "older": "Precedenti",
+      "newest": "Più recenti",
+      "detail": "Segnalazione della chiamata",
+      "kind": "Tipo di chiamata",
+      "audio": "Chiamata vocale",
+      "video": "Videochiamata",
+      "yes": "Sì",
+      "no": "No",
+      "unknown": "Sconosciuto",
+      "p50p90": "Due valori: la mediana e il 90° percentile durante la chiamata.",
+      "f": {
+        "device": "Dispositivo",
+        "os": "Versione del sistema",
+        "role": "Lato",
+        "setup_ms": "Tempo di connessione",
+        "ring_ms": "Squilli fino alla risposta",
+        "ice_ms": "Dalla risposta alla connessione",
+        "reconnects": "Riconnessioni",
+        "local_cand": "Candidato locale",
+        "remote_cand": "Candidato remoto",
+        "net_changed": "La rete è cambiata durante la chiamata",
+        "duration_s": "Tempo connesso",
+        "end": "Come è finita",
+        "rtt": "Andata e ritorno",
+        "jitter": "Jitter",
+        "loss": "Perdita di pacchetti",
+        "codecs": "Codec",
+        "freezes": "Blocchi del video",
+        "video_down": "Video ridotto",
+        "step": "livello più basso {{n}}",
+        "video_reduced_s": "Tempo con video ridotto",
+        "samples": "Misurazioni"
+      },
+      "val": {
+        "path": {
+          "direct": "Diretta",
+          "relay": "Relay"
+        },
+        "net": {
+          "wifi": "Wi-Fi",
+          "cellular": "Dati mobili",
+          "ethernet": "Ethernet",
+          "other": "Altra",
+          "none": "Nessuna"
+        },
+        "role": {
+          "caller": "Ha chiamato",
+          "callee": "È stato chiamato"
+        },
+        "end": {
+          "local": "Chiusa qui",
+          "remote": "Chiusa dall’altra parte",
+          "dropped": "Connessione persa",
+          "failed": "Mai connessa"
+        },
+        "cand": {
+          "host": "Indirizzo locale",
+          "srflx": "Indirizzo pubblico",
+          "prflx": "Indirizzo scoperto",
+          "relay": "Relay"
+        }
+      }
     }
   },
   "logs": {

@@ -166,6 +166,7 @@
     "newHint": "+{{d}} 24j · +{{w}} 7h",
     "banned": "Diblokir",
     "devicesActive": "Perangkat aktif 24j",
+    "devicesActive1h": "Perangkat aktif 1j",
     "devicesHint": "{{w}} dalam 7h · {{total}} total",
     "online": "Online sekarang",
     "queued": "Pesan dalam antrean",
@@ -483,7 +484,9 @@
       "client_latest_ios": "iPhone dan iPad: versi terbaru",
       "client_min_ios": "iPhone dan iPad: versi minimum",
       "calls_relay_strangers": "Teruskan panggilan dengan non-kontak lewat relai",
-      "calls_large_enabled": "Panggilan grup besar"
+      "calls_large_enabled": "Panggilan grup besar",
+      "default_call_show_caller": "Tampilkan siapa yang menelepon",
+      "default_call_system_history": "Panggilan di riwayat panggilan ponsel"
     },
     "h": {
       "registration_enabled": "Jika mati, tidak ada yang bisa membuat akun baru.",
@@ -499,7 +502,9 @@
       "client_min": "Aplikasi yang lebih lama dari versi ini harus diperbarui sebelum dapat dipakai. Atur ini hanya setelah versi baru tersedia di semua toko. Kosong: tidak ada keharusan.",
       "calls_relay_strangers": "Panggilan dengan orang yang tidak ada di kontak pengguna hanya melewati server relai (TURN), sehingga mereka tidak melihat alamat IP pengguna. Memakai bandwidth server relai. Aplikasi menerapkannya saat terhubung berikutnya.",
       "calls_large_enabled": "Panggilan grup dengan banyak peserta melewati server media yang dipasang terpisah (server-sfu). Jika mati, panggilan grup bekerja seperti sebelumnya: setiap perangkat terhubung ke semua perangkat lain.",
-      "calls_large_unconfigured": "Tidak ada server media yang dikonfigurasi di server ini (CHATAPP_SFU_URL), jadi ini tidak bisa dinyalakan."
+      "calls_large_unconfigured": "Tidak ada server media yang dikonfigurasi di server ini (CHATAPP_SFU_URL), jadi ini tidak bisa dinyalakan.",
+      "default_call_show_caller": "Layar panggilan dan notifikasi panggilan di ponsel menampilkan nama penelepon. Nonaktif: hanya nama aplikasi.",
+      "default_call_system_history": "Panggilan muncul di riwayat panggilan ponsel sendiri, tempat panggilan bisa dibalas."
     },
     "source": {
       "env": "env",
@@ -524,7 +529,9 @@
     "versionsHint": "Umumkan versi baru di sini setelah dipublikasikan. Aplikasi membaca ini saat dimulai dan membandingkannya dengan versinya sendiri; aplikasi tidak pernah mengunduh apa pun dari server.",
     "versionFormat": "Gunakan versi seperti 1.0.1",
     "versionMinAboveLatest": "Versi minimum tidak boleh di atas versi terbaru",
-    "versionNone": "belum diumumkan"
+    "versionNone": "belum diumumkan",
+    "appDefaultsTitle": "Bawaan untuk aplikasi",
+    "appDefaultsHint": "Aplikasi mengikuti nilai ini sampai penggunanya mengubah pengaturan di perangkatnya. Perubahan sampai ke aplikasi saat aplikasi terhubung berikutnya."
   },
   "sec": {
     "subtitle": "Penghitung sejak server dimulai.",
@@ -590,7 +597,87 @@
       "version": "Versi",
       "perDay": "Penilaian per hari",
       "empty": "Belum ada penilaian. Aplikasi sesekali bertanya setelah panggilan.",
-      "note": "Aplikasi sesekali meminta, setelah panggilan, satu hingga lima bintang dan apa yang bermasalah. Server hanya menyimpan total harian: bukan siapa yang menilai, bukan panggilan yang mana. Hari dalam UTC."
+      "note": "Aplikasi sesekali, setelah panggilan, meminta nilai satu sampai lima bintang dan apa yang bermasalah. Server menyimpan total harian, dan nilai 3 bintang atau kurang yang dikirim dengan statistik teknis juga sebagai laporan (di bawah): bukan siapa yang menilai, bukan panggilan yang mana. Hari dalam UTC."
+    },
+    "rep": {
+      "title": "Laporan panggilan buruk",
+      "note": "Nilai 3 bintang atau kurang yang dikirim dengan statistik teknis disimpan sebagai laporan selama 90 hari: jam, sistem dan versi, statistik, serta negara dan operator jaringan yang diturunkan dari koneksi. Bukan siapa yang menilai, bukan panggilannya, bukan alamatnya.",
+      "empty": "Tidak ada laporan.",
+      "allSystems": "Semua sistem",
+      "allIssues": "Semua masalah",
+      "hour": "Jam",
+      "system": "Sistem",
+      "device": "Perangkat",
+      "stars": "Nilai",
+      "issues": "Masalah",
+      "path": "Koneksi",
+      "net": "Jaringan",
+      "country": "Negara",
+      "operator": "Operator",
+      "setup": "Waktu tersambung",
+      "never": "Tidak tersambung",
+      "older": "Lebih lama",
+      "newest": "Terbaru",
+      "detail": "Laporan panggilan",
+      "kind": "Jenis panggilan",
+      "audio": "Panggilan suara",
+      "video": "Panggilan video",
+      "yes": "Ya",
+      "no": "Tidak",
+      "unknown": "Tidak diketahui",
+      "p50p90": "Dua nilai: median dan persentil ke-90 selama panggilan.",
+      "f": {
+        "device": "Perangkat",
+        "os": "Versi sistem",
+        "role": "Pihak",
+        "setup_ms": "Waktu tersambung",
+        "ring_ms": "Berdering sampai dijawab",
+        "ice_ms": "Dari dijawab sampai tersambung",
+        "reconnects": "Penyambungan ulang",
+        "local_cand": "Kandidat lokal",
+        "remote_cand": "Kandidat jarak jauh",
+        "net_changed": "Jaringan berubah selama panggilan",
+        "duration_s": "Waktu tersambung",
+        "end": "Bagaimana berakhir",
+        "rtt": "Waktu pulang-pergi",
+        "jitter": "Jitter",
+        "loss": "Kehilangan paket",
+        "codecs": "Codec",
+        "freezes": "Gambar membeku",
+        "video_down": "Kualitas video diturunkan",
+        "step": "tingkat terendah {{n}}",
+        "video_reduced_s": "Waktu dengan video diturunkan",
+        "samples": "Pengukuran"
+      },
+      "val": {
+        "path": {
+          "direct": "Langsung",
+          "relay": "Melalui relay"
+        },
+        "net": {
+          "wifi": "Wi-Fi",
+          "cellular": "Data seluler",
+          "ethernet": "Ethernet",
+          "other": "Lainnya",
+          "none": "Tidak ada"
+        },
+        "role": {
+          "caller": "Penelepon",
+          "callee": "Yang ditelepon"
+        },
+        "end": {
+          "local": "Ditutup di sini",
+          "remote": "Ditutup pihak lain",
+          "dropped": "Koneksi terputus",
+          "failed": "Tidak pernah tersambung"
+        },
+        "cand": {
+          "host": "Alamat lokal",
+          "srflx": "Alamat publik",
+          "prflx": "Alamat yang ditemukan",
+          "relay": "Relay"
+        }
+      }
     }
   },
   "logs": {

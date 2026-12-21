@@ -166,6 +166,7 @@
     "newHint": "+{{d}} 24 h · +{{w}} 7 d",
     "banned": "Suspendidas",
     "devicesActive": "Dispositivos activos 24 h",
+    "devicesActive1h": "Dispositivos activos 1 h",
     "devicesHint": "{{w}} en 7 d · {{total}} en total",
     "online": "En línea ahora",
     "queued": "Mensajes en cola",
@@ -487,7 +488,9 @@
       "client_latest_ios": "iPhone y iPad: última versión",
       "client_min_ios": "iPhone y iPad: versión mínima",
       "calls_relay_strangers": "Retransmitir llamadas con no contactos",
-      "calls_large_enabled": "Llamadas grupales grandes"
+      "calls_large_enabled": "Llamadas grupales grandes",
+      "default_call_show_caller": "Mostrar quién llama",
+      "default_call_system_history": "Llamadas en el historial del teléfono"
     },
     "h": {
       "registration_enabled": "Si está desactivado, nadie puede crear una cuenta nueva.",
@@ -503,7 +506,9 @@
       "client_min": "Las apps más antiguas que esta deben actualizarse antes de poder usarse. Defínela solo cuando la nueva versión esté disponible en todas las tiendas. Vacío: ningún requisito.",
       "calls_relay_strangers": "Las llamadas con personas que no están en los contactos de un usuario pasan solo por el servidor de retransmisión (TURN), así no ven su dirección IP. Consume ancho de banda del servidor de retransmisión. Las aplicaciones lo aplican en su próxima conexión.",
       "calls_large_enabled": "Las llamadas grupales con muchos participantes pasan por un servidor multimedia instalado aparte (server-sfu). Si está desactivado, las llamadas grupales funcionan como antes: cada dispositivo conectado con todos los demás.",
-      "calls_large_unconfigured": "Este servidor no tiene ningún servidor multimedia configurado (CHATAPP_SFU_URL), así que no se puede activar."
+      "calls_large_unconfigured": "Este servidor no tiene ningún servidor multimedia configurado (CHATAPP_SFU_URL), así que no se puede activar.",
+      "default_call_show_caller": "La pantalla de llamada y las notificaciones de llamada del teléfono muestran el nombre de quien llama. Desactivado: solo el nombre de la app.",
+      "default_call_system_history": "Las llamadas aparecen en el historial de llamadas del propio teléfono, desde donde se puede devolver la llamada."
     },
     "source": {
       "env": "env",
@@ -529,7 +534,9 @@
     "versionsHint": "Anuncia aquí una nueva versión cuando esté publicada. Las apps lo leen al iniciarse y lo comparan con su propia versión; nunca descargan nada del servidor.",
     "versionFormat": "Usa una versión como 1.0.1",
     "versionMinAboveLatest": "La mínima no puede ser superior a la última versión",
-    "versionNone": "no anunciada"
+    "versionNone": "no anunciada",
+    "appDefaultsTitle": "Valores predeterminados de las apps",
+    "appDefaultsHint": "Una app los sigue hasta que su usuario cambia el ajuste en su dispositivo. Un cambio llega a las apps la próxima vez que se conectan."
   },
   "sec": {
     "subtitle": "Contadores desde el arranque del servidor.",
@@ -595,7 +602,87 @@
       "version": "Versión",
       "perDay": "Valoraciones por día",
       "empty": "Aún no hay valoraciones. Las apps preguntan de vez en cuando tras una llamada.",
-      "note": "De vez en cuando, tras una llamada, las apps piden de una a cinco estrellas y qué falló. El servidor solo guarda totales diarios: ni quién valoró ni qué llamada. Los días son UTC."
+      "note": "Las apps preguntan de vez en cuando, tras una llamada, por una valoración de una a cinco estrellas y qué salió mal. El servidor guarda totales diarios y, además, una valoración de 3 estrellas o menos enviada con estadísticas técnicas como informe (abajo): no quién valoró ni qué llamada. Los días son UTC."
+    },
+    "rep": {
+      "title": "Informes de llamadas malas",
+      "note": "Una valoración de 3 estrellas o menos enviada con estadísticas técnicas se guarda como informe durante 90 días: la hora, el sistema y la versión, las estadísticas, y el país y el operador de red deducidos de la conexión. No quién valoró, ni la llamada, ni la dirección.",
+      "empty": "No hay informes.",
+      "allSystems": "Todos los sistemas",
+      "allIssues": "Todos los problemas",
+      "hour": "Hora",
+      "system": "Sistema",
+      "device": "Dispositivo",
+      "stars": "Valoración",
+      "issues": "Problemas",
+      "path": "Conexión",
+      "net": "Red",
+      "country": "País",
+      "operator": "Operador",
+      "setup": "Tiempo de conexión",
+      "never": "No se conectó",
+      "older": "Anteriores",
+      "newest": "Más recientes",
+      "detail": "Informe de llamada",
+      "kind": "Tipo de llamada",
+      "audio": "Llamada de voz",
+      "video": "Videollamada",
+      "yes": "Sí",
+      "no": "No",
+      "unknown": "Desconocido",
+      "p50p90": "Dos valores: la mediana y el percentil 90 durante la llamada.",
+      "f": {
+        "device": "Dispositivo",
+        "os": "Versión del sistema",
+        "role": "Lado",
+        "setup_ms": "Tiempo de conexión",
+        "ring_ms": "Sonó hasta la respuesta",
+        "ice_ms": "De la respuesta a la conexión",
+        "reconnects": "Reconexiones",
+        "local_cand": "Candidato local",
+        "remote_cand": "Candidato remoto",
+        "net_changed": "La red cambió durante la llamada",
+        "duration_s": "Tiempo conectado",
+        "end": "Cómo terminó",
+        "rtt": "Ida y vuelta",
+        "jitter": "Jitter",
+        "loss": "Pérdida de paquetes",
+        "codecs": "Códecs",
+        "freezes": "Congelamientos de vídeo",
+        "video_down": "Vídeo reducido",
+        "step": "nivel más bajo {{n}}",
+        "video_reduced_s": "Tiempo con vídeo reducido",
+        "samples": "Mediciones"
+      },
+      "val": {
+        "path": {
+          "direct": "Directa",
+          "relay": "Relé"
+        },
+        "net": {
+          "wifi": "Wi-Fi",
+          "cellular": "Datos móviles",
+          "ethernet": "Ethernet",
+          "other": "Otra",
+          "none": "Ninguna"
+        },
+        "role": {
+          "caller": "Llamó",
+          "callee": "Recibió"
+        },
+        "end": {
+          "local": "Colgó aquí",
+          "remote": "Colgó el otro lado",
+          "dropped": "Conexión perdida",
+          "failed": "Nunca se conectó"
+        },
+        "cand": {
+          "host": "Dirección local",
+          "srflx": "Dirección pública",
+          "prflx": "Dirección descubierta",
+          "relay": "Relé"
+        }
+      }
     }
   },
   "logs": {

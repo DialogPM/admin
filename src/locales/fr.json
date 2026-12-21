@@ -166,6 +166,7 @@
     "newHint": "+{{d}} 24 h · +{{w}} 7 j",
     "banned": "Bannis",
     "devicesActive": "Appareils actifs 24 h",
+    "devicesActive1h": "Appareils actifs 1 h",
     "devicesHint": "{{w}} en 7 j · {{total}} au total",
     "online": "En ligne",
     "queued": "Messages en file d'attente",
@@ -487,7 +488,9 @@
       "client_latest_ios": "iPhone et iPad : dernière version",
       "client_min_ios": "iPhone et iPad : version minimale",
       "calls_relay_strangers": "Relayer les appels avec les non-contacts",
-      "calls_large_enabled": "Grands appels de groupe"
+      "calls_large_enabled": "Grands appels de groupe",
+      "default_call_show_caller": "Afficher qui appelle",
+      "default_call_system_history": "Appels dans l'historique du téléphone"
     },
     "h": {
       "registration_enabled": "Désactivé, personne ne peut créer de nouveau compte.",
@@ -503,7 +506,9 @@
       "client_min": "Les applications plus anciennes doivent être mises à jour avant de pouvoir être utilisées. Ne la définissez que lorsque la nouvelle version est disponible dans toutes les boutiques. Vide : aucune exigence.",
       "calls_relay_strangers": "Les appels avec des personnes absentes des contacts d'un utilisateur passent uniquement par le serveur relais (TURN) : elles ne voient pas son adresse IP. Consomme la bande passante du serveur relais. Les applications l'appliquent à leur prochaine connexion.",
       "calls_large_enabled": "Les appels de groupe à nombreux participants passent par un serveur média installé séparément (server-sfu). Désactivé, les appels de groupe fonctionnent comme avant : chaque appareil connecté à tous les autres.",
-      "calls_large_unconfigured": "Aucun serveur média n'est configuré sur ce serveur (CHATAPP_SFU_URL) : cette option ne peut pas être activée."
+      "calls_large_unconfigured": "Aucun serveur média n'est configuré sur ce serveur (CHATAPP_SFU_URL) : cette option ne peut pas être activée.",
+      "default_call_show_caller": "L'écran d'appel et les notifications d'appel du téléphone affichent le nom de l'appelant. Désactivé : seulement le nom de l'application.",
+      "default_call_system_history": "Les appels apparaissent dans l'historique des appels du téléphone, d'où l'on peut rappeler."
     },
     "source": {
       "env": "env",
@@ -529,7 +534,9 @@
     "versionsHint": "Annoncez ici une nouvelle version une fois publiée. Les applications le lisent au démarrage et le comparent à leur propre version ; elles ne téléchargent jamais rien depuis le serveur.",
     "versionFormat": "Utilisez une version comme 1.0.1",
     "versionMinAboveLatest": "La version minimale ne peut pas dépasser la dernière version",
-    "versionNone": "non annoncée"
+    "versionNone": "non annoncée",
+    "appDefaultsTitle": "Valeurs par défaut des applications",
+    "appDefaultsHint": "Une application les suit jusqu'à ce que son utilisateur modifie le réglage sur son appareil. Un changement parvient aux applications à leur prochaine connexion."
   },
   "sec": {
     "subtitle": "Compteurs depuis le démarrage du serveur.",
@@ -595,7 +602,87 @@
       "version": "Version",
       "perDay": "Évaluations par jour",
       "empty": "Pas encore d'évaluations. Les applications le demandent de temps en temps après un appel.",
-      "note": "De temps en temps, après un appel, les applications demandent une note de une à cinq étoiles et ce qui n'a pas marché. Le serveur ne conserve que des totaux quotidiens : ni qui a noté, ni quel appel. Les jours sont en UTC."
+      "note": "Les applis demandent de temps en temps, après un appel, une note d’une à cinq étoiles et ce qui n’a pas marché. Le serveur garde des totaux par jour et, en plus, une note de 3 étoiles ou moins envoyée avec des statistiques techniques sous forme de rapport (ci-dessous) : ni qui a noté, ni quel appel. Jours en UTC."
+    },
+    "rep": {
+      "title": "Rapports d’appels de mauvaise qualité",
+      "note": "Une note de 3 étoiles ou moins envoyée avec des statistiques techniques est gardée comme rapport pendant 90 jours : l’heure, le système et la version, les statistiques, ainsi que le pays et l’opérateur réseau déduits de la connexion. Ni qui a noté, ni l’appel, ni l’adresse.",
+      "empty": "Aucun rapport.",
+      "allSystems": "Tous les systèmes",
+      "allIssues": "Tous les problèmes",
+      "hour": "Heure",
+      "system": "Système",
+      "device": "Appareil",
+      "stars": "Note",
+      "issues": "Problèmes",
+      "path": "Connexion",
+      "net": "Réseau",
+      "country": "Pays",
+      "operator": "Opérateur",
+      "setup": "Délai de connexion",
+      "never": "Pas connecté",
+      "older": "Plus anciens",
+      "newest": "Plus récents",
+      "detail": "Rapport d’appel",
+      "kind": "Type d’appel",
+      "audio": "Appel vocal",
+      "video": "Appel vidéo",
+      "yes": "Oui",
+      "no": "Non",
+      "unknown": "Inconnu",
+      "p50p90": "Deux valeurs : la médiane et le 90e centile sur l’appel.",
+      "f": {
+        "device": "Appareil",
+        "os": "Version du système",
+        "role": "Côté",
+        "setup_ms": "Délai de connexion",
+        "ring_ms": "Sonnerie jusqu’à la réponse",
+        "ice_ms": "De la réponse à la connexion",
+        "reconnects": "Reconnexions",
+        "local_cand": "Candidat local",
+        "remote_cand": "Candidat distant",
+        "net_changed": "Le réseau a changé pendant l’appel",
+        "duration_s": "Durée connectée",
+        "end": "Fin de l’appel",
+        "rtt": "Aller-retour",
+        "jitter": "Gigue",
+        "loss": "Perte de paquets",
+        "codecs": "Codecs",
+        "freezes": "Gels de l’image",
+        "video_down": "Vidéo réduite",
+        "step": "palier le plus bas {{n}}",
+        "video_reduced_s": "Durée avec vidéo réduite",
+        "samples": "Mesures"
+      },
+      "val": {
+        "path": {
+          "direct": "Directe",
+          "relay": "Relais"
+        },
+        "net": {
+          "wifi": "Wi-Fi",
+          "cellular": "Données mobiles",
+          "ethernet": "Ethernet",
+          "other": "Autre",
+          "none": "Aucun"
+        },
+        "role": {
+          "caller": "Appelant",
+          "callee": "Appelé"
+        },
+        "end": {
+          "local": "Raccroché ici",
+          "remote": "Raccroché par l’autre côté",
+          "dropped": "Connexion perdue",
+          "failed": "Jamais connecté"
+        },
+        "cand": {
+          "host": "Adresse locale",
+          "srflx": "Adresse publique",
+          "prflx": "Adresse découverte",
+          "relay": "Relais"
+        }
+      }
     }
   },
   "logs": {

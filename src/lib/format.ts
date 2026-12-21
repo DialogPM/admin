@@ -91,3 +91,16 @@ export function shortId(id: string | null | undefined): string {
   if (!id) return DASH;
   return id.length > 10 ? `${id.slice(0, 8)}…` : id;
 }
+
+/** "🇷🇴 Romania" for "RO"; unknown countries by their code. */
+export function countryName(code: string, unknown: string): string {
+  if (code === "ZZ" || !/^[A-Z]{2}$/.test(code)) return unknown;
+  const flag = String.fromCodePoint(...[...code].map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65));
+  let name = code;
+  try {
+    name = new Intl.DisplayNames([i18n.language], { type: "region" }).of(code) ?? code;
+  } catch {
+    /* an unknown region code: the code itself */
+  }
+  return `${flag} ${name}`;
+}

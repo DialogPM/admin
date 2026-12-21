@@ -4,8 +4,7 @@ import { type CSSProperties, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Chart } from "../components/charts";
 import { ApiErrorAlert, Card, Empty, Gauge, Kpi, Loading, PageHeader, StatusChip, type Tone } from "../components/ui";
-import i18n from "../i18n";
-import { ageMs, DASH, fmtBytes, fmtDateTime, fmtDay, fmtDuration, fmtNum, fmtRelative } from "../lib/format";
+import { ageMs, countryName, DASH, fmtBytes, fmtDateTime, fmtDay, fmtDuration, fmtNum, fmtRelative } from "../lib/format";
 import { adminCall } from "../lib/api";
 import { notifyError } from "../lib/errors";
 import { useAdminQuery } from "../lib/hooks";
@@ -105,19 +104,6 @@ export function Dashboard() {
       )}
     </div>
   );
-}
-
-/** "🇷🇴 Romania" for "RO"; unknown countries by their code. */
-function countryName(code: string, unknown: string): string {
-  if (code === "ZZ" || !/^[A-Z]{2}$/.test(code)) return unknown;
-  const flag = String.fromCodePoint(...[...code].map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65));
-  let name = code;
-  try {
-    name = new Intl.DisplayNames([i18n.language], { type: "region" }).of(code) ?? code;
-  } catch {
-    /* an unknown region code: the code itself */
-  }
-  return `${flag} ${name}`;
 }
 
 function CountriesTable({ c }: { c: Countries }) {
@@ -528,6 +514,8 @@ function OverviewView({ o, onReports, onPurged }: { o: Overview; onReports: () =
         )}
         <Kpi icon="ban" label={t("dash.banned")} value={fmtNum(o.accounts.banned ?? o.moderation.banned_accounts)} />
         <Kpi icon="devices" label={t("dash.devicesActive")} value={fmtNum(o.devices.active_24h)} hint={t("dash.devicesHint", { w: fmtNum(o.devices.active_7d), total: fmtNum(o.devices.total) })} />
+        {/* Absent on a server that does not count it yet. */}
+        {o.devices.active_1h != null && <Kpi icon="devices" label={t("dash.devicesActive1h")} value={fmtNum(o.devices.active_1h)} />}
         <Kpi icon="activity" label={t("dash.online")} value={fmtNum(o.devices.online_now)} tone={o.devices.online_now ? "ok" : "neutral"} />
         <Kpi
           icon="chat"

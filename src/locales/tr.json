@@ -166,6 +166,7 @@
     "newHint": "+{{d}} 24 sa · +{{w}} 7 g",
     "banned": "Yasaklı",
     "devicesActive": "24 sa içinde etkin cihazlar",
+    "devicesActive1h": "1 sa içinde etkin cihazlar",
     "devicesHint": "7 günde {{w}} · toplam {{total}}",
     "online": "Şu an çevrimiçi",
     "queued": "Kuyruktaki mesajlar",
@@ -487,7 +488,9 @@
       "client_latest_ios": "iPhone ve iPad: en son sürüm",
       "client_min_ios": "iPhone ve iPad: en düşük sürüm",
       "calls_relay_strangers": "Kişilerde olmayanlarla aramaları aktarıcıdan geçir",
-      "calls_large_enabled": "Büyük grup aramaları"
+      "calls_large_enabled": "Büyük grup aramaları",
+      "default_call_show_caller": "Arayanı göster",
+      "default_call_system_history": "Aramalar telefonun arama geçmişinde"
     },
     "h": {
       "registration_enabled": "Kapalıyken kimse yeni hesap oluşturamaz.",
@@ -503,7 +506,9 @@
       "client_min": "Bundan eski uygulamaların kullanılabilmesi için önce güncellenmesi gerekir. Bunu yalnızca yeni sürüm tüm mağazalarda yayımlandığında ayarlayın. Boş: zorunluluk yok.",
       "calls_relay_strangers": "Kullanıcının kişilerinde olmayan kişilerle yapılan aramalar yalnızca aktarma sunucusundan (TURN) geçer; böylece kullanıcının IP adresini göremezler. Aktarma sunucusunun bant genişliğini kullanır. Uygulamalar bunu bir sonraki bağlantıda uygular.",
       "calls_large_enabled": "Çok katılımcılı grup aramaları ayrıca kurulan bir medya sunucusundan (server-sfu) geçer. Kapalıyken grup aramaları eskisi gibi çalışır: her cihaz diğer tüm cihazlara bağlanır.",
-      "calls_large_unconfigured": "Bu sunucuda yapılandırılmış bir medya sunucusu yok (CHATAPP_SFU_URL), bu yüzden açılamaz."
+      "calls_large_unconfigured": "Bu sunucuda yapılandırılmış bir medya sunucusu yok (CHATAPP_SFU_URL), bu yüzden açılamaz.",
+      "default_call_show_caller": "Telefonun arama ekranı ve arama bildirimleri arayanın adını gösterir. Kapalı: yalnızca uygulamanın adı.",
+      "default_call_system_history": "Aramalar telefonun kendi arama geçmişinde görünür ve oradan geri aranabilir."
     },
     "source": {
       "env": "env",
@@ -529,7 +534,9 @@
     "versionsHint": "Yeni bir sürüm yayımlandığında burada duyurun. Uygulamalar bunu açılışta okur ve kendi sürümleriyle karşılaştırır; sunucudan hiçbir şey indirmezler.",
     "versionFormat": "1.0.1 gibi bir sürüm kullanın",
     "versionMinAboveLatest": "En düşük sürüm en son sürümden yüksek olamaz",
-    "versionNone": "duyurulmadı"
+    "versionNone": "duyurulmadı",
+    "appDefaultsTitle": "Uygulamalar için varsayılanlar",
+    "appDefaultsHint": "Bir uygulama, kullanıcısı cihazında ayarı değiştirene kadar bunları izler. Bir değişiklik, uygulamalar bir sonraki bağlandığında onlara ulaşır."
   },
   "sec": {
     "subtitle": "Sunucu başladığından beri sayaçlar.",
@@ -595,7 +602,87 @@
       "version": "Sürüm",
       "perDay": "Günlük puanlar",
       "empty": "Henüz puan yok. Uygulamalar ara sıra bir aramadan sonra sorar.",
-      "note": "Uygulamalar ara sıra, bir aramadan sonra bir ile beş arasında yıldız ve neyin ters gittiğini sorar. Sunucu yalnızca günlük toplamları saklar: kimin puan verdiğini ve hangi arama olduğunu saklamaz. Günler UTC'dir."
+      "note": "Uygulamalar ara sıra, bir aramadan sonra, birden beşe kadar yıldız ve neyin kötü gittiğini sorar. Sunucu günlük toplamları tutar; teknik istatistiklerle gelen 3 yıldız veya daha düşük bir puanı ayrıca rapor olarak saklar (aşağıda): kimin puan verdiğini ve hangi arama olduğunu değil. Günler UTC'dir."
+    },
+    "rep": {
+      "title": "Kötü arama raporları",
+      "note": "Teknik istatistiklerle gelen 3 yıldız veya daha düşük bir puan 90 gün boyunca rapor olarak saklanır: saat, sistem ve sürüm, istatistikler ve bağlantıdan çıkarılan ülke ile ağ operatörü. Kimin puan verdiği, arama ve adres saklanmaz.",
+      "empty": "Rapor yok.",
+      "allSystems": "Tüm sistemler",
+      "allIssues": "Tüm sorunlar",
+      "hour": "Saat",
+      "system": "Sistem",
+      "device": "Cihaz",
+      "stars": "Puan",
+      "issues": "Sorunlar",
+      "path": "Bağlantı",
+      "net": "Ağ",
+      "country": "Ülke",
+      "operator": "Operatör",
+      "setup": "Bağlanma süresi",
+      "never": "Bağlanmadı",
+      "older": "Daha eski",
+      "newest": "En yeni",
+      "detail": "Arama raporu",
+      "kind": "Arama türü",
+      "audio": "Sesli arama",
+      "video": "Görüntülü arama",
+      "yes": "Evet",
+      "no": "Hayır",
+      "unknown": "Bilinmiyor",
+      "p50p90": "İki değer: arama boyunca medyan ve 90. yüzdelik.",
+      "f": {
+        "device": "Cihaz",
+        "os": "Sistem sürümü",
+        "role": "Taraf",
+        "setup_ms": "Bağlanma süresi",
+        "ring_ms": "Yanıtlanana kadar çalma",
+        "ice_ms": "Yanıttan bağlantıya",
+        "reconnects": "Yeniden bağlanmalar",
+        "local_cand": "Yerel aday",
+        "remote_cand": "Uzak aday",
+        "net_changed": "Arama sırasında ağ değişti",
+        "duration_s": "Bağlı kalınan süre",
+        "end": "Nasıl bitti",
+        "rtt": "Gidiş-dönüş süresi",
+        "jitter": "Jitter",
+        "loss": "Paket kaybı",
+        "codecs": "Kodekler",
+        "freezes": "Görüntü donmaları",
+        "video_down": "Video düşürmeleri",
+        "step": "en düşük seviye {{n}}",
+        "video_reduced_s": "Düşük videoyla geçen süre",
+        "samples": "Ölçümler"
+      },
+      "val": {
+        "path": {
+          "direct": "Doğrudan",
+          "relay": "Aktarıcı"
+        },
+        "net": {
+          "wifi": "Wi-Fi",
+          "cellular": "Mobil veri",
+          "ethernet": "Ethernet",
+          "other": "Diğer",
+          "none": "Yok"
+        },
+        "role": {
+          "caller": "Arayan",
+          "callee": "Aranan"
+        },
+        "end": {
+          "local": "Burada kapatıldı",
+          "remote": "Karşı taraf kapattı",
+          "dropped": "Bağlantı koptu",
+          "failed": "Hiç bağlanmadı"
+        },
+        "cand": {
+          "host": "Yerel adres",
+          "srflx": "Genel adres",
+          "prflx": "Keşfedilen adres",
+          "relay": "Aktarıcı"
+        }
+      }
     }
   },
   "logs": {
