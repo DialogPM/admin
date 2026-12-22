@@ -137,7 +137,8 @@
     "face_id_changed": "这台设备上的面容 ID 已更改，已将其关闭。请输入密码。"
   },
   "privacy": {
-    "notice": "服务器不保存任何消息内容、社交关系或 IP 地址；此面板仅显示运维数据。"
+    "notice": "服务器不保存任何消息内容、社交关系或 IP 地址；此面板仅显示运维数据。",
+    "noticeReports": "服务器不保存消息内容（用户选择随举报发送的消息除外），也不保存社交关系或 IP 地址。"
   },
   "dash": {
     "autoRefresh": "每 30 秒刷新",
@@ -273,7 +274,7 @@
     "deletedHead": "{{n}}，其中 {{auto}} 个因不活跃"
   },
   "mod": {
-    "subtitle": "用户提交的举报（仅包含被举报的号码以及举报者选择转发的信封）。",
+    "subtitle": "用户提交的举报：被举报的号码、原因，以及举报者选择附上的备注和最近的消息。",
     "open": "待处理",
     "resolved": "已解决",
     "all": "全部",
@@ -302,6 +303,7 @@
       "scam": "诈骗",
       "impersonation": "冒充他人",
       "abuse": "滥用",
+      "illegal": "违法内容",
       "other": "其他"
     },
     "statuses": {
@@ -309,6 +311,21 @@
       "dismissed": "已驳回",
       "banned": "已封禁",
       "resolved": "已解决"
+    },
+    "details": "详情",
+    "detailTitle": "举报",
+    "comment": "举报者的备注",
+    "timesReported": "该用户的举报次数",
+    "conversation": "对话",
+    "unverified": "这些消息由举报者提供，服务器无法核实。",
+    "noMessages": "举报者选择不发送任何消息。",
+    "detailsExpired": "旧举报的备注和消息会被删除；如果此举报曾附有这些内容，现已不存在。",
+    "kinds": {
+      "image": "图片",
+      "video": "视频",
+      "audio": "音频",
+      "file": "文件",
+      "other": "其他"
     }
   },
   "names": {
@@ -363,7 +380,14 @@
     "publish": "签名并发送",
     "published": "公告已发送",
     "official": "官方账户",
-    "officialEmpty": "没有账户被标记为官方。打开一个账户并选择“标记为官方”。"
+    "officialEmpty": "没有账户被标记为官方。打开一个账户并选择“标记为官方”。",
+    "addVideo": "添加视频",
+    "videoHint": "MP4 格式，最大 {{max}}。用户在应用内观看：点击播放时才会下载。",
+    "removeVideo": "移除视频",
+    "videoType": "只能附加 MP4 视频。",
+    "videoTooLarge": "视频大小为 {{size}}。服务器最多接受 {{max}}。",
+    "sendingVideo": "正在发送视频：{{sent}} / {{size}}",
+    "video": "视频"
   },
   "acc": {
     "subtitle": "所有账户，最新的在前。可按号码、用户名或 ID 开头搜索。",
@@ -844,6 +868,10 @@
     "created": "创建时间",
     "lastJoin": "最近加入",
     "lastMessage": "最近消息",
+    "lastMessageAlone": "群里只有一人",
+    "lastMessageAloneHint": "只有一名成员时，应用不会向服务器发送任何内容，因此没有可记录的消息。无人加入的通话链接也是这样显示。",
+    "lastMessageNone": "无记录",
+    "lastMessageNoneHint": "自服务器开始记录以来没有消息。在此之前最后发言的群组也这样显示。",
     "adminsCount": "{{n}} 名管理员",
     "total": "{{n}} 个群组",
     "nameHidden": "名称已加密；这是群组 ID 的开头",

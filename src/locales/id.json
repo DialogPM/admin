@@ -137,7 +137,8 @@
     "face_id_changed": "Face ID di perangkat ini berubah, jadi dimatikan. Masukkan kata sandi."
   },
   "privacy": {
-    "notice": "Server tidak menyimpan isi pesan, jaringan sosial, maupun alamat IP; panel ini hanya menampilkan data operasional."
+    "notice": "Server tidak menyimpan isi pesan, jaringan sosial, maupun alamat IP; panel ini hanya menampilkan data operasional.",
+    "noticeReports": "Server tidak menyimpan isi pesan, kecuali pesan yang dipilih pengguna untuk dikirim bersama laporan, dan tidak menyimpan jaringan sosial maupun alamat IP."
   },
   "dash": {
     "autoRefresh": "dimuat ulang setiap 30 dtk",
@@ -273,7 +274,7 @@
     "deletedHead": "{{n}}, {{auto}} di antaranya karena tidak aktif"
   },
   "mod": {
-    "subtitle": "Laporan yang dikirim pengguna (hanya nomor yang dilaporkan dan amplop yang mereka pilih untuk diteruskan).",
+    "subtitle": "Laporan dari pengguna: nomor yang dilaporkan, alasannya, dan, jika mereka memilih menambahkannya, komentar serta pesan terakhir.",
     "open": "Terbuka",
     "resolved": "Selesai",
     "all": "Semua",
@@ -302,6 +303,7 @@
       "scam": "Penipuan",
       "impersonation": "Peniruan identitas",
       "abuse": "Penyalahgunaan",
+      "illegal": "Konten ilegal",
       "other": "Lainnya"
     },
     "statuses": {
@@ -309,6 +311,21 @@
       "dismissed": "Diabaikan",
       "banned": "Diblokir",
       "resolved": "Selesai"
+    },
+    "details": "Detail",
+    "detailTitle": "Laporan",
+    "comment": "Komentar pelapor",
+    "timesReported": "Jumlah laporan dari pengguna ini",
+    "conversation": "Percakapan",
+    "unverified": "Pesan-pesan ini diberikan oleh pelapor. Server tidak dapat memverifikasinya.",
+    "noMessages": "Pelapor memilih untuk tidak mengirim pesan.",
+    "detailsExpired": "Komentar dan pesan pada laporan lama dihapus; jika ada yang dikirim bersama laporan ini, sudah tidak ada lagi.",
+    "kinds": {
+      "image": "Gambar",
+      "video": "Video",
+      "audio": "Audio",
+      "file": "File",
+      "other": "Lainnya"
     }
   },
   "names": {
@@ -363,7 +380,14 @@
     "publish": "Tanda tangani dan kirim",
     "published": "Pengumuman telah dikirim",
     "official": "Akun resmi",
-    "officialEmpty": "Tidak ada akun yang ditandai resmi. Buka sebuah akun dan pilih “Tandai sebagai resmi”."
+    "officialEmpty": "Tidak ada akun yang ditandai resmi. Buka sebuah akun dan pilih “Tandai sebagai resmi”.",
+    "addVideo": "Tambahkan video",
+    "videoHint": "MP4, maksimal {{max}}. Orang melihatnya di aplikasi: video diunduh saat mereka menekan putar.",
+    "removeVideo": "Hapus video",
+    "videoType": "Hanya video MP4 yang dapat dilampirkan.",
+    "videoTooLarge": "Ukuran video {{size}}. Server menerima maksimal {{max}}.",
+    "sendingVideo": "Mengirim video: {{sent}} dari {{size}}",
+    "video": "Video"
   },
   "acc": {
     "subtitle": "Semua akun, terbaru lebih dulu. Cari menurut nomor, nama pengguna, atau awal ID.",
@@ -844,6 +868,10 @@
     "created": "Dibuat",
     "lastJoin": "Bergabung terakhir",
     "lastMessage": "Pesan terakhir",
+    "lastMessageAlone": "sendirian di grup",
+    "lastMessageAloneHint": "Dengan satu anggota, aplikasi tidak mengirim apa pun ke server, jadi tidak ada pesan untuk dicatat. Tautan panggilan yang tidak diikuti siapa pun terlihat sama.",
+    "lastMessageNone": "tidak ada yang tercatat",
+    "lastMessageNoneHint": "Tidak ada pesan sejak server mulai mencatatnya. Grup yang terakhir menulis sebelum itu juga tampil seperti ini.",
     "adminsCount": "{{n}} admin",
     "total": "{{n}} grup",
     "nameHidden": "Nama terenkripsi; ini adalah awal ID grup",

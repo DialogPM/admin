@@ -1,17 +1,18 @@
 // Notices from the operator, shown in the apps: to everyone or to one account. Each one is
 // signed with the admin key on this computer; the apps verify the signature, so the server
 // only stores and delivers what was written here.
-import { ActionIcon, Button, Group, Modal, Pagination, SegmentedControl, Stack, Table, Text, Textarea, TextInput, Tooltip } from "@mantine/core";
+import { ActionIcon, Button, FileButton, Group, Modal, Pagination, Progress, SegmentedControl, Stack, Table, Text, Textarea, TextInput, Tooltip } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "../components/Icon";
 import { ApiErrorAlert, Card, Empty, Loading, PageHeader } from "../components/ui";
-import { adminCall, backend, withQuery } from "../lib/api";
+import { adminCall, backend, uploadNoticeVideo, withQuery } from "../lib/api";
 import { notifyError } from "../lib/errors";
-import { fmtDateTime, fmtNum, fmtRelative, shortId } from "../lib/format";
+import { fmtBytes, fmtDateTime, fmtNum, fmtRelative, shortId } from "../lib/format";
 import { useAdminQuery } from "../lib/hooks";
+import { videoProblem } from "../lib/noticeVideo";
 import { useSession } from "../lib/session";
 import type { AccountSummary, Badges, Notices as NoticesT } from "../lib/types";
 
@@ -31,6 +32,25 @@ export function Notices() {
   const [who, setWho] = useState("");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  // The video to attach: `url` shows it from the disk, nothing is uploaded before publishing.
+  const [video, setVideo] = useState<{ file: File; url: string } | null>(null);
+  const [videoError, setVideoError] = useState<string | null>(null);
+  const [sent, setSent] = useState<number | null>(null);
+  const resetPicker = useRef<() => void>(null);
+  const maxBytes = q.data?.media_max_bytes ?? 0;
+  useEffect(() => () => void (video && URL.revokeObjectURL(video.url)), [video]);
+
+  const pickVideo = async (file: File | null) => {
+    // The same file can be picked again after it was removed.
+    resetPicker.current?.();
+    if (!file) return;
+    const problem = await videoProblem(file, maxBytes);
+    setVideoError(
+      problem === "size" ? t("notices.videoTooLarge", { size: fmtBytes(file.size), max: fmtBytes(maxBytes) }) : problem ? t("notices.videoType") : null,
+    );
+    if (!problem) setVideo({ file, url: URL.createObjectURL(file) });
+  };
+
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState<{ target: string; label: string } | null>(null);
 
@@ -59,18 +79,30 @@ export function Notices() {
     setBusy(true);
     try {
       const text = { title: title.trim(), body: body.trim().replace(/\r\n/g, "\n") };
-      const s = await backend.signNotice(confirm.target, text.title, text.body);
-      await adminCall("POST", "/v1/admin/notices", { target: confirm.target, ...text, created_at: s.time, key: s.key, signature: s.signature });
+      // The file first: a notice is signed about now, and a large upload takes minutes.
+      if (video) setSent(0);
+      const media = video ? await uploadNoticeVideo(video.file, setSent) : null;
+      const s = await backend.signNotice(confirm.target, text.title, text.body, media);
+      await adminCall("POST", "/v1/admin/notices", {
+        target: confirm.target,
+        ...text,
+        created_at: s.time,
+        key: s.key,
+        signature: s.signature,
+        ...(media && { media: { ...media, signature: s.media_signature } }),
+      });
       notifications.show({ color: "brand", message: t("notices.published") });
       setConfirm(null);
       setTitle("");
       setBody("");
       setWho("");
+      setVideo(null);
       setPage(1);
       bump();
     } catch (e) {
       notifyError(e);
     } finally {
+      setSent(null);
       setBusy(false);
     }
   };
@@ -120,6 +152,36 @@ export function Notices() {
             </Group>
             <TextInput label={t("notices.title")} value={title} onChange={(e) => setTitle(e.currentTarget.value)} maxLength={120} />
             <Textarea label={t("notices.body")} description={t("notices.bodyHint")} value={body} onChange={(e) => setBody(e.currentTarget.value)} autosize minRows={3} maxLength={2000} />
+            {maxBytes > 0 && !video && (
+              <div>
+                <FileButton onChange={(f) => void pickVideo(f)} accept="video/mp4,.mp4" resetRef={resetPicker}>
+                  {(props) => (
+                    <Button {...props} variant="default" leftSection={<Icon name="video" size={17} />}>
+                      {t("notices.addVideo")}
+                    </Button>
+                  )}
+                </FileButton>
+                <Text size="xs" c={videoError ? "red" : "dimmed"} mt={6} role={videoError ? "alert" : undefined}>
+                  {videoError ?? t("notices.videoHint", { max: fmtBytes(maxBytes) })}
+                </Text>
+              </div>
+            )}
+            {video && (
+              <div className="notice-video">
+                <video src={video.url} controls preload="metadata" />
+                <div className="notice-video-info">
+                  <Text size="sm" fw={600} style={{ overflowWrap: "anywhere" }}>
+                    {video.file.name}
+                  </Text>
+                  <Text size="sm" c="dimmed">
+                    {fmtBytes(video.file.size)}
+                  </Text>
+                  <Button variant="subtle" color="red" size="compact-sm" onClick={() => setVideo(null)}>
+                    {t("notices.removeVideo")}
+                  </Button>
+                </div>
+              </div>
+            )}
             <Group justify="flex-end">
               <Button type="submit" loading={busy && !confirm} disabled={!title.trim() || !body.trim() || (to === "account" && !who.trim())}>
                 {t("notices.review")}
@@ -167,6 +229,12 @@ export function Notices() {
                     <Text size="sm" c="dimmed" style={{ whiteSpace: "pre-wrap" }}>
                       {n.body}
                     </Text>
+                    {n.media && (
+                      <span className="pill tone-neutral" style={{ marginTop: 6 }}>
+                        <Icon name="video" size={14} />
+                        {t("notices.video")} · {fmtBytes(n.media.size)}
+                      </span>
+                    )}
                   </Table.Td>
                   <Table.Td ta="end">
                     <Tooltip label={t("notices.delete")}>
@@ -217,19 +285,32 @@ export function Notices() {
         )}
       </Card>
 
-      <Modal opened={!!confirm} onClose={() => setConfirm(null)} title={t("notices.confirmTitle")}>
+      <Modal opened={!!confirm} onClose={() => !busy && setConfirm(null)} title={t("notices.confirmTitle")}>
         {confirm && (
           <Stack>
             <Text size="sm">{confirm.target === "*" ? t("notices.confirmEveryone") : t("notices.confirmOne", { label: confirm.label })}</Text>
             <div className="ban-box" style={{ whiteSpace: "pre-wrap" }}>
               <b>{title.trim()}</b>
               <div>{body.trim()}</div>
+              {video && (
+                <div>
+                  {t("notices.video")}: {video.file.name} · {fmtBytes(video.file.size)}
+                </div>
+              )}
             </div>
+            {video && sent !== null && (
+              <div>
+                <Text size="sm" mb={6}>
+                  {t("notices.sendingVideo", { sent: fmtBytes(sent), size: fmtBytes(video.file.size) })}
+                </Text>
+                <Progress value={(sent / Math.max(1, video.file.size)) * 100} aria-label={t("notices.video")} />
+              </div>
+            )}
             <Text size="xs" c="dimmed">
               {t("notices.confirmNote")}
             </Text>
             <Group justify="flex-end">
-              <Button variant="default" onClick={() => setConfirm(null)}>
+              <Button variant="default" disabled={busy} onClick={() => setConfirm(null)}>
                 {t("common.cancel")}
               </Button>
               <Button loading={busy} onClick={() => void publish()}>

@@ -137,7 +137,8 @@
     "face_id_changed": "Face ID de pe acest dispozitiv s-a schimbat, așa că a fost oprit. Introdu parola."
   },
   "privacy": {
-    "notice": "Serverul nu deține conținutul mesajelor, graful social sau adrese IP; acest panou afișează doar date operaționale."
+    "notice": "Serverul nu deține conținutul mesajelor, graful social sau adrese IP; acest panou afișează doar date operaționale.",
+    "noticeReports": "Serverul nu deține conținutul mesajelor, cu excepția celor pe care utilizatorii au ales să le trimită cu un raport, și nici graful social sau adrese IP."
   },
   "dash": {
     "autoRefresh": "se actualizează la 30 s",
@@ -273,7 +274,7 @@
     "deletedHead": "{{n}}, din care {{auto}} pentru inactivitate"
   },
   "mod": {
-    "subtitle": "Raportări trimise de utilizatori (doar numărul raportat și plicurile alese de ei).",
+    "subtitle": "Raportări trimise de utilizatori: numărul raportat, motivul și, dacă au ales să le adauge, un comentariu și ultimele mesaje.",
     "open": "Deschise",
     "resolved": "Rezolvate",
     "all": "Toate",
@@ -302,6 +303,7 @@
       "scam": "Înșelătorie",
       "impersonation": "Uzurpare de identitate",
       "abuse": "Abuz",
+      "illegal": "Conținut ilegal",
       "other": "Altul"
     },
     "statuses": {
@@ -309,6 +311,21 @@
       "dismissed": "Respinsă",
       "banned": "Blocat",
       "resolved": "Rezolvată"
+    },
+    "details": "Detalii",
+    "detailTitle": "Raport",
+    "comment": "Comentariul celui care a raportat",
+    "timesReported": "De câte ori a raportat acest utilizator",
+    "conversation": "Conversația",
+    "unverified": "Aceste mesaje au fost furnizate de cel care a raportat. Serverul nu le poate verifica.",
+    "noMessages": "Cel care a raportat a ales să nu trimită niciun mesaj.",
+    "detailsExpired": "Comentariul și mesajele raportărilor vechi se șterg, deci cele trimise cu aceasta, dacă au existat, nu mai sunt.",
+    "kinds": {
+      "image": "Imagine",
+      "video": "Video",
+      "audio": "Audio",
+      "file": "Fișier",
+      "other": "Altceva"
     }
   },
   "names": {
@@ -367,7 +384,14 @@
     "publish": "Semnează și trimite",
     "published": "Notificarea a fost trimisă",
     "official": "Conturi oficiale",
-    "officialEmpty": "Niciun cont nu este marcat ca oficial. Deschide un cont și alege „Marchează ca oficial”."
+    "officialEmpty": "Niciun cont nu este marcat ca oficial. Deschide un cont și alege „Marchează ca oficial”.",
+    "addVideo": "Adaugă video",
+    "videoHint": "MP4, cel mult {{max}}. Oamenii îl văd în aplicație: se descarcă atunci când apasă pe redare.",
+    "removeVideo": "Elimină videoul",
+    "videoType": "Se pot atașa doar videouri MP4.",
+    "videoTooLarge": "Videoul are {{size}}. Serverul acceptă cel mult {{max}}.",
+    "sendingVideo": "Se trimite videoul: {{sent}} din {{size}}",
+    "video": "Video"
   },
   "acc": {
     "subtitle": "Toate conturile, cele mai noi primele. Caută după număr, nume de utilizator sau început de ID.",
@@ -854,6 +878,10 @@
     "created": "Creat",
     "lastJoin": "Ultima intrare",
     "lastMessage": "Ultimul mesaj",
+    "lastMessageAlone": "singur în grup",
+    "lastMessageAloneHint": "Cu un singur membru aplicația nu trimite nimic serverului, deci nu există un mesaj de înregistrat. Un link de apel la care nu a intrat nimeni arată la fel.",
+    "lastMessageNone": "niciunul înregistrat",
+    "lastMessageNoneHint": "Niciun mesaj de când serverul a început să înregistreze. Tot așa apar și grupurile care au scris ultima dată înainte de asta.",
     "adminsCount": "{{n}} admini",
     "total": "{{n}} grupuri",
     "nameHidden": "Numele este criptat; acesta este începutul ID-ului grupului",

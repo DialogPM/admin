@@ -137,7 +137,8 @@
     "face_id_changed": "Face ID auf diesem Gerät hat sich geändert, deshalb wurde es ausgeschaltet. Geben Sie das Passwort ein."
   },
   "privacy": {
-    "notice": "Der Server speichert keine Nachrichteninhalte, keinen sozialen Graphen und keine IP-Adressen; dieses Panel zeigt nur Betriebsdaten."
+    "notice": "Der Server speichert keine Nachrichteninhalte, keinen sozialen Graphen und keine IP-Adressen; dieses Panel zeigt nur Betriebsdaten.",
+    "noticeReports": "Der Server speichert keine Nachrichteninhalte, außer den Nachrichten, die Nutzer mit einer Meldung senden wollten, sowie keinen sozialen Graphen und keine IP-Adressen."
   },
   "dash": {
     "autoRefresh": "aktualisiert alle 30 s",
@@ -273,7 +274,7 @@
     "deletedHead": "{{n}}, davon {{auto}} wegen Inaktivität"
   },
   "mod": {
-    "subtitle": "Meldungen von Nutzern (nur die gemeldete Nummer und die Umschläge, die sie weiterleiten wollten).",
+    "subtitle": "Meldungen von Nutzern: die gemeldete Nummer, der Grund und, falls sie das wollten, ein Kommentar und die letzten Nachrichten.",
     "open": "Offen",
     "resolved": "Erledigt",
     "all": "Alle",
@@ -302,6 +303,7 @@
       "scam": "Betrug",
       "impersonation": "Identitätsanmaßung",
       "abuse": "Missbrauch",
+      "illegal": "Illegale Inhalte",
       "other": "Sonstiges"
     },
     "statuses": {
@@ -309,6 +311,21 @@
       "dismissed": "Verworfen",
       "banned": "Gesperrt",
       "resolved": "Erledigt"
+    },
+    "details": "Details",
+    "detailTitle": "Meldung",
+    "comment": "Kommentar des Meldenden",
+    "timesReported": "Von diesem Nutzer gemeldet (Anzahl)",
+    "conversation": "Unterhaltung",
+    "unverified": "Diese Nachrichten stammen vom Meldenden. Der Server kann sie nicht überprüfen.",
+    "noMessages": "Der Meldende hat sich entschieden, keine Nachrichten zu senden.",
+    "detailsExpired": "Kommentar und Nachrichten alter Meldungen werden gelöscht; falls hier welche gesendet wurden, sind sie nicht mehr vorhanden.",
+    "kinds": {
+      "image": "Bild",
+      "video": "Video",
+      "audio": "Audio",
+      "file": "Datei",
+      "other": "Sonstiges"
     }
   },
   "names": {
@@ -365,7 +382,14 @@
     "publish": "Signieren und senden",
     "published": "Die Mitteilung wurde gesendet",
     "official": "Offizielle Konten",
-    "officialEmpty": "Kein Konto ist als offiziell markiert. Öffnen Sie ein Konto und wählen Sie „Als offiziell markieren“."
+    "officialEmpty": "Kein Konto ist als offiziell markiert. Öffnen Sie ein Konto und wählen Sie „Als offiziell markieren“.",
+    "addVideo": "Video hinzufügen",
+    "videoHint": "MP4, bis zu {{max}}. Die Leute sehen es in der App: Es wird geladen, wenn sie auf Abspielen drücken.",
+    "removeVideo": "Video entfernen",
+    "videoType": "Es können nur MP4-Videos angehängt werden.",
+    "videoTooLarge": "Das Video ist {{size}} groß. Der Server nimmt höchstens {{max}} an.",
+    "sendingVideo": "Video wird gesendet: {{sent}} von {{size}}",
+    "video": "Video"
   },
   "acc": {
     "subtitle": "Alle Konten, neueste zuerst. Suche nach Nummer, Benutzername oder Anfang der ID.",
@@ -849,6 +873,10 @@
     "created": "Erstellt",
     "lastJoin": "Letzter Beitritt",
     "lastMessage": "Letzte Nachricht",
+    "lastMessageAlone": "allein in der Gruppe",
+    "lastMessageAloneHint": "Bei nur einem Mitglied sendet die App nichts an den Server, es gibt also keine Nachricht zu erfassen. Ein Anruflink, dem niemand beigetreten ist, sieht genauso aus.",
+    "lastMessageNone": "keine erfasst",
+    "lastMessageNoneHint": "Keine Nachricht, seit der Server dies erfasst. Auch Gruppen, die zuletzt davor geschrieben haben, erscheinen so.",
     "adminsCount": "{{n}} Admins",
     "total": "{{n}} Gruppen",
     "nameHidden": "Der Name ist verschlüsselt; das ist der Anfang der Gruppen-ID",

@@ -137,7 +137,8 @@
     "face_id_changed": "Face ID de este dispositivo ha cambiado, por eso se desactivó. Introduce la contraseña."
   },
   "privacy": {
-    "notice": "El servidor no guarda contenido de mensajes, grafo social ni direcciones IP; este panel solo muestra datos operativos."
+    "notice": "El servidor no guarda contenido de mensajes, grafo social ni direcciones IP; este panel solo muestra datos operativos.",
+    "noticeReports": "El servidor no guarda contenido de mensajes, salvo los que los usuarios eligieron enviar con un reporte, ni grafo social ni direcciones IP."
   },
   "dash": {
     "autoRefresh": "se actualiza cada 30 s",
@@ -273,7 +274,7 @@
     "deletedHead": "{{n}}, de ellas {{auto}} por inactividad"
   },
   "mod": {
-    "subtitle": "Reportes enviados por los usuarios (solo el número reportado y los sobres que eligieron reenviar).",
+    "subtitle": "Reportes enviados por los usuarios: el número reportado, el motivo y, si eligieron añadirlos, un comentario y los últimos mensajes.",
     "open": "Abiertos",
     "resolved": "Resueltos",
     "all": "Todos",
@@ -302,6 +303,7 @@
       "scam": "Estafa",
       "impersonation": "Suplantación de identidad",
       "abuse": "Abuso",
+      "illegal": "Contenido ilegal",
       "other": "Otro"
     },
     "statuses": {
@@ -309,6 +311,21 @@
       "dismissed": "Descartado",
       "banned": "Suspendida",
       "resolved": "Resuelto"
+    },
+    "details": "Detalles",
+    "detailTitle": "Reporte",
+    "comment": "Comentario del autor del reporte",
+    "timesReported": "Veces reportado por este usuario",
+    "conversation": "Conversación",
+    "unverified": "Estos mensajes los proporcionó el autor del reporte. El servidor no puede verificarlos.",
+    "noMessages": "El autor del reporte eligió no enviar mensajes.",
+    "detailsExpired": "El comentario y los mensajes de los reportes antiguos se eliminan; si se enviaron con este, ya no están.",
+    "kinds": {
+      "image": "Imagen",
+      "video": "Vídeo",
+      "audio": "Audio",
+      "file": "Archivo",
+      "other": "Otro"
     }
   },
   "names": {
@@ -365,7 +382,14 @@
     "publish": "Firmar y enviar",
     "published": "El aviso se envió",
     "official": "Cuentas oficiales",
-    "officialEmpty": "Ninguna cuenta está marcada como oficial. Abre una cuenta y elige «Marcar como oficial»."
+    "officialEmpty": "Ninguna cuenta está marcada como oficial. Abre una cuenta y elige «Marcar como oficial».",
+    "addVideo": "Añadir vídeo",
+    "videoHint": "MP4, hasta {{max}}. La gente lo ve en la aplicación: se descarga al pulsar reproducir.",
+    "removeVideo": "Quitar vídeo",
+    "videoType": "Solo se pueden adjuntar vídeos MP4.",
+    "videoTooLarge": "El vídeo ocupa {{size}}. El servidor acepta hasta {{max}}.",
+    "sendingVideo": "Enviando el vídeo: {{sent}} de {{size}}",
+    "video": "Vídeo"
   },
   "acc": {
     "subtitle": "Todas las cuentas, las más recientes primero. Busca por número, nombre de usuario o el inicio del ID.",
@@ -849,6 +873,10 @@
     "created": "Creado",
     "lastJoin": "Última unión",
     "lastMessage": "Último mensaje",
+    "lastMessageAlone": "solo en el grupo",
+    "lastMessageAloneHint": "Con un solo miembro la aplicación no envía nada al servidor, así que no hay mensaje que registrar. Un enlace de llamada al que nadie se unió se ve igual.",
+    "lastMessageNone": "ninguno registrado",
+    "lastMessageNoneHint": "Ningún mensaje desde que el servidor empezó a registrarlo. Los grupos que escribieron por última vez antes también aparecen así.",
     "adminsCount": "{{n}} admins",
     "total": "{{n}} grupos",
     "nameHidden": "El nombre está cifrado; esto es el comienzo del ID del grupo",

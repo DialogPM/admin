@@ -158,7 +158,7 @@ function Shell() {
           {page === "settings" && <AppSettings />}
           <footer className="privacy">
             <Icon name="shield" size={15} />
-            <span>{t("privacy.notice")}</span>
+            <span>{t(page === "moderation" ? "privacy.noticeReports" : "privacy.notice")}</span>
           </footer>
         </div>
       </main>

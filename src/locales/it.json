@@ -137,7 +137,8 @@
     "face_id_changed": "Face ID su questo dispositivo è cambiato, quindi è stato disattivato. Inserisci la password."
   },
   "privacy": {
-    "notice": "Il server non conserva contenuti dei messaggi, grafo sociale né indirizzi IP; questo pannello mostra solo dati operativi."
+    "notice": "Il server non conserva contenuti dei messaggi, grafo sociale né indirizzi IP; questo pannello mostra solo dati operativi.",
+    "noticeReports": "Il server non conserva contenuti dei messaggi, tranne quelli che gli utenti hanno scelto di inviare con una segnalazione, né grafo sociale o indirizzi IP."
   },
   "dash": {
     "autoRefresh": "si aggiorna ogni 30 s",
@@ -273,7 +274,7 @@
     "deletedHead": "{{n}}, di cui {{auto}} per inattività"
   },
   "mod": {
-    "subtitle": "Segnalazioni inviate dagli utenti (solo il numero segnalato e le buste che hanno scelto di inoltrare).",
+    "subtitle": "Segnalazioni inviate dagli utenti: il numero segnalato, il motivo e, se hanno scelto di aggiungerli, un commento e gli ultimi messaggi.",
     "open": "Aperte",
     "resolved": "Risolte",
     "all": "Tutte",
@@ -302,6 +303,7 @@
       "scam": "Truffa",
       "impersonation": "Sostituzione di persona",
       "abuse": "Abuso",
+      "illegal": "Contenuto illegale",
       "other": "Altro"
     },
     "statuses": {
@@ -309,6 +311,21 @@
       "dismissed": "Archiviata",
       "banned": "Bannato",
       "resolved": "Risolta"
+    },
+    "details": "Dettagli",
+    "detailTitle": "Segnalazione",
+    "comment": "Commento di chi ha segnalato",
+    "timesReported": "Segnalazioni da questo utente",
+    "conversation": "Conversazione",
+    "unverified": "Questi messaggi sono stati forniti da chi ha segnalato. Il server non può verificarli.",
+    "noMessages": "Chi ha segnalato ha scelto di non inviare messaggi.",
+    "detailsExpired": "Il commento e i messaggi delle segnalazioni vecchie vengono eliminati: quelli inviati con questa, se c'erano, non ci sono più.",
+    "kinds": {
+      "image": "Immagine",
+      "video": "Video",
+      "audio": "Audio",
+      "file": "File",
+      "other": "Altro"
     }
   },
   "names": {
@@ -365,7 +382,14 @@
     "publish": "Firma e invia",
     "published": "L'avviso è stato inviato",
     "official": "Account ufficiali",
-    "officialEmpty": "Nessun account è contrassegnato come ufficiale. Apri un account e scegli «Contrassegna come ufficiale»."
+    "officialEmpty": "Nessun account è contrassegnato come ufficiale. Apri un account e scegli «Contrassegna come ufficiale».",
+    "addVideo": "Aggiungi video",
+    "videoHint": "MP4, fino a {{max}}. Le persone lo vedono nell’app: viene scaricato quando premono play.",
+    "removeVideo": "Rimuovi video",
+    "videoType": "Si possono allegare solo video MP4.",
+    "videoTooLarge": "Il video è di {{size}}. Il server accetta fino a {{max}}.",
+    "sendingVideo": "Invio del video: {{sent}} di {{size}}",
+    "video": "Video"
   },
   "acc": {
     "subtitle": "Tutti gli account, dai più recenti. Cerca per numero, nome utente o inizio dell'ID.",
@@ -849,6 +873,10 @@
     "created": "Creato",
     "lastJoin": "Ultimo ingresso",
     "lastMessage": "Ultimo messaggio",
+    "lastMessageAlone": "solo nel gruppo",
+    "lastMessageAloneHint": "Con un solo membro l'app non invia nulla al server, quindi non c'è alcun messaggio da registrare. Un link di chiamata a cui nessuno si è unito appare allo stesso modo.",
+    "lastMessageNone": "nessuno registrato",
+    "lastMessageNoneHint": "Nessun messaggio da quando il server ha iniziato a registrarlo. Anche i gruppi che hanno scritto l'ultima volta prima appaiono così.",
     "adminsCount": "{{n}} admin",
     "total": "{{n}} gruppi",
     "nameHidden": "Il nome è cifrato; questo è l'inizio dell'ID del gruppo",

@@ -137,7 +137,8 @@
     "face_id_changed": "Face ID trên thiết bị này đã thay đổi nên đã bị tắt. Hãy nhập mật khẩu."
   },
   "privacy": {
-    "notice": "Máy chủ không lưu nội dung tin nhắn, mạng quan hệ hay địa chỉ IP; bảng này chỉ hiển thị dữ liệu vận hành."
+    "notice": "Máy chủ không lưu nội dung tin nhắn, mạng quan hệ hay địa chỉ IP; bảng này chỉ hiển thị dữ liệu vận hành.",
+    "noticeReports": "Máy chủ không lưu nội dung tin nhắn, trừ những tin nhắn người dùng chọn gửi kèm báo cáo, và không lưu mạng quan hệ hay địa chỉ IP."
   },
   "dash": {
     "autoRefresh": "làm mới mỗi 30 giây",
@@ -273,7 +274,7 @@
     "deletedHead": "{{n}}, trong đó {{auto}} do không hoạt động"
   },
   "mod": {
-    "subtitle": "Báo cáo do người dùng gửi (chỉ có số bị báo cáo và các phong bì họ chọn chuyển tiếp).",
+    "subtitle": "Báo cáo do người dùng gửi: số bị báo cáo, lý do và, nếu họ chọn thêm, nhận xét cùng những tin nhắn gần nhất.",
     "open": "Đang mở",
     "resolved": "Đã xử lý",
     "all": "Tất cả",
@@ -302,6 +303,7 @@
       "scam": "Lừa đảo",
       "impersonation": "Mạo danh",
       "abuse": "Lạm dụng",
+      "illegal": "Nội dung bất hợp pháp",
       "other": "Khác"
     },
     "statuses": {
@@ -309,6 +311,21 @@
       "dismissed": "Đã bỏ qua",
       "banned": "Đã cấm",
       "resolved": "Đã xử lý"
+    },
+    "details": "Chi tiết",
+    "detailTitle": "Báo cáo",
+    "comment": "Nhận xét của người báo cáo",
+    "timesReported": "Số lần người dùng này báo cáo",
+    "conversation": "Cuộc trò chuyện",
+    "unverified": "Những tin nhắn này do người báo cáo cung cấp. Máy chủ không thể xác minh chúng.",
+    "noMessages": "Người báo cáo đã chọn không gửi tin nhắn nào.",
+    "detailsExpired": "Nhận xét và tin nhắn của các báo cáo cũ sẽ bị xóa; nếu có gửi kèm báo cáo này thì nay không còn nữa.",
+    "kinds": {
+      "image": "Hình ảnh",
+      "video": "Video",
+      "audio": "Âm thanh",
+      "file": "Tệp",
+      "other": "Khác"
     }
   },
   "names": {
@@ -363,7 +380,14 @@
     "publish": "Ký và gửi",
     "published": "Đã gửi thông báo",
     "official": "Tài khoản chính thức",
-    "officialEmpty": "Chưa có tài khoản nào được đánh dấu chính thức. Mở một tài khoản và chọn “Đánh dấu là chính thức”."
+    "officialEmpty": "Chưa có tài khoản nào được đánh dấu chính thức. Mở một tài khoản và chọn “Đánh dấu là chính thức”.",
+    "addVideo": "Thêm video",
+    "videoHint": "MP4, tối đa {{max}}. Mọi người xem video trong ứng dụng: video được tải xuống khi họ nhấn phát.",
+    "removeVideo": "Gỡ video",
+    "videoType": "Chỉ có thể đính kèm video MP4.",
+    "videoTooLarge": "Video có dung lượng {{size}}. Máy chủ nhận tối đa {{max}}.",
+    "sendingVideo": "Đang gửi video: {{sent}} / {{size}}",
+    "video": "Video"
   },
   "acc": {
     "subtitle": "Tất cả tài khoản, mới nhất trước. Tìm theo số, tên người dùng hoặc phần đầu của ID.",
@@ -844,6 +868,10 @@
     "created": "Ngày tạo",
     "lastJoin": "Tham gia gần nhất",
     "lastMessage": "Tin nhắn gần nhất",
+    "lastMessageAlone": "một mình trong nhóm",
+    "lastMessageAloneHint": "Khi chỉ có một thành viên, ứng dụng không gửi gì lên máy chủ nên không có tin nhắn nào để ghi lại. Liên kết cuộc gọi không ai tham gia cũng hiển thị như vậy.",
+    "lastMessageNone": "chưa ghi nhận",
+    "lastMessageNoneHint": "Không có tin nhắn nào kể từ khi máy chủ bắt đầu ghi lại. Các nhóm nhắn lần cuối trước đó cũng hiển thị như vậy.",
     "adminsCount": "{{n}} quản trị viên",
     "total": "{{n}} nhóm",
     "nameHidden": "Tên đã được mã hóa; đây là phần đầu của ID nhóm",

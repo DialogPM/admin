@@ -137,7 +137,8 @@
     "face_id_changed": "Face ID na tym urządzeniu zmienił się, więc został wyłączony. Wpisz hasło."
   },
   "privacy": {
-    "notice": "Serwer nie przechowuje treści wiadomości, grafu społecznego ani adresów IP; ten panel pokazuje tylko dane operacyjne."
+    "notice": "Serwer nie przechowuje treści wiadomości, grafu społecznego ani adresów IP; ten panel pokazuje tylko dane operacyjne.",
+    "noticeReports": "Serwer nie przechowuje treści wiadomości, z wyjątkiem tych, które użytkownicy zdecydowali się wysłać ze zgłoszeniem, ani grafu społecznego i adresów IP."
   },
   "dash": {
     "autoRefresh": "odświeżanie co 30 s",
@@ -273,7 +274,7 @@
     "deletedHead": "{{n}}, w tym {{auto}} z powodu braku aktywności"
   },
   "mod": {
-    "subtitle": "Zgłoszenia od użytkowników (tylko zgłoszony numer i koperty, które zdecydowali się przekazać).",
+    "subtitle": "Zgłoszenia od użytkowników: zgłoszony numer, powód oraz, jeśli zdecydowali się je dodać, komentarz i ostatnie wiadomości.",
     "open": "Otwarte",
     "resolved": "Rozpatrzone",
     "all": "Wszystkie",
@@ -302,6 +303,7 @@
       "scam": "Oszustwo",
       "impersonation": "Podszywanie się",
       "abuse": "Nadużycie",
+      "illegal": "Nielegalne treści",
       "other": "Inne"
     },
     "statuses": {
@@ -309,6 +311,21 @@
       "dismissed": "Odrzucone",
       "banned": "Zbanowane",
       "resolved": "Rozpatrzone"
+    },
+    "details": "Szczegóły",
+    "detailTitle": "Zgłoszenie",
+    "comment": "Komentarz zgłaszającego",
+    "timesReported": "Liczba zgłoszeń od tego użytkownika",
+    "conversation": "Rozmowa",
+    "unverified": "Te wiadomości dostarczył zgłaszający. Serwer nie może ich zweryfikować.",
+    "noMessages": "Zgłaszający zdecydował się nie wysyłać wiadomości.",
+    "detailsExpired": "Komentarz i wiadomości ze starych zgłoszeń są usuwane; jeśli były w tym zgłoszeniu, już ich nie ma.",
+    "kinds": {
+      "image": "Obraz",
+      "video": "Wideo",
+      "audio": "Audio",
+      "file": "Plik",
+      "other": "Inne"
     }
   },
   "names": {
@@ -369,7 +386,14 @@
     "publish": "Podpisz i wyślij",
     "published": "Komunikat został wysłany",
     "official": "Konta oficjalne",
-    "officialEmpty": "Żadne konto nie jest oznaczone jako oficjalne. Otwórz konto i wybierz „Oznacz jako oficjalne”."
+    "officialEmpty": "Żadne konto nie jest oznaczone jako oficjalne. Otwórz konto i wybierz „Oznacz jako oficjalne”.",
+    "addVideo": "Dodaj wideo",
+    "videoHint": "MP4, maksymalnie {{max}}. Ludzie zobaczą je w aplikacji: zostanie pobrane, gdy nacisną odtwarzanie.",
+    "removeVideo": "Usuń wideo",
+    "videoType": "Można dołączyć tylko wideo MP4.",
+    "videoTooLarge": "Wideo ma {{size}}. Serwer przyjmuje maksymalnie {{max}}.",
+    "sendingVideo": "Wysyłanie wideo: {{sent}} z {{size}}",
+    "video": "Wideo"
   },
   "acc": {
     "subtitle": "Wszystkie konta, od najnowszych. Szukaj po numerze, nazwie użytkownika lub początku ID.",
@@ -859,6 +883,10 @@
     "created": "Utworzono",
     "lastJoin": "Ostatnie dołączenie",
     "lastMessage": "Ostatnia wiadomość",
+    "lastMessageAlone": "sam w grupie",
+    "lastMessageAloneHint": "Przy jednym członku aplikacja nie wysyła niczego do serwera, więc nie ma wiadomości do zapisania. Link do połączenia, do którego nikt nie dołączył, wygląda tak samo.",
+    "lastMessageNone": "brak zapisanych",
+    "lastMessageNoneHint": "Brak wiadomości, odkąd serwer zaczął to zapisywać. Tak samo wyglądają grupy, które ostatnio pisały wcześniej.",
     "adminsCount": "Adminów: {{n}}",
     "total": "Grup: {{n}}",
     "nameHidden": "Nazwa jest zaszyfrowana; to początek ID grupy",

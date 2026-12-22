@@ -31,6 +31,27 @@ function When({ ms }: { ms: number | null | undefined }) {
   );
 }
 
+/**
+ * When the group last carried a message. Without one it says why: a group of one never sends
+ * anything to the server, and any other has simply not written since the server began
+ * recording it. Undefined: a server older than the field.
+ */
+function LastMessage({ g, full }: { g: AdminGroup; full?: boolean }) {
+  const { t } = useTranslation();
+  if (g.last_message_at === undefined) return <span>—</span>;
+  if (g.last_message_at === null) {
+    const alone = g.members <= 1;
+    return (
+      <Tooltip multiline w={280} label={t(alone ? "groups.lastMessageAloneHint" : "groups.lastMessageNoneHint")}>
+        <Text span inherit c="dimmed">
+          {t(alone ? "groups.lastMessageAlone" : "groups.lastMessageNone")}
+        </Text>
+      </Tooltip>
+    );
+  }
+  return full ? <span>{fmtDateTime(isoOf(g.last_message_at))}</span> : <When ms={g.last_message_at} />;
+}
+
 /** What the group is known by: its public @name, else the start of its id. */
 function GroupName({ g }: { g: AdminGroup }) {
   const { t } = useTranslation();
@@ -184,7 +205,7 @@ export function Groups() {
                     <When ms={g.last_joined_at} />
                   </Table.Td>
                   <Table.Td>
-                    <When ms={g.last_message_at} />
+                    <LastMessage g={g} />
                   </Table.Td>
                 </Table.Tr>
               ))}
@@ -238,7 +259,7 @@ function GroupDetail({ id, onClose }: { id: string; onClose: () => void }) {
           <Creator g={g} />
         </Row>
         <Row label={t("groups.created")}>{fmtDateTime(isoOf(g.created_at))}</Row>
-        <Row label={t("groups.lastMessage")}>{g.last_message_at == null ? "—" : fmtDateTime(isoOf(g.last_message_at))}</Row>
+        <Row label={t("groups.lastMessage")}><LastMessage g={g} full /></Row>
         <Row label={t("groups.members")}>
           {fmtNum(g.members)} · {t("groups.adminsCount", { n: fmtNum(g.admins) })}
         </Row>

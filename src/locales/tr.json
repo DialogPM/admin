@@ -137,7 +137,8 @@
     "face_id_changed": "Bu cihazdaki Face ID değişti, bu yüzden kapatıldı. Parolayı girin."
   },
   "privacy": {
-    "notice": "Sunucu mesaj içeriği, sosyal ağ grafiği veya IP adresi tutmaz; bu panel yalnızca işletimsel verileri gösterir."
+    "notice": "Sunucu mesaj içeriği, sosyal ağ grafiği veya IP adresi tutmaz; bu panel yalnızca işletimsel verileri gösterir.",
+    "noticeReports": "Sunucu, kullanıcıların bir şikâyetle göndermeyi seçtiği mesajlar dışında mesaj içeriği tutmaz; sosyal ağ grafiği veya IP adresi de tutmaz."
   },
   "dash": {
     "autoRefresh": "30 sn'de bir yenilenir",
@@ -273,7 +274,7 @@
     "deletedHead": "{{n}}, bunların {{auto}} tanesi etkinlik olmadığı için"
   },
   "mod": {
-    "subtitle": "Kullanıcıların gönderdiği şikâyetler (yalnızca şikâyet edilen numara ve iletmeyi seçtikleri zarflar).",
+    "subtitle": "Kullanıcıların gönderdiği şikâyetler: şikâyet edilen numara, neden ve eklemeyi seçtilerse bir yorum ile son mesajlar.",
     "open": "Açık",
     "resolved": "Çözüldü",
     "all": "Tümü",
@@ -302,6 +303,7 @@
       "scam": "Dolandırıcılık",
       "impersonation": "Kimliğe bürünme",
       "abuse": "Kötüye kullanım",
+      "illegal": "Yasa dışı içerik",
       "other": "Diğer"
     },
     "statuses": {
@@ -309,6 +311,21 @@
       "dismissed": "Reddedildi",
       "banned": "Yasaklandı",
       "resolved": "Çözüldü"
+    },
+    "details": "Ayrıntılar",
+    "detailTitle": "Şikâyet",
+    "comment": "Şikâyet edenin yorumu",
+    "timesReported": "Bu kullanıcının şikâyet sayısı",
+    "conversation": "Sohbet",
+    "unverified": "Bu mesajları şikâyet eden sağladı. Sunucu bunları doğrulayamaz.",
+    "noMessages": "Şikâyet eden, mesaj göndermemeyi seçti.",
+    "detailsExpired": "Eski şikâyetlerin yorumu ve mesajları silinir; bununla gönderilenler varsa artık yoktur.",
+    "kinds": {
+      "image": "Görsel",
+      "video": "Video",
+      "audio": "Ses",
+      "file": "Dosya",
+      "other": "Diğer"
     }
   },
   "names": {
@@ -365,7 +382,14 @@
     "publish": "İmzala ve gönder",
     "published": "Duyuru gönderildi",
     "official": "Resmî hesaplar",
-    "officialEmpty": "Resmî olarak işaretlenmiş hesap yok. Bir hesabı açıp “Resmî olarak işaretle”yi seçin."
+    "officialEmpty": "Resmî olarak işaretlenmiş hesap yok. Bir hesabı açıp “Resmî olarak işaretle”yi seçin.",
+    "addVideo": "Video ekle",
+    "videoHint": "MP4, en fazla {{max}}. İnsanlar videoyu uygulamada görür: oynata bastıklarında indirilir.",
+    "removeVideo": "Videoyu kaldır",
+    "videoType": "Yalnızca MP4 videolar eklenebilir.",
+    "videoTooLarge": "Videonun boyutu {{size}}. Sunucu en fazla {{max}} kabul ediyor.",
+    "sendingVideo": "Video gönderiliyor: {{sent}} / {{size}}",
+    "video": "Video"
   },
   "acc": {
     "subtitle": "Tüm hesaplar, en yeniler önce. Numaraya, kullanıcı adına veya kimliğin başına göre arayın.",
@@ -849,6 +873,10 @@
     "created": "Oluşturulma",
     "lastJoin": "Son katılım",
     "lastMessage": "Son mesaj",
+    "lastMessageAlone": "grupta tek başına",
+    "lastMessageAloneHint": "Tek üyeyle uygulama sunucuya hiçbir şey göndermez, bu yüzden kaydedilecek mesaj yoktur. Kimsenin katılmadığı bir arama bağlantısı da aynı görünür.",
+    "lastMessageNone": "kayıt yok",
+    "lastMessageNoneHint": "Sunucu bunu kaydetmeye başladığından beri mesaj yok. Son mesajı bundan önce olan gruplar da böyle görünür.",
     "adminsCount": "{{n}} yönetici",
     "total": "{{n}} grup",
     "nameHidden": "Ad şifreli; bu, grup kimliğinin başlangıcıdır",

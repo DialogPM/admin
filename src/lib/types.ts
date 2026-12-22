@@ -119,9 +119,33 @@ export interface Report {
   reported_account_id: string | null;
   reported_number: string | null;
   reason: string | null;
+  /** The reporter's own words. This and the next field are absent from older servers. */
+  comment?: string | null;
+  /** Messages of the conversation the reporter chose to send. */
+  message_count?: N;
+  /** How often this reporter reported this account. */
+  report_count?: N;
   envelope_count: N;
   status: ReportStatus;
   resolved_at: string | null;
+}
+
+/** A message as the reporter's app sent it: the server cannot verify it. */
+export interface ReportMessage {
+  from_reporter: boolean;
+  /** Unix ms, by the sender's clock. */
+  sent_at: number;
+  kind: "text" | "image" | "video" | "audio" | "file" | "other";
+  /** The text, or the caption (possibly empty). */
+  text: string;
+}
+
+/** `GET /v1/admin/reports/{id}`. */
+export interface ReportDetail extends Report {
+  /** Oldest first; empty when the reporter sent none. */
+  messages: ReportMessage[];
+  /** The comment and messages, if any, are past their time and deleted. */
+  details_expired: boolean;
 }
 
 export interface Reports {
@@ -350,11 +374,27 @@ export interface Notice {
   title: string;
   body: string;
   created_at: number;
+  /** Its video; null (or absent on an older server) without one. */
+  media?: NoticeMedia | null;
+}
+
+/** A file on the server, as the operator's signature names it. */
+export interface NoticeMedia {
+  sha256: string;
+  size: number;
+  mime: string;
+}
+
+/** The signature of a notice and, when it has a video, the one over that video. */
+export interface NoticeStatement extends Statement {
+  media_signature?: string;
 }
 
 export interface Notices {
   total: number;
   items: Notice[];
+  /** The largest video the server takes; absent on a server that knows no videos. */
+  media_max_bytes?: number;
 }
 
 export interface Badges {

@@ -4,7 +4,8 @@ Operator API of the Dialog server (`server-rs`), used by the Dialog Admin deskto
 All routes are under `/v1/admin`, served on the normal listener (behind Caddy); there is no
 extra port.
 
-**What it never reveals.** The server has no message content, so neither does the API. It
+**What it never reveals.** The server has no message content, so neither does the API, with one
+exception: the messages a user chose to send with an abuse report (`GET /reports/{id}`). It
 never reveals who talks to whom (no envelope sources or destinations, no group membership,
 no contact data) and never IP addresses (the server does not log them, and the log endpoint
 masks anything that looks like one). It exposes only operational and moderation data:
@@ -23,6 +24,7 @@ ban/unban/logout, `attachments.rs` stored files, `logbuf.rs` log ring), `src/met
 |---|---|
 | `CHATAPP_ADMIN_PUBLIC_KEYS` | Comma-separated Ed25519 public keys, standard base64 with padding (32 bytes each). **Unset or empty: every `/v1/admin/*` path answers 404** (`{"error":"not_found"}`), exactly like an unknown path. An invalid key is a startup error. |
 | `CHATAPP_BACKUP_STATUS_FILE` | Optional path (inside the container) of a JSON file `{"last_at": <unix ms>, "size_bytes": <n>}` written by the backup script; shown as `backup` in the overview. |
+| `CHATAPP_NOTICE_MEDIA_MAX_MB` | Largest video of a notice, in MiB (1–1024, default 200). Reported to the admin app as `media_max_bytes` by `GET /v1/admin/notices`. |
 | `CHATAPP_COMMIT` | Optional commit shown in the overview; otherwise the content of `/app/DEPLOYED_COMMIT` if that file exists; otherwise `null`. |
 
 The server stores no admin secret: only public keys. The private keys stay with the admin
@@ -53,6 +55,12 @@ The signature covers this UTF-8 string (fields joined with `\n`, no trailing new
 * `TIMESTAMP` / `NONCE`: exactly the header values.
 * `hex(sha256(body))`: lower-case hex of the SHA-256 of the raw body bytes. Empty body (all
   GETs, bodiless POSTs): `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`.
+
+One request differs in when this is checked, not in what is signed:
+`PUT /v1/admin/notices/media/{sha256}` has the hash of its body in its path. The server verifies
+the signature over that hash before it reads the body, and then the body against the hash. (Its
+body may be hundreds of megabytes, and the admin public keys are public: nothing that size is
+read from someone who only knows them.) The timestamp is checked when the upload begins.
 
 The server rejects the request with **401** `{"error":"unauthorized","message":"unauthorized"}`
 when a header is missing or malformed, the key is not listed, `|server time − timestamp| >
@@ -473,8 +481,8 @@ Newest activity first (`updated_at`).
     "id": 7, "created_at": 1789990000000, "updated_at": 1789995000000,
     "reporter_account_id": "…uuid…", "reported_account_id": "…uuid…",
     "reported_number": "4155550123456789" | null,
-    "reason": "spam" | null,
-    "envelope_count": 2, "report_count": 1,
+    "reason": "spam" | null, "comment": "Keeps sending links" | null,
+    "message_count": 12, "envelope_count": 2, "report_count": 1,
     "status": "open" | "resolved", "resolved_at": null,
     "resolution": "dismissed" | "banned" | null, "note": null
   }]
@@ -484,8 +492,32 @@ Newest activity first (`updated_at`).
 `reported_number` is null when the account was deleted. `reason` is what the reporting
 client sent (`POST /v1/report` now accepts an optional `reason`: `spam`, `abuse`,
 `harassment`, `illegal`, `other`). `report_count`: how often this reporter reported this
-account. A new report from the same reporter reopens a resolved one.
+account. A new report from the same reporter reopens a resolved one. `comment`: the reporter's
+own words, if any. `message_count`: how many messages of the conversation the reporter chose to
+send along (`GET /reports/{id}`); `envelope_count` counts only ids of envelopes, whose content the
+server cannot read.
 (`report_count`, `updated_at`, `resolution` and `note` are additions to the original contract.)
+
+### GET /v1/admin/reports/{id}
+
+One report: the fields of the list, and
+
+```json
+{
+  "messages": [{"from_reporter": false, "sent_at": 1789989000000, "kind": "text", "text": "…"}],
+  "details_expired": false
+}
+```
+
+* `messages`: at most 20, oldest first; empty when the reporter sent none. `kind`: `text`, `image`,
+  `video`, `audio`, `file` or `other`; `text` is the text or the caption (possibly empty). They are
+  what the reporter's app sent (`POST /v1/report`): the server **cannot verify them**.
+* `details_expired`: the comment and the messages, if there were any, are past their time. The
+  maintenance job erases them 30 days after the report was resolved and at most 90 days after it
+  was last made; the report itself stays.
+
+404 for an unknown report. Opening a report that has messages is written to the log (report id and
+number of messages, never their content), after the usual line with the admin key.
 
 ### POST /v1/admin/reports/{id}/resolve
 
@@ -624,17 +656,33 @@ it is not shown for an account whose key changed.
 
 **GET /v1/admin/badges** → `{"items":[{"account_id","label","issued_at","number","username"}]}`.
 
-**POST /v1/admin/notices** — body `{"target", "title", "body", "created_at", "key", "signature"}`
+**PUT /v1/admin/notices/media/{sha256}** — uploads the video of a notice about to be published:
+the body is the file itself, `{sha256}` its SHA-256 in lower case hex → `{"sha256", "size",
+"mime": "video/mp4"}`. `Content-Length` is required. `413` when it is larger than
+`CHATAPP_NOTICE_MEDIA_MAX_MB` (answered before the body is read), `400` when the body has another
+hash, breaks off or does not begin like an MP4 file (an `ftyp` box; the server does not decode or
+convert it). The file goes to the object store under `notices/`, streamed, and is **not
+encrypted end to end**: a notice is a public announcement. A file no notice takes within an hour
+is deleted.
+
+**POST /v1/admin/notices** — body `{"target", "title", "body", "created_at", "key", "signature", "media"?}`
 → `{"id": n}`. `target`: `*` (everyone) or an account id; `title`: 1–120 characters on one
 line; `body`: 1–2000 characters. Signed string:
 `dialog-operator-notice-v1\n<target>\n<created_at, ms>\n<hex sha256 of title>\n<hex sha256 of body>`.
-Connected apps are told at once (event `operator_notice`); the others fetch it when they
+With a video, `media`: `{"sha256", "size", "mime", "signature"}`, the three values of the upload
+and a second signature by the same key over
+`dialog-operator-notice-media-v1\n<target>\n<created_at, ms>\n<hex sha256 of title>\n<hex sha256 of body>\n<hex sha256 of the file>\n<size>\n<mime>`;
+`400` when that file was not uploaded before (each notice takes its own upload). The first
+signature is the same with and without a video, so apps that know nothing of videos show the
+text. Connected apps are told at once (event `operator_notice`); the others fetch it when they
 connect. No push notification is sent.
 
-**GET /v1/admin/notices?limit=50&offset=0** → `{"total", "items":[{"id","target","number","title","body","created_at"}]}`, newest first.
+**GET /v1/admin/notices?limit=50&offset=0** → `{"total", "media_max_bytes", "items":[{"id","target","number","title","body","created_at","media"}]}`, newest first.
+`media`: `{"sha256","size","mime"}` or `null`. `media_max_bytes`: the largest video the server takes.
 
 **POST /v1/admin/notices/{id}/delete** → **204**. The server stops handing the notice out;
-apps that already have it keep it.
+apps that already have it keep it (and its video, if they downloaded it). The video is deleted
+from the server.
 
 ### GET /v1/admin/usernames
 
@@ -897,7 +945,9 @@ devices last connected, and the day's count of registrations); nothing is record
 ## Backup status
 
 The host's backup script (`/usr/local/sbin/dialog-backup`, run by `scripts/deploy-server.sh`
-and by cron) can publish its result for the overview. Suggested addition at the end of a
+and by cron; its source is `scripts/host/dialog-backup`, which also uploads the encrypted
+database dump to the outside S3 service when one is set) can publish its result for the
+overview. Suggested addition at the end of a
 successful run:
 
 ```bash
@@ -933,6 +983,7 @@ Migration `0016_admin.sql` adds `admin_settings`, `daily_stats` (backfilled),
 Migration `0018_blocked_usernames.sql` adds `blocked_usernames`.
 Migration `0019_activity_stats.sql` adds `accounts.stats_day`.
 Migration `0020_operator_statements.sql` adds `operator_badges` and `operator_notices`.
+Migration `0035_report_details.sql` adds `spam_reports.comment/messages`.
 
 ## Testing
 

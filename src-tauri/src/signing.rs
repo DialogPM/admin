@@ -26,7 +26,10 @@ pub struct SignedHeaders {
 
 /// The exact string that is signed.
 pub fn canonical_string(method: &str, path_with_query: &str, timestamp_ms: u64, nonce: &str, body: &[u8]) -> String {
-    let body_hash = hex::encode(Sha256::digest(body));
+    canonical_of_hash(method, path_with_query, timestamp_ms, nonce, &hex::encode(Sha256::digest(body)))
+}
+
+fn canonical_of_hash(method: &str, path_with_query: &str, timestamp_ms: u64, nonce: &str, body_hash: &str) -> String {
     format!("{DOMAIN}\n{}\n{path_with_query}\n{timestamp_ms}\n{nonce}\n{body_hash}", method.to_ascii_uppercase())
 }
 
@@ -38,7 +41,10 @@ pub fn random_nonce() -> String {
 
 /// Signs a request with explicit timestamp and nonce (deterministic: used by tests).
 pub fn sign_with(key: &SigningKey, method: &str, path_with_query: &str, timestamp_ms: u64, nonce: &str, body: &[u8]) -> SignedHeaders {
-    let msg = canonical_string(method, path_with_query, timestamp_ms, nonce, body);
+    headers(key, canonical_string(method, path_with_query, timestamp_ms, nonce, body), timestamp_ms, nonce)
+}
+
+fn headers(key: &SigningKey, msg: String, timestamp_ms: u64, nonce: &str) -> SignedHeaders {
     let sig = key.sign(msg.as_bytes());
     SignedHeaders {
         key: B64.encode(key.verifying_key().as_bytes()),
@@ -50,11 +56,13 @@ pub fn sign_with(key: &SigningKey, method: &str, path_with_query: &str, timestam
 
 /// Signs a request now, with a fresh nonce.
 pub fn sign(key: &SigningKey, method: &str, path_with_query: &str, body: &[u8]) -> SignedHeaders {
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_millis() as u64)
-        .unwrap_or(0);
-    sign_with(key, method, path_with_query, now, &random_nonce(), body)
+    sign_with(key, method, path_with_query, now_ms(), &random_nonce(), body)
+}
+
+/// `sign` for a body too large to have in memory, by its sha256 (lower case hex).
+pub fn sign_hash(key: &SigningKey, method: &str, path_with_query: &str, body_hash: &str) -> SignedHeaders {
+    let (now, nonce) = (now_ms(), random_nonce());
+    headers(key, canonical_of_hash(method, path_with_query, now, &nonce, body_hash), now, &nonce)
 }
 
 // --- operator statements -------------------------------------------------------------------
@@ -66,6 +74,8 @@ pub fn sign(key: &SigningKey, method: &str, path_with_query: &str, body: &[u8]) 
 
 pub const BADGE_CONTEXT: &str = "dialog-operator-badge-v1";
 pub const NOTICE_CONTEXT: &str = "dialog-operator-notice-v1";
+pub const NOTICE_MEDIA_CONTEXT: &str = "dialog-operator-notice-media-v1";
+pub const MEDIA_MIME: &str = "video/mp4";
 
 /// A signed statement: the time put into it, the signing key and the signature (base64).
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
@@ -94,6 +104,31 @@ pub fn badge_string(account_id: &str, identity_key: &str, issued_at: u64, label:
 
 pub fn notice_string(target: &str, created_at: u64, title: &str, body: &str) -> String {
     format!("{NOTICE_CONTEXT}\n{target}\n{created_at}\n{}\n{}", hex::encode(Sha256::digest(title.as_bytes())), hex::encode(Sha256::digest(body.as_bytes())))
+}
+
+/// The file of a notice, as the statement about it names it.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Media {
+    /// Lower case hex.
+    pub sha256: String,
+    pub size: u64,
+    pub mime: String,
+}
+
+pub fn notice_media_string(target: &str, created_at: u64, title: &str, body: &str, m: &Media) -> String {
+    let fields = notice_string(target, created_at, title, body);
+    let fields = fields.strip_prefix(NOTICE_CONTEXT).expect("begins with its context");
+    format!("{NOTICE_MEDIA_CONTEXT}{fields}\n{}\n{}\n{}", m.sha256, m.size, m.mime)
+}
+
+/// "This file belongs to that notice": `notice` is the statement of [`sign_notice`] over the same
+/// target and text. Returns the signature (base64).
+pub fn sign_notice_media(key: &SigningKey, target: &str, title: &str, body: &str, notice: &Statement, m: &Media) -> Result<String, String> {
+    let hash_ok = m.sha256.len() == 64 && m.sha256.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'));
+    if !hash_ok || m.size == 0 || m.mime != MEDIA_MIME {
+        return Err("invalid_media".into());
+    }
+    Ok(statement(key, notice.time, notice_media_string(target, notice.time, title, body, m)).signature)
 }
 
 /// "This account, with this identity key, is official under this label."
@@ -142,6 +177,35 @@ mod tests {
         let n = sign_notice(&key, "*", "Maintenance", "Tonight.\nSorry.").unwrap();
         let sig = Signature::from_slice(&B64.decode(&n.signature).unwrap()).unwrap();
         assert!(key.verifying_key().verify(notice_string("*", n.time, "Maintenance", "Tonight.\nSorry.").as_bytes(), &sig).is_ok());
+    }
+
+    #[test]
+    fn the_statement_about_a_video_matches_the_server_format() {
+        // The same string as server-rs/src/operator.rs.
+        let m = Media { sha256: "ab".repeat(32), size: 734003, mime: MEDIA_MIME.into() };
+        assert_eq!(
+            notice_media_string("*", 1790000000000, "Hi", "there", &m),
+            format!("dialog-operator-notice-media-v1\n*\n1790000000000\n3639efcd08abb273b1619e82e78c29a7df02c1051b1820e99fc395dcaa3326b8\ne244f187f696561d5fd7e00f618e7ba641dc52e3c137380f6fa23a854b773aac\n{}\n734003\nvideo/mp4", "ab".repeat(32))
+        );
+        let key = test_key();
+        let n = sign_notice(&key, "*", "Hi", "there").unwrap();
+        let sig = Signature::from_slice(&B64.decode(sign_notice_media(&key, "*", "Hi", "there", &n, &m).unwrap()).unwrap()).unwrap();
+        assert!(key.verifying_key().verify(notice_media_string("*", n.time, "Hi", "there", &m).as_bytes(), &sig).is_ok());
+        for bad in [
+            Media { sha256: "AB".repeat(32), ..m.clone() },
+            Media { sha256: String::new(), ..m.clone() },
+            Media { size: 0, ..m.clone() },
+            Media { mime: "video/mp4\nx".into(), ..m.clone() },
+        ] {
+            assert!(sign_notice_media(&key, "*", "Hi", "there", &n, &bad).is_err(), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn signing_a_hash_is_signing_the_body() {
+        let key = test_key();
+        let h = sign_hash(&key, "PUT", "/v1/admin/notices/media/x", &hex::encode(Sha256::digest(b"file")));
+        assert_eq!(h, sign_with(&key, "PUT", "/v1/admin/notices/media/x", h.timestamp.parse().unwrap(), &h.nonce, b"file"));
     }
 
     #[test]

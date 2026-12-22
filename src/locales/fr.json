@@ -137,7 +137,8 @@
     "face_id_changed": "Face ID a changé sur cet appareil, il a donc été désactivé. Saisissez le mot de passe."
   },
   "privacy": {
-    "notice": "Le serveur ne conserve ni contenu de message, ni graphe social, ni adresse IP ; ce panneau n'affiche que des données d'exploitation."
+    "notice": "Le serveur ne conserve ni contenu de message, ni graphe social, ni adresse IP ; ce panneau n'affiche que des données d'exploitation.",
+    "noticeReports": "Le serveur ne conserve aucun contenu de message, sauf ceux que les utilisateurs ont choisi d'envoyer avec un signalement, ni graphe social, ni adresse IP."
   },
   "dash": {
     "autoRefresh": "actualisé toutes les 30 s",
@@ -273,7 +274,7 @@
     "deletedHead": "{{n}}, dont {{auto}} pour inactivité"
   },
   "mod": {
-    "subtitle": "Signalements envoyés par les utilisateurs (seulement le numéro signalé et les enveloppes qu'ils ont choisi de transmettre).",
+    "subtitle": "Signalements envoyés par les utilisateurs : le numéro signalé, le motif et, s'ils ont choisi de les ajouter, un commentaire et les derniers messages.",
     "open": "Ouverts",
     "resolved": "Résolus",
     "all": "Tous",
@@ -302,6 +303,7 @@
       "scam": "Arnaque",
       "impersonation": "Usurpation d'identité",
       "abuse": "Abus",
+      "illegal": "Contenu illégal",
       "other": "Autre"
     },
     "statuses": {
@@ -309,6 +311,21 @@
       "dismissed": "Classé",
       "banned": "Banni",
       "resolved": "Résolu"
+    },
+    "details": "Détails",
+    "detailTitle": "Signalement",
+    "comment": "Commentaire de l'auteur du signalement",
+    "timesReported": "Nombre de signalements par cet utilisateur",
+    "conversation": "Conversation",
+    "unverified": "Ces messages ont été fournis par l'auteur du signalement. Le serveur ne peut pas les vérifier.",
+    "noMessages": "L'auteur du signalement a choisi de n'envoyer aucun message.",
+    "detailsExpired": "Le commentaire et les messages des anciens signalements sont supprimés ; s'il y en avait avec celui-ci, ils n'existent plus.",
+    "kinds": {
+      "image": "Image",
+      "video": "Vidéo",
+      "audio": "Audio",
+      "file": "Fichier",
+      "other": "Autre"
     }
   },
   "names": {
@@ -365,7 +382,14 @@
     "publish": "Signer et envoyer",
     "published": "L'avis a été envoyé",
     "official": "Comptes officiels",
-    "officialEmpty": "Aucun compte n'est marqué comme officiel. Ouvrez un compte et choisissez « Marquer comme officiel »."
+    "officialEmpty": "Aucun compte n'est marqué comme officiel. Ouvrez un compte et choisissez « Marquer comme officiel ».",
+    "addVideo": "Ajouter une vidéo",
+    "videoHint": "MP4, {{max}} au maximum. Les gens la voient dans l’application : elle est téléchargée quand ils appuient sur lecture.",
+    "removeVideo": "Retirer la vidéo",
+    "videoType": "Seules les vidéos MP4 peuvent être jointes.",
+    "videoTooLarge": "La vidéo fait {{size}}. Le serveur accepte au maximum {{max}}.",
+    "sendingVideo": "Envoi de la vidéo : {{sent}} sur {{size}}",
+    "video": "Vidéo"
   },
   "acc": {
     "subtitle": "Tous les comptes, les plus récents d'abord. Recherchez par numéro, nom d'utilisateur ou début de l'identifiant.",
@@ -849,6 +873,10 @@
     "created": "Créé",
     "lastJoin": "Dernière arrivée",
     "lastMessage": "Dernier message",
+    "lastMessageAlone": "seul dans le groupe",
+    "lastMessageAloneHint": "Avec un seul membre, l'application n'envoie rien au serveur : il n'y a donc aucun message à enregistrer. Un lien d'appel que personne n'a rejoint apparaît de la même façon.",
+    "lastMessageNone": "aucun enregistré",
+    "lastMessageNoneHint": "Aucun message depuis que le serveur enregistre cette information. Les groupes dont le dernier message est antérieur apparaissent aussi ainsi.",
     "adminsCount": "{{n}} admins",
     "total": "{{n}} groupes",
     "nameHidden": "Le nom est chiffré ; voici le début de l'identifiant du groupe",

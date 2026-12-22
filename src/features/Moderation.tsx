@@ -1,15 +1,16 @@
-import { Anchor, Button, Group, Modal, Pagination, Stack, Table, Tabs, Text, Textarea } from "@mantine/core";
+import { Alert, Anchor, Button, Drawer, Group, Modal, Pagination, Stack, Table, Tabs, Text, Textarea } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Icon } from "../components/Icon";
 import { ApiErrorAlert, Empty, Loading, PageHeader } from "../components/ui";
 import { adminCall, withQuery } from "../lib/api";
 import { notifyError } from "../lib/errors";
 import { fmtDateTime, fmtNum, fmtRelative, shortId } from "../lib/format";
 import { useAdminQuery } from "../lib/hooks";
 import { useSession } from "../lib/session";
-import type { Report, Reports } from "../lib/types";
+import type { Report, ReportDetail, ReportMessage, Reports } from "../lib/types";
 
 const PAGE = 20;
 type Tab = "open" | "resolved" | "all";
@@ -27,6 +28,7 @@ export function Moderation() {
     offset: (page - 1) * PAGE,
   });
   const q = useAdminQuery<Reports>(path, 60_000, version);
+  const [open, setOpen] = useState<Report | null>(null);
   const [banning, setBanning] = useState<Report | null>(null);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -113,9 +115,9 @@ export function Moderation() {
                       </Text>
                     </Table.Td>
                     <Table.Td>
-                      <span className="pill tone-neutral">{r.reason ? t(`mod.reasons.${r.reason}`, { defaultValue: r.reason }) : "—"}</span>
+                      <ReasonPill reason={r.reason} />
                     </Table.Td>
-                    <Table.Td ta="end">{fmtNum(r.envelope_count)}</Table.Td>
+                    <Table.Td ta="end">{fmtNum(r.message_count ?? r.envelope_count)}</Table.Td>
                     <Table.Td>
                       {r.reporter_account_id ? (
                         <Anchor component="button" className="mono" size="sm" onClick={() => openAccount(r.reporter_account_id)}>
@@ -136,16 +138,21 @@ export function Moderation() {
                       )}
                     </Table.Td>
                     <Table.Td>
-                      {r.status === "open" && (
-                        <Group gap={6} justify="flex-end" wrap="nowrap">
-                          <Button size="xs" variant="default" disabled={busy} onClick={() => confirmDismiss(r)}>
-                            {t("mod.dismiss")}
-                          </Button>
-                          <Button size="xs" color="red" variant="light" disabled={busy} onClick={() => setBanning(r)}>
-                            {t("mod.ban")}
-                          </Button>
-                        </Group>
-                      )}
+                      <Group gap={6} justify="flex-end" wrap="nowrap">
+                        <Button size="xs" variant="default" onClick={() => setOpen(r)}>
+                          {t("mod.details")}
+                        </Button>
+                        {r.status === "open" && (
+                          <>
+                            <Button size="xs" variant="default" disabled={busy} onClick={() => confirmDismiss(r)}>
+                              {t("mod.dismiss")}
+                            </Button>
+                            <Button size="xs" color="red" variant="light" disabled={busy} onClick={() => setBanning(r)}>
+                              {t("mod.ban")}
+                            </Button>
+                          </>
+                        )}
+                      </Group>
                     </Table.Td>
                   </Table.Tr>
                 ))}
@@ -162,6 +169,10 @@ export function Moderation() {
           )}
         </div>
       )}
+
+      <Drawer opened={!!open} onClose={() => setOpen(null)} position="right" size={520} title={t("mod.detailTitle")} padding="lg">
+        {open && <ReportView id={open.id} />}
+      </Drawer>
 
       <Modal opened={!!banning} onClose={() => setBanning(null)} title={t("mod.banTitle")}>
         {banning && (
@@ -196,5 +207,84 @@ export function Moderation() {
         )}
       </Modal>
     </div>
+  );
+}
+
+function ReasonPill({ reason }: { reason: string | null }) {
+  const { t } = useTranslation();
+  return <span className="pill tone-neutral">{reason ? t(`mod.reasons.${reason}`, { defaultValue: reason }) : "—"}</span>;
+}
+
+/** One report, loaded when opened: why it was made and the messages the reporter chose to send. */
+function ReportView({ id }: { id: string }) {
+  const { t } = useTranslation();
+  const q = useAdminQuery<ReportDetail>(`/v1/admin/reports/${encodeURIComponent(id)}`);
+  if (q.error) return <ApiErrorAlert error={q.error} onRetry={q.reload} />;
+  const r = q.data;
+  if (!r) return <Loading />;
+  return (
+    <Stack gap="md">
+      <div className="kv-grid">
+        <div>
+          <span>{t("mod.reason")}</span>
+          <ReasonPill reason={r.reason} />
+        </div>
+        <div>
+          <span>{t("mod.timesReported")}</span>
+          <span>{fmtNum(r.report_count)}</span>
+        </div>
+        <div style={{ gridColumn: "1 / -1" }}>
+          <span>{t("mod.reported")}</span>
+          <span className="mono">{r.reported_number ?? shortId(r.reported_account_id)}</span>
+        </div>
+      </div>
+      <div>
+        <Text fw={600} size="sm" mb={6}>
+          {t("mod.comment")}
+        </Text>
+        <Text size="sm" className="report-text" dir="auto">
+          {r.comment || "—"}
+        </Text>
+      </div>
+      <div>
+        <Text fw={600} size="sm" mb={6}>
+          {t("mod.conversation")}
+        </Text>
+        {r.messages.length === 0 ? (
+          <Text size="sm" c="dimmed">
+            {t(r.details_expired ? "mod.detailsExpired" : "mod.noMessages")}
+          </Text>
+        ) : (
+          <>
+            <Alert color="yellow" variant="light" icon={<Icon name="alert" size={18} />} mb="sm">
+              {t("mod.unverified")}
+            </Alert>
+            <ol className="transcript">
+              {r.messages.map((m, i) => (
+                <TranscriptMessage key={i} m={m} />
+              ))}
+            </ol>
+          </>
+        )}
+      </div>
+    </Stack>
+  );
+}
+
+function TranscriptMessage({ m }: { m: ReportMessage }) {
+  const { t } = useTranslation();
+  return (
+    <li data-from={m.from_reporter ? "reporter" : "reported"}>
+      <div className="transcript-head">
+        <b>{t(m.from_reporter ? "mod.reporter" : "mod.reported")}</b>
+        <span>{fmtDateTime(new Date(m.sent_at).toISOString())}</span>
+      </div>
+      {m.kind !== "text" && <span className="pill tone-neutral">{t(`mod.kinds.${m.kind}`, { defaultValue: m.kind })}</span>}
+      {m.text && (
+        <div className="report-text" dir="auto">
+          {m.text}
+        </div>
+      )}
+    </li>
   );
 }

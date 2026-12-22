@@ -13,9 +13,11 @@ import type {
   CallReports,
   CallsStats,
   LogLine,
+  Notice,
   Overview,
   RawResponse,
   Report,
+  ReportMessage,
   Retention,
   SecurityStats,
   ServerSettings,
@@ -133,7 +135,7 @@ const accounts: MockAccount[] = Array.from({ length: 48 }, (_, i) => {
   };
 });
 
-const REASONS = ["spam", "harassment", "scam", "impersonation", "other", "spam", "spam"];
+const REASONS = ["spam", "harassment", "abuse", "illegal", "other", "spam", "spam"];
 
 const reports: Report[] = Array.from({ length: 37 }, (_, i) => {
   const reported = pick(accounts);
@@ -148,12 +150,32 @@ const reports: Report[] = Array.from({ length: 37 }, (_, i) => {
     reporter_account_id: reporter.id,
     reported_account_id: reported.id,
     reported_number: reported.number,
-    reason: pick(REASONS),
-    envelope_count: int(1, 12),
+    reason: pick(REASONS) as string | null,
+    comment: null as string | null,
+    message_count: 0,
+    report_count: 1,
+    envelope_count: 0,
     status,
     resolved_at: status === "open" ? null : iso(Math.max(0, created - int(1, 48) * H)),
   };
 }).sort((a, b) => b.created_at.localeCompare(a.created_at));
+
+// The newest open report comes with a comment and messages; the next one with nothing (an older app).
+const reportMessages = new Map<string, ReportMessage[]>();
+{
+  const [full, bare] = reports.filter((r) => r.status === "open");
+  const sent = Date.parse(full.created_at) - 2 * H;
+  const messages: ReportMessage[] = [
+    { from_reporter: false, sent_at: sent, kind: "text", text: "Salut! Ai câștigat un telefon. Intră aici: https://premiu.example" },
+    { from_reporter: true, sent_at: sent + 4 * 60_000, kind: "text", text: "Nu te cunosc. Te rog să nu îmi mai scrii." },
+    { from_reporter: false, sent_at: sent + 5 * 60_000, kind: "image", text: "Uite premiul" },
+    { from_reporter: false, sent_at: sent + 6 * 60_000, kind: "audio", text: "" },
+    { from_reporter: false, sent_at: sent + 9 * 60_000, kind: "text", text: "Ultima șansă!\nTrimite-mi codul primit prin SMS." },
+  ];
+  Object.assign(full, { reason: "spam", comment: "Îmi trimite întruna linkuri, deși i-am spus să se oprească.", message_count: messages.length, report_count: 2 });
+  Object.assign(bare, { reason: null });
+  reportMessages.set(full.id, messages);
+}
 
 const settings: ServerSettings = {
   registration_enabled: { value: true, source: "env" },
@@ -535,7 +557,8 @@ const mockGroups: (AdminGroup & { member_list: AdminGroupMember[] })[] = Array.f
     admins: member_list.filter((m) => m.role === "admin").length,
     last_joined_at: Math.max(...member_list.map((m) => m.joined_at)),
     // Some groups talk every day, some went quiet long ago, a few never carried a message.
-    last_message_at: i % 9 === 4 ? null : Math.floor(Math.max(created, Date.now() - (i % 3 === 0 ? int(1, 120) * 60_000 : int(2, 60) * 86_400_000)) / 60_000) * 60_000,
+    // Alone in a group nothing is sent to the server, so nothing is ever recorded.
+    last_message_at: i % 9 === 4 || member_list.length <= 1 ? null : Math.floor(Math.max(created, Date.now() - (i % 3 === 0 ? int(1, 120) * 60_000 : int(2, 60) * 86_400_000)) / 60_000) * 60_000,
     join_requests: link && i % 3 === 0 ? int(0, 4) : 0,
     bans: i % 11 === 6 ? 2 : 0,
     only_admins_send: i === 6 || i % 17 === 5,
@@ -553,7 +576,16 @@ const bots: AdminBot[] = [
   { id: "bot-4", username: "comenzi_fv_bot", name: "Comenzi magazin", about: "", owner_account_id: accounts[3].id, owner_number: accounts[3].number ?? "", created_at: Date.now() - 50 * 86_400_000, disabled_at: null, subscribers: 2, pending_updates: 0 },
 ];
 
-const notices: { id: number; target: string; number: string | null; title: string; body: string; created_at: number }[] = [
+const notices: Notice[] = [
+  {
+    id: 2,
+    target: "*",
+    number: null,
+    title: "Vezi cum răspunde singur la apeluri",
+    body: "Un scurt video despre răspunsul automat, nou în această versiune.",
+    created_at: Date.now() - 5 * 3_600_000,
+    media: { sha256: "5b".repeat(32), size: 48_600_000, mime: "video/mp4" },
+  },
   { id: 1, target: "*", number: null, title: "Mentenanță programată", body: "Diseară, între 23:00 și 23:30, serverul va fi repornit.\nMesajele trimise în acest interval ajung după repornire.", created_at: Date.now() - 2 * 86_400_000 },
 ];
 
@@ -716,6 +748,11 @@ function route(method: Method, path: string, body: unknown): RawResponse {
     const offset = num("offset", 0);
     return ok({ total: list.length, items: list.slice(offset, offset + num("limit", 20)) });
   }
+  const rm = p.match(/^\/reports\/([^/]+)$/);
+  if (method === "GET" && rm) {
+    const r = reports.find((x) => x.id === rm[1]);
+    return r ? ok({ ...r, messages: reportMessages.get(r.id) ?? [], details_expired: false }) : err(404, "not_found", "unknown report");
+  }
   let m = p.match(/^\/reports\/([^/]+)\/resolve$/);
   if (method === "POST" && m) {
     const r = reports.find((x) => x.id === m![1]);
@@ -793,13 +830,13 @@ function route(method: Method, path: string, body: unknown): RawResponse {
   }
   if (p === "/notices" && method === "GET") {
     const offset = num("offset", 0);
-    return ok({ total: notices.length, items: notices.slice(offset, offset + num("limit", 50)) });
+    return ok({ total: notices.length, items: notices.slice(offset, offset + num("limit", 50)), media_max_bytes: 200 * MBYTE });
   }
   if (p === "/notices" && method === "POST") {
     const target = String(b.target ?? "");
     const a = accounts.find((x) => x.id === target);
     if (target !== "*" && !a) return err(404, "not_found", "unknown account");
-    const n = { id: (notices[0]?.id ?? 0) + 1, target, number: a?.number ?? null, title: String(b.title), body: String(b.body), created_at: Number(b.created_at) };
+    const n = { id: (notices[0]?.id ?? 0) + 1, target, number: a?.number ?? null, title: String(b.title), body: String(b.body), created_at: Number(b.created_at), media: (b.media as Notice["media"]) ?? null };
     notices.unshift(n);
     return ok({ id: n.id });
   }
@@ -992,10 +1029,18 @@ export const mockBackend: Backend = {
     if (!unlocked) throw "locked";
     return { time: Date.now(), key: persisted.publicKey ?? "", signature: "bW9jaw==" };
   },
-  async signNotice() {
+  async signNotice(_target, _title, _body, media) {
     await delay(150);
     if (!unlocked) throw "locked";
-    return { time: Date.now(), key: persisted.publicKey ?? "", signature: "bW9jaw==" };
+    return { time: Date.now(), key: persisted.publicKey ?? "", signature: "bW9jaw==", ...(media ? { media_signature: "bW9jaw==" } : {}) };
+  },
+  async sendMedia(file, progress) {
+    if (!unlocked) throw "locked";
+    for (let i = 1; i <= 10; i++) {
+      await delay(200);
+      progress(Math.round((file.size * i) / 10));
+    }
+    return ok({ sha256: "c4".repeat(32), size: file.size, mime: "video/mp4" });
   },
   async request(method, path, body) {
     if (!unlocked) throw "locked";

@@ -137,7 +137,8 @@
     "face_id_changed": "Face ID op dit apparaat is gewijzigd, daarom is het uitgeschakeld. Voer het wachtwoord in."
   },
   "privacy": {
-    "notice": "De server bewaart geen berichtinhoud, sociale graaf of IP-adressen; dit paneel toont alleen operationele gegevens."
+    "notice": "De server bewaart geen berichtinhoud, sociale graaf of IP-adressen; dit paneel toont alleen operationele gegevens.",
+    "noticeReports": "De server bewaart geen berichtinhoud, behalve berichten die gebruikers met een melding wilden meesturen, en geen sociale graaf of IP-adressen."
   },
   "dash": {
     "autoRefresh": "vernieuwt elke 30 s",
@@ -273,7 +274,7 @@
     "deletedHead": "{{n}}, waarvan {{auto}} wegens inactiviteit"
   },
   "mod": {
-    "subtitle": "Meldingen van gebruikers (alleen het gemelde nummer en de enveloppen die ze wilden doorsturen).",
+    "subtitle": "Meldingen van gebruikers: het gemelde nummer, de reden en, als ze die wilden toevoegen, een opmerking en de laatste berichten.",
     "open": "Open",
     "resolved": "Afgehandeld",
     "all": "Alle",
@@ -302,6 +303,7 @@
       "scam": "Oplichting",
       "impersonation": "Imitatie",
       "abuse": "Misbruik",
+      "illegal": "Illegale inhoud",
       "other": "Overig"
     },
     "statuses": {
@@ -309,6 +311,21 @@
       "dismissed": "Afgewezen",
       "banned": "Verbannen",
       "resolved": "Afgehandeld"
+    },
+    "details": "Details",
+    "detailTitle": "Melding",
+    "comment": "Opmerking van de melder",
+    "timesReported": "Aantal keren gemeld door deze gebruiker",
+    "conversation": "Gesprek",
+    "unverified": "Deze berichten zijn door de melder aangeleverd. De server kan ze niet controleren.",
+    "noMessages": "De melder heeft ervoor gekozen geen berichten te versturen.",
+    "detailsExpired": "De opmerking en berichten van oude meldingen worden verwijderd; als ze bij deze melding zaten, zijn ze er niet meer.",
+    "kinds": {
+      "image": "Afbeelding",
+      "video": "Video",
+      "audio": "Audio",
+      "file": "Bestand",
+      "other": "Overig"
     }
   },
   "names": {
@@ -365,7 +382,14 @@
     "publish": "Ondertekenen en verzenden",
     "published": "De mededeling is verzonden",
     "official": "Officiële accounts",
-    "officialEmpty": "Geen enkel account is als officieel gemarkeerd. Open een account en kies “Als officieel markeren”."
+    "officialEmpty": "Geen enkel account is als officieel gemarkeerd. Open een account en kies “Als officieel markeren”.",
+    "addVideo": "Video toevoegen",
+    "videoHint": "MP4, maximaal {{max}}. Mensen zien de video in de app: hij wordt gedownload als ze op afspelen drukken.",
+    "removeVideo": "Video verwijderen",
+    "videoType": "Alleen MP4-video’s kunnen worden toegevoegd.",
+    "videoTooLarge": "De video is {{size}}. De server accepteert maximaal {{max}}.",
+    "sendingVideo": "Video verzenden: {{sent}} van {{size}}",
+    "video": "Video"
   },
   "acc": {
     "subtitle": "Alle accounts, nieuwste eerst. Zoek op nummer, gebruikersnaam of het begin van de ID.",
@@ -849,6 +873,10 @@
     "created": "Aangemaakt",
     "lastJoin": "Laatst toegetreden",
     "lastMessage": "Laatste bericht",
+    "lastMessageAlone": "alleen in de groep",
+    "lastMessageAloneHint": "Met één lid stuurt de app niets naar de server, dus er is geen bericht om vast te leggen. Een bellink waar niemand aan deelnam ziet er hetzelfde uit.",
+    "lastMessageNone": "geen vastgelegd",
+    "lastMessageNoneHint": "Geen bericht sinds de server dit vastlegt. Groepen die daarvoor voor het laatst schreven, staan er ook zo.",
     "adminsCount": "{{n}} beheerders",
     "total": "{{n}} groepen",
     "nameHidden": "De naam is versleuteld; dit is het begin van de groeps-ID",

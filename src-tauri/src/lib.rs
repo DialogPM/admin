@@ -7,6 +7,7 @@ pub mod keyfile;
 pub mod quick;
 pub mod signing;
 pub mod updater;
+pub mod upload;
 
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -47,6 +48,8 @@ struct TouchId {
 pub struct AdminState {
     inner: Mutex<Inner>,
     http: reqwest::Client,
+    /// The video of the notice being sent (upload.rs).
+    upload: Mutex<Option<upload::Staged>>,
 }
 
 #[derive(Serialize, Deserialize, Default)]
@@ -444,6 +447,10 @@ async fn admin_request(
             format!("network: {e}")
         }
     })?;
+    read_response(resp).await
+}
+
+async fn read_response(resp: reqwest::Response) -> CmdResult<Response> {
     let status = resp.status().as_u16();
     let text = resp.text().await.map_err(|e| format!("network: {e}"))?;
     let json = if text.trim().is_empty() {
@@ -463,12 +470,77 @@ fn admin_sign_badge(state: State<'_, AdminState>, account_id: String, identity_k
     signing::sign_badge(key, &account_id, &identity_key, &label)
 }
 
-/// Signs a notice for one account or for everyone (`*`).
+/// Starts taking over the video of a notice; its pieces follow (admin_media_piece).
 #[tauri::command]
-fn admin_sign_notice(state: State<'_, AdminState>, target: String, title: String, body: String) -> CmdResult<signing::Statement> {
+fn admin_media_begin(state: State<'_, AdminState>) -> CmdResult<()> {
+    let dir = state.inner.lock().map_err(|_| "poisoned")?.data_dir.clone();
+    let mut upload = state.upload.lock().map_err(|_| "poisoned")?;
+    // The old copy is removed first: the new one has the same name.
+    *upload = None;
+    *upload = Some(upload::Staged::begin(&dir).map_err(|e| format!("io: {e}"))?);
+    Ok(())
+}
+
+/// The next piece, as the raw body of the call (Android passes it as a JSON array).
+#[tauri::command]
+async fn admin_media_piece(state: State<'_, AdminState>, request: tauri::ipc::Request<'_>) -> CmdResult<()> {
+    let from_json: Vec<u8>;
+    let data = match request.body() {
+        tauri::ipc::InvokeBody::Raw(b) => b,
+        tauri::ipc::InvokeBody::Json(v) => {
+            from_json = serde_json::from_value(v.clone()).map_err(|_| "invalid_media")?;
+            &from_json
+        }
+    };
+    let mut upload = state.upload.lock().map_err(|_| "poisoned")?;
+    upload.as_mut().ok_or("no_media")?.write(data).map_err(|e| format!("io: {e}"))
+}
+
+/// Sends the video to the server (PUT /v1/admin/notices/media/{sha256}); its answer names the
+/// file for the notice. The copy here is removed whatever happens.
+#[tauri::command]
+async fn admin_media_send(state: State<'_, AdminState>, progress: tauri::ipc::Channel<u64>) -> CmdResult<Response> {
+    let staged = state.upload.lock().map_err(|_| "poisoned")?.take().ok_or("no_media")?;
+    let (base, key) = {
+        let inner = state.inner.lock().map_err(|_| "poisoned")?;
+        (inner.server_url.clone(), inner.key.as_ref().ok_or("locked")?.clone())
+    };
+    if base.is_empty() {
+        return Err("no_server".into());
+    }
+    let media = staged.media();
+    let answer = read_response(
+        staged
+            .send(&state.http, &base, &key, move |sent| {
+                let _ = progress.send(sent);
+            })
+            .await?,
+    )
+    .await?;
+    // What gets signed next is what this app read, not what the server says it received.
+    if answer.status == 200 {
+        return Ok(Response { status: 200, json: serde_json::to_value(media).map_err(|e| e.to_string())? });
+    }
+    Ok(answer)
+}
+
+#[derive(Serialize)]
+struct NoticeStatement {
+    #[serde(flatten)]
+    notice: signing::Statement,
+    /// Over the video, when there is one, by the same key and at the same time.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    media_signature: Option<String>,
+}
+
+/// Signs a notice for one account or for everyone (`*`), and its video.
+#[tauri::command]
+fn admin_sign_notice(state: State<'_, AdminState>, target: String, title: String, body: String, media: Option<signing::Media>) -> CmdResult<NoticeStatement> {
     let inner = state.inner.lock().map_err(|_| "poisoned")?;
     let key = inner.key.as_ref().ok_or("locked")?;
-    signing::sign_notice(key, &target, &title, &body)
+    let notice = signing::sign_notice(key, &target, &title, &body)?;
+    let media_signature = media.map(|m| signing::sign_notice_media(key, &target, &title, &body, &notice, &m)).transpose()?;
+    Ok(NoticeStatement { notice, media_signature })
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -504,12 +576,14 @@ pub fn run() {
                 Some(d) => PathBuf::from(d),
                 None => app.path().app_data_dir()?,
             };
+            upload::clean(&data_dir);
             let cfg = load_config(&data_dir);
             let (server_url, other_server_url) = servers_of(&cfg);
             let keyring_service = app.config().identifier.clone();
             app.manage(AdminState {
                 inner: Mutex::new(Inner { data_dir, server_url, other_server_url, key: None, touch_id: cfg.touch_id, keyring_service }),
                 http,
+                upload: Mutex::new(None),
             });
             Ok(())
         })
@@ -526,6 +600,9 @@ pub fn run() {
             admin_request,
             admin_sign_badge,
             admin_sign_notice,
+            admin_media_begin,
+            admin_media_piece,
+            admin_media_send,
             admin_touch_id_enable,
             admin_touch_id_disable,
             admin_touch_id_unlock,

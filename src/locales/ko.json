@@ -137,7 +137,8 @@
     "face_id_changed": "이 기기의 Face ID가 변경되어 껐습니다. 비밀번호를 입력하세요."
   },
   "privacy": {
-    "notice": "서버는 메시지 내용, 소셜 관계, IP 주소를 보관하지 않으며, 이 패널은 운영 데이터만 표시합니다."
+    "notice": "서버는 메시지 내용, 소셜 관계, IP 주소를 보관하지 않으며, 이 패널은 운영 데이터만 표시합니다.",
+    "noticeReports": "서버는 사용자가 신고와 함께 보내기로 선택한 메시지를 제외하고 메시지 내용을 보관하지 않으며, 소셜 관계나 IP 주소도 보관하지 않습니다."
   },
   "dash": {
     "autoRefresh": "30초마다 새로고침",
@@ -273,7 +274,7 @@
     "deletedHead": "{{n}}개, 그중 {{auto}}개는 미사용으로 삭제"
   },
   "mod": {
-    "subtitle": "사용자가 보낸 신고(신고된 번호와 신고자가 전달하기로 선택한 봉투만 포함).",
+    "subtitle": "사용자가 보낸 신고: 신고된 번호와 사유, 그리고 신고자가 추가하기로 선택한 의견과 최근 메시지.",
     "open": "미처리",
     "resolved": "처리됨",
     "all": "전체",
@@ -302,6 +303,7 @@
       "scam": "사기",
       "impersonation": "사칭",
       "abuse": "악용",
+      "illegal": "불법 콘텐츠",
       "other": "기타"
     },
     "statuses": {
@@ -309,6 +311,21 @@
       "dismissed": "기각됨",
       "banned": "정지됨",
       "resolved": "처리됨"
+    },
+    "details": "상세 정보",
+    "detailTitle": "신고",
+    "comment": "신고자의 의견",
+    "timesReported": "이 사용자가 신고한 횟수",
+    "conversation": "대화",
+    "unverified": "이 메시지는 신고자가 제공한 것입니다. 서버는 이를 검증할 수 없습니다.",
+    "noMessages": "신고자가 메시지를 보내지 않기로 선택했습니다.",
+    "detailsExpired": "오래된 신고의 의견과 메시지는 삭제됩니다. 이 신고에 첨부된 것이 있었더라도 더 이상 남아 있지 않습니다.",
+    "kinds": {
+      "image": "이미지",
+      "video": "동영상",
+      "audio": "오디오",
+      "file": "파일",
+      "other": "기타"
     }
   },
   "names": {
@@ -363,7 +380,14 @@
     "publish": "서명 후 보내기",
     "published": "공지를 보냈습니다",
     "official": "공식 계정",
-    "officialEmpty": "공식으로 지정된 계정이 없습니다. 계정을 열고 “공식 계정으로 지정”을 선택하세요."
+    "officialEmpty": "공식으로 지정된 계정이 없습니다. 계정을 열고 “공식 계정으로 지정”을 선택하세요.",
+    "addVideo": "동영상 추가",
+    "videoHint": "MP4, 최대 {{max}}. 사람들은 앱에서 동영상을 보며, 재생을 누르면 다운로드됩니다.",
+    "removeVideo": "동영상 제거",
+    "videoType": "MP4 동영상만 첨부할 수 있습니다.",
+    "videoTooLarge": "동영상 크기는 {{size}}입니다. 서버는 최대 {{max}}까지 받습니다.",
+    "sendingVideo": "동영상 전송 중: {{sent}} / {{size}}",
+    "video": "동영상"
   },
   "acc": {
     "subtitle": "모든 계정, 최신순. 번호, 사용자 이름 또는 ID 앞부분으로 검색하세요.",
@@ -844,6 +868,10 @@
     "created": "생성일",
     "lastJoin": "최근 참여",
     "lastMessage": "최근 메시지",
+    "lastMessageAlone": "그룹에 혼자",
+    "lastMessageAloneHint": "멤버가 한 명이면 앱이 서버로 아무것도 보내지 않으므로 기록할 메시지가 없습니다. 아무도 참여하지 않은 통화 링크도 똑같이 보입니다.",
+    "lastMessageNone": "기록 없음",
+    "lastMessageNoneHint": "서버가 기록을 시작한 이후 메시지가 없습니다. 그 전에 마지막으로 글을 쓴 그룹도 이렇게 표시됩니다.",
     "adminsCount": "관리자 {{n}}명",
     "total": "그룹 {{n}}개",
     "nameHidden": "이름은 암호화되어 있습니다. 그룹 ID의 앞부분입니다",

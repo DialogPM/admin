@@ -2,7 +2,7 @@
 // key never reaches the webview); in a plain browser or with VITE_MOCK=1 an in-memory mock
 // with realistic data is used instead (lazy-loaded, not part of the Tauri bundle's main chunk).
 
-import type { AdminStatus, RawResponse, Statement, UpdateStatus } from "./types";
+import type { AdminStatus, NoticeMedia, NoticeStatement, RawResponse, Statement, UpdateStatus } from "./types";
 
 export const IS_TAURI =
   typeof window !== "undefined" &&
@@ -34,7 +34,9 @@ export interface Backend {
   /** Signs "this account is official" with the admin key (the apps verify it). */
   signBadge(accountId: string, identityKey: string, label: string): Promise<Statement>;
   /** Signs a notice for one account (its id) or for everyone ("*"). */
-  signNotice(target: string, title: string, body: string): Promise<Statement>;
+  signNotice(target: string, title: string, body: string, media: NoticeMedia | null): Promise<NoticeStatement>;
+  /** Hands the video of a notice over in pieces and sends it (use `uploadNoticeVideo`). */
+  sendMedia(file: Blob, progress: (sent: number) => void): Promise<RawResponse>;
   /** What the last look for a newer version of this app found. */
   updateStatus(): Promise<UpdateStatus>;
   /** Looks for a newer version now. */
@@ -46,6 +48,20 @@ export interface Backend {
 async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
   const core = await import("@tauri-apps/api/core");
   return core.invoke<T>(cmd, args);
+}
+
+/** How much of a picked file is read at a time: it may be hundreds of megabytes. */
+const PIECE = 2 * 1024 * 1024;
+
+async function sendMedia(file: Blob, progress: (sent: number) => void): Promise<RawResponse> {
+  const core = await import("@tauri-apps/api/core");
+  await core.invoke("admin_media_begin");
+  for (let at = 0; at < file.size; at += PIECE) {
+    await core.invoke("admin_media_piece", new Uint8Array(await file.slice(at, at + PIECE).arrayBuffer()));
+  }
+  const channel = new core.Channel<number>();
+  channel.onmessage = progress;
+  return core.invoke<RawResponse>("admin_media_send", { progress: channel });
 }
 
 const tauriBackend: Backend = {
@@ -63,7 +79,8 @@ const tauriBackend: Backend = {
   touchIdUnlock: (reason) => invoke("admin_touch_id_unlock", { reason }),
   request: (method, path, body) => invoke("admin_request", { method, path, body: body ?? null }),
   signBadge: (accountId, identityKey, label) => invoke("admin_sign_badge", { accountId, identityKey, label }),
-  signNotice: (target, title, body) => invoke("admin_sign_notice", { target, title, body }),
+  signNotice: (target, title, body, media) => invoke("admin_sign_notice", { target, title, body, media }),
+  sendMedia,
   updateStatus: () => invoke("update_status"),
   updateCheck: () => invoke("update_check"),
   updateInstall: () => invoke("update_install"),
@@ -133,6 +150,18 @@ export async function adminCall<T>(method: Method, path: string, body?: unknown)
   }
   if (r.status >= 200 && r.status < 300) return r.json as T;
   throw errorFromResponse(path, r);
+}
+
+/** Uploads the video of a notice about to be published. */
+export async function uploadNoticeVideo(file: Blob, progress: (sent: number) => void): Promise<NoticeMedia> {
+  let r: RawResponse;
+  try {
+    r = await backend.sendMedia(file, progress);
+  } catch (e) {
+    throw toAdminError(e);
+  }
+  if (r.status === 200) return r.json as NoticeMedia;
+  throw errorFromResponse("/v1/admin/notices/media", r);
 }
 
 export const adminGet = <T>(path: string) => adminCall<T>("GET", path);

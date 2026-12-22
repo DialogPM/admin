@@ -137,7 +137,8 @@
     "face_id_changed": "Face ID on this device changed, so it was turned off. Enter the password."
   },
   "privacy": {
-    "notice": "The server holds no message content, social graph or IP addresses; this panel shows only operational data."
+    "notice": "The server holds no message content, social graph or IP addresses; this panel shows only operational data.",
+    "noticeReports": "The server holds no message content, except the messages users chose to send with a report, and no social graph or IP addresses."
   },
   "dash": {
     "autoRefresh": "refreshes every 30 s",
@@ -273,7 +274,7 @@
     "deletedHead": "{{n}}, of which {{auto}} for inactivity"
   },
   "mod": {
-    "subtitle": "Reports sent by users (only the reported number and the envelopes they chose to forward).",
+    "subtitle": "Reports sent by users: the reported number, the reason and, if they chose to add them, a comment and the last messages.",
     "open": "Open",
     "resolved": "Resolved",
     "all": "All",
@@ -302,6 +303,7 @@
       "scam": "Scam",
       "impersonation": "Impersonation",
       "abuse": "Abuse",
+      "illegal": "Illegal content",
       "other": "Other"
     },
     "statuses": {
@@ -309,6 +311,21 @@
       "dismissed": "Dismissed",
       "banned": "Banned",
       "resolved": "Resolved"
+    },
+    "details": "Details",
+    "detailTitle": "Report",
+    "comment": "Reporter's comment",
+    "timesReported": "Times reported by this user",
+    "conversation": "Conversation",
+    "unverified": "These messages were supplied by the reporter. The server cannot verify them.",
+    "noMessages": "The reporter chose not to send any messages.",
+    "detailsExpired": "The comment and messages of old reports are deleted, so any sent with this one are gone.",
+    "kinds": {
+      "image": "Image",
+      "video": "Video",
+      "audio": "Audio",
+      "file": "File",
+      "other": "Other"
     }
   },
   "names": {
@@ -365,7 +382,14 @@
     "publish": "Sign and send",
     "published": "The notice was sent",
     "official": "Official accounts",
-    "officialEmpty": "No account is marked as official. Open an account and choose “Mark as official”."
+    "officialEmpty": "No account is marked as official. Open an account and choose “Mark as official”.",
+    "addVideo": "Add video",
+    "videoHint": "MP4, up to {{max}}. People see it in the app: it is downloaded when they press play.",
+    "removeVideo": "Remove video",
+    "videoType": "Only MP4 videos can be attached.",
+    "videoTooLarge": "The video is {{size}}. The server accepts up to {{max}}.",
+    "sendingVideo": "Sending the video: {{sent}} of {{size}}",
+    "video": "Video"
   },
   "acc": {
     "subtitle": "All accounts, newest first. Search by number, username or the start of the ID.",
@@ -849,6 +873,10 @@
     "created": "Created",
     "lastJoin": "Last join",
     "lastMessage": "Last message",
+    "lastMessageAlone": "alone in the group",
+    "lastMessageAloneHint": "With one member the app sends nothing to the server, so there is no message to record. A call link nobody joined looks the same.",
+    "lastMessageNone": "none recorded",
+    "lastMessageNoneHint": "No message since the server began recording this. Groups that last wrote before that also show here.",
     "adminsCount": "{{n}} admins",
     "total": "{{n}} groups",
     "nameHidden": "The name is encrypted; this is the start of the group's ID",

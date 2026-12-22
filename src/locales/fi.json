@@ -137,7 +137,8 @@
     "face_id_changed": "Tämän laitteen Face ID on muuttunut, joten se poistettiin käytöstä. Anna salasana."
   },
   "privacy": {
-    "notice": "Palvelin ei säilytä viestien sisältöä, sosiaalista verkostoa eikä IP-osoitteita; tämä paneeli näyttää vain käyttötietoja."
+    "notice": "Palvelin ei säilytä viestien sisältöä, sosiaalista verkostoa eikä IP-osoitteita; tämä paneeli näyttää vain käyttötietoja.",
+    "noticeReports": "Palvelin ei säilytä viestien sisältöä, paitsi viestit, jotka käyttäjät ovat halunneet lähettää ilmoituksen mukana, eikä sosiaalista verkostoa tai IP-osoitteita."
   },
   "dash": {
     "autoRefresh": "päivittyy 30 s välein",
@@ -273,7 +274,7 @@
     "deletedHead": "{{n}}, joista {{auto}} käyttämättömyyden vuoksi"
   },
   "mod": {
-    "subtitle": "Käyttäjien lähettämät ilmoitukset (vain ilmoitettu numero ja kirjekuoret, jotka he halusivat välittää).",
+    "subtitle": "Käyttäjien lähettämät ilmoitukset: ilmoitettu numero, syy ja, jos he halusivat lisätä ne, kommentti ja viimeisimmät viestit.",
     "open": "Avoimet",
     "resolved": "Käsitellyt",
     "all": "Kaikki",
@@ -302,6 +303,7 @@
       "scam": "Huijaus",
       "impersonation": "Toisena esiintyminen",
       "abuse": "Väärinkäyttö",
+      "illegal": "Laiton sisältö",
       "other": "Muu"
     },
     "statuses": {
@@ -309,6 +311,21 @@
       "dismissed": "Hylätty",
       "banned": "Estetty",
       "resolved": "Käsitelty"
+    },
+    "details": "Tiedot",
+    "detailTitle": "Ilmoitus",
+    "comment": "Ilmoittajan kommentti",
+    "timesReported": "Tämän käyttäjän ilmoituskerrat",
+    "conversation": "Keskustelu",
+    "unverified": "Nämä viestit ovat ilmoittajan toimittamia. Palvelin ei voi tarkistaa niitä.",
+    "noMessages": "Ilmoittaja päätti olla lähettämättä viestejä.",
+    "detailsExpired": "Vanhojen ilmoitusten kommentit ja viestit poistetaan; jos tämän mukana oli sellaisia, niitä ei enää ole.",
+    "kinds": {
+      "image": "Kuva",
+      "video": "Video",
+      "audio": "Ääni",
+      "file": "Tiedosto",
+      "other": "Muu"
     }
   },
   "names": {
@@ -365,7 +382,14 @@
     "publish": "Allekirjoita ja lähetä",
     "published": "Tiedote lähetettiin",
     "official": "Viralliset tilit",
-    "officialEmpty": "Yhtään tiliä ei ole merkitty viralliseksi. Avaa tili ja valitse ”Merkitse viralliseksi”."
+    "officialEmpty": "Yhtään tiliä ei ole merkitty viralliseksi. Avaa tili ja valitse ”Merkitse viralliseksi”.",
+    "addVideo": "Lisää video",
+    "videoHint": "MP4, enintään {{max}}. Ihmiset näkevät sen sovelluksessa: se ladataan, kun he painavat toistoa.",
+    "removeVideo": "Poista video",
+    "videoType": "Vain MP4-videoita voi liittää.",
+    "videoTooLarge": "Videon koko on {{size}}. Palvelin hyväksyy enintään {{max}}.",
+    "sendingVideo": "Lähetetään videota: {{sent}} / {{size}}",
+    "video": "Video"
   },
   "acc": {
     "subtitle": "Kaikki tilit, uusimmat ensin. Hae numerolla, käyttäjänimellä tai tunnuksen alulla.",
@@ -849,6 +873,10 @@
     "created": "Luotu",
     "lastJoin": "Viimeisin liittyminen",
     "lastMessage": "Viimeisin viesti",
+    "lastMessageAlone": "yksin ryhmässä",
+    "lastMessageAloneHint": "Kun jäseniä on yksi, sovellus ei lähetä palvelimelle mitään, joten tallennettavaa viestiä ei ole. Puhelulinkki, johon kukaan ei liittynyt, näyttää samalta.",
+    "lastMessageNone": "ei tallennettuja",
+    "lastMessageNoneHint": "Ei viestejä sen jälkeen, kun palvelin alkoi tallentaa tätä. Myös ryhmät, jotka kirjoittivat viimeksi sitä ennen, näkyvät näin.",
     "adminsCount": "{{n}} ylläpitäjää",
     "total": "{{n}} ryhmää",
     "nameHidden": "Nimi on salattu; tämä on ryhmän tunnuksen alku",

@@ -1759,3 +1759,60 @@ button.kpi:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ------------------------------------------------------- report details */
+
+.report-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.transcript {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.transcript > li {
+  background: var(--sunk);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+  margin-inline-end: 32px;
+}
+.transcript > li[data-from="reporter"] {
+  margin-inline: 32px 0;
+}
+.transcript-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 10px;
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* The video picked for a notice, before it is sent. */
+.notice-video {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+
+.notice-video video {
+  width: 220px;
+  max-width: 100%;
+  max-height: 260px;
+  border-radius: 10px;
+  background: #15181d;
+}
+
+.notice-video-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
