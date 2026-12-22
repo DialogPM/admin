@@ -14,10 +14,25 @@ import { fmtBytes, fmtDateTime, fmtNum, fmtRelative, shortId } from "../lib/form
 import { useAdminQuery } from "../lib/hooks";
 import { videoProblem } from "../lib/noticeVideo";
 import { useSession } from "../lib/session";
-import type { AccountSummary, Badges, Notices as NoticesT } from "../lib/types";
+import type { AccountSummary, Badges, Notice, Notices as NoticesT } from "../lib/types";
 
 const PAGE = 20;
 const isoOf = (ms: number) => new Date(ms).toISOString();
+
+/** How many accounts got the notice and read it; nothing on a server that does not count. */
+function Seen({ notice: n }: { notice: Notice }) {
+  const { t } = useTranslation();
+  if (n.received === undefined || n.read === undefined || n.audience === undefined) return null;
+  const text =
+    n.target === "*"
+      ? t("notices.seenCounts", { received: fmtNum(n.received), audience: fmtNum(n.audience), read: fmtNum(n.read) })
+      : t(n.read ? "notices.seenRead" : n.received ? "notices.seenReceived" : "notices.seenNone");
+  return (
+    <Text size="xs" c="dimmed" mt={6}>
+      {text}
+    </Text>
+  );
+}
 
 export function Notices() {
   const { t } = useTranslation();
@@ -235,6 +250,7 @@ export function Notices() {
                         {t("notices.video")} · {fmtBytes(n.media.size)}
                       </span>
                     )}
+                    <Seen notice={n} />
                   </Table.Td>
                   <Table.Td ta="end">
                     <Tooltip label={t("notices.delete")}>

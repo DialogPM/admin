@@ -387,7 +387,11 @@
     "videoType": "Hanya video MP4 yang dapat dilampirkan.",
     "videoTooLarge": "Ukuran video {{size}}. Server menerima maksimal {{max}}.",
     "sendingVideo": "Mengirim video: {{sent}} dari {{size}}",
-    "video": "Video"
+    "video": "Video",
+    "seenCounts": "Diterima: {{received}} dari {{audience}} · Dibaca: {{read}}",
+    "seenNone": "Belum diterima",
+    "seenReceived": "Diterima, belum dibaca",
+    "seenRead": "Dibaca"
   },
   "acc": {
     "subtitle": "Semua akun, terbaru lebih dulu. Cari menurut nomor, nama pengguna, atau awal ID.",

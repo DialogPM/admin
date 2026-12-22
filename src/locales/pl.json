@@ -393,7 +393,11 @@
     "videoType": "Można dołączyć tylko wideo MP4.",
     "videoTooLarge": "Wideo ma {{size}}. Serwer przyjmuje maksymalnie {{max}}.",
     "sendingVideo": "Wysyłanie wideo: {{sent}} z {{size}}",
-    "video": "Wideo"
+    "video": "Wideo",
+    "seenCounts": "Odebrane: {{received}} z {{audience}} · Przeczytane: {{read}}",
+    "seenNone": "Jeszcze nie odebrano",
+    "seenReceived": "Odebrano, jeszcze nie przeczytano",
+    "seenRead": "Przeczytano"
   },
   "acc": {
     "subtitle": "Wszystkie konta, od najnowszych. Szukaj po numerze, nazwie użytkownika lub początku ID.",

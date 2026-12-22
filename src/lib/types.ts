@@ -376,6 +376,11 @@ export interface Notice {
   created_at: number;
   /** Its video; null (or absent on an older server) without one. */
   media?: NoticeMedia | null;
+  /** How many accounts got it and how many read it, of how many it is for (1 or every account
+   * there is now). Absent on an older server. */
+  received?: number;
+  read?: number;
+  audience?: number;
 }
 
 /** A file on the server, as the operator's signature names it. */

@@ -391,7 +391,11 @@
     "videoType": "Se pot atașa doar videouri MP4.",
     "videoTooLarge": "Videoul are {{size}}. Serverul acceptă cel mult {{max}}.",
     "sendingVideo": "Se trimite videoul: {{sent}} din {{size}}",
-    "video": "Video"
+    "video": "Video",
+    "seenCounts": "Primită: {{received}} din {{audience}} · Citită: {{read}}",
+    "seenNone": "Încă neprimită",
+    "seenReceived": "Primită, încă necitită",
+    "seenRead": "Citită"
   },
   "acc": {
     "subtitle": "Toate conturile, cele mai noi primele. Caută după număr, nume de utilizator sau început de ID.",

@@ -585,8 +585,11 @@ const notices: Notice[] = [
     body: "Un scurt video despre răspunsul automat, nou în această versiune.",
     created_at: Date.now() - 5 * 3_600_000,
     media: { sha256: "5b".repeat(32), size: 48_600_000, mime: "video/mp4" },
+    received: 41,
+    read: 24,
+    audience: accounts.length,
   },
-  { id: 1, target: "*", number: null, title: "Mentenanță programată", body: "Diseară, între 23:00 și 23:30, serverul va fi repornit.\nMesajele trimise în acest interval ajung după repornire.", created_at: Date.now() - 2 * 86_400_000 },
+  { id: 1, target: "*", number: null, title: "Mentenanță programată", body: "Diseară, între 23:00 și 23:30, serverul va fi repornit.\nMesajele trimise în acest interval ajung după repornire.", created_at: Date.now() - 2 * 86_400_000, received: 46, read: 31, audience: accounts.length },
 ];
 
 const blockedNames: { pattern: string; created_at: number }[] = [
@@ -836,7 +839,7 @@ function route(method: Method, path: string, body: unknown): RawResponse {
     const target = String(b.target ?? "");
     const a = accounts.find((x) => x.id === target);
     if (target !== "*" && !a) return err(404, "not_found", "unknown account");
-    const n = { id: (notices[0]?.id ?? 0) + 1, target, number: a?.number ?? null, title: String(b.title), body: String(b.body), created_at: Number(b.created_at), media: (b.media as Notice["media"]) ?? null };
+    const n = { id: (notices[0]?.id ?? 0) + 1, target, number: a?.number ?? null, title: String(b.title), body: String(b.body), created_at: Number(b.created_at), media: (b.media as Notice["media"]) ?? null, received: 0, read: 0, audience: a ? 1 : accounts.length };
     notices.unshift(n);
     return ok({ id: n.id });
   }

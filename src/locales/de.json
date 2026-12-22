@@ -389,7 +389,11 @@
     "videoType": "Es können nur MP4-Videos angehängt werden.",
     "videoTooLarge": "Das Video ist {{size}} groß. Der Server nimmt höchstens {{max}} an.",
     "sendingVideo": "Video wird gesendet: {{sent}} von {{size}}",
-    "video": "Video"
+    "video": "Video",
+    "seenCounts": "Empfangen: {{received}} von {{audience}} · Gelesen: {{read}}",
+    "seenNone": "Noch nicht empfangen",
+    "seenReceived": "Empfangen, noch nicht gelesen",
+    "seenRead": "Gelesen"
   },
   "acc": {
     "subtitle": "Alle Konten, neueste zuerst. Suche nach Nummer, Benutzername oder Anfang der ID.",

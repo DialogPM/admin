@@ -389,7 +389,11 @@
     "videoType": "Yalnızca MP4 videolar eklenebilir.",
     "videoTooLarge": "Videonun boyutu {{size}}. Sunucu en fazla {{max}} kabul ediyor.",
     "sendingVideo": "Video gönderiliyor: {{sent}} / {{size}}",
-    "video": "Video"
+    "video": "Video",
+    "seenCounts": "Alındı: {{received}} / {{audience}} · Okundu: {{read}}",
+    "seenNone": "Henüz alınmadı",
+    "seenReceived": "Alındı, henüz okunmadı",
+    "seenRead": "Okundu"
   },
   "acc": {
     "subtitle": "Tüm hesaplar, en yeniler önce. Numaraya, kullanıcı adına veya kimliğin başına göre arayın.",

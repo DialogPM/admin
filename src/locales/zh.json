@@ -387,7 +387,11 @@
     "videoType": "只能附加 MP4 视频。",
     "videoTooLarge": "视频大小为 {{size}}。服务器最多接受 {{max}}。",
     "sendingVideo": "正在发送视频：{{sent}} / {{size}}",
-    "video": "视频"
+    "video": "视频",
+    "seenCounts": "已收到：{{received}}/{{audience}} · 已读：{{read}}",
+    "seenNone": "尚未收到",
+    "seenReceived": "已收到，未读",
+    "seenRead": "已读"
   },
   "acc": {
     "subtitle": "所有账户，最新的在前。可按号码、用户名或 ID 开头搜索。",

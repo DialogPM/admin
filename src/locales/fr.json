@@ -389,7 +389,11 @@
     "videoType": "Seules les vidéos MP4 peuvent être jointes.",
     "videoTooLarge": "La vidéo fait {{size}}. Le serveur accepte au maximum {{max}}.",
     "sendingVideo": "Envoi de la vidéo : {{sent}} sur {{size}}",
-    "video": "Vidéo"
+    "video": "Vidéo",
+    "seenCounts": "Reçu : {{received}} sur {{audience}} · Lu : {{read}}",
+    "seenNone": "Pas encore reçu",
+    "seenReceived": "Reçu, pas encore lu",
+    "seenRead": "Lu"
   },
   "acc": {
     "subtitle": "Tous les comptes, les plus récents d'abord. Recherchez par numéro, nom d'utilisateur ou début de l'identifiant.",

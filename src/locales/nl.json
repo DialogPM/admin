@@ -389,7 +389,11 @@
     "videoType": "Alleen MP4-video’s kunnen worden toegevoegd.",
     "videoTooLarge": "De video is {{size}}. De server accepteert maximaal {{max}}.",
     "sendingVideo": "Video verzenden: {{sent}} van {{size}}",
-    "video": "Video"
+    "video": "Video",
+    "seenCounts": "Ontvangen: {{received}} van {{audience}} · Gelezen: {{read}}",
+    "seenNone": "Nog niet ontvangen",
+    "seenReceived": "Ontvangen, nog niet gelezen",
+    "seenRead": "Gelezen"
   },
   "acc": {
     "subtitle": "Alle accounts, nieuwste eerst. Zoek op nummer, gebruikersnaam of het begin van de ID.",

@@ -389,7 +389,11 @@
     "videoType": "Vain MP4-videoita voi liittää.",
     "videoTooLarge": "Videon koko on {{size}}. Palvelin hyväksyy enintään {{max}}.",
     "sendingVideo": "Lähetetään videota: {{sent}} / {{size}}",
-    "video": "Video"
+    "video": "Video",
+    "seenCounts": "Vastaanotettu: {{received}}/{{audience}} · Luettu: {{read}}",
+    "seenNone": "Ei vielä vastaanotettu",
+    "seenReceived": "Vastaanotettu, ei vielä luettu",
+    "seenRead": "Luettu"
   },
   "acc": {
     "subtitle": "Kaikki tilit, uusimmat ensin. Hae numerolla, käyttäjänimellä tai tunnuksen alulla.",

@@ -387,7 +387,11 @@
     "videoType": "Chỉ có thể đính kèm video MP4.",
     "videoTooLarge": "Video có dung lượng {{size}}. Máy chủ nhận tối đa {{max}}.",
     "sendingVideo": "Đang gửi video: {{sent}} / {{size}}",
-    "video": "Video"
+    "video": "Video",
+    "seenCounts": "Đã nhận: {{received}}/{{audience}} · Đã đọc: {{read}}",
+    "seenNone": "Chưa nhận",
+    "seenReceived": "Đã nhận, chưa đọc",
+    "seenRead": "Đã đọc"
   },
   "acc": {
     "subtitle": "Tất cả tài khoản, mới nhất trước. Tìm theo số, tên người dùng hoặc phần đầu của ID.",

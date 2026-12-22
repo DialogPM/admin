@@ -387,7 +387,11 @@
     "videoType": "MP4 동영상만 첨부할 수 있습니다.",
     "videoTooLarge": "동영상 크기는 {{size}}입니다. 서버는 최대 {{max}}까지 받습니다.",
     "sendingVideo": "동영상 전송 중: {{sent}} / {{size}}",
-    "video": "동영상"
+    "video": "동영상",
+    "seenCounts": "받음: {{received}}/{{audience}} · 읽음: {{read}}",
+    "seenNone": "아직 받지 않음",
+    "seenReceived": "받음, 아직 읽지 않음",
+    "seenRead": "읽음"
   },
   "acc": {
     "subtitle": "모든 계정, 최신순. 번호, 사용자 이름 또는 ID 앞부분으로 검색하세요.",

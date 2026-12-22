@@ -677,8 +677,12 @@ signature is the same with and without a video, so apps that know nothing of vid
 text. Connected apps are told at once (event `operator_notice`); the others fetch it when they
 connect. No push notification is sent.
 
-**GET /v1/admin/notices?limit=50&offset=0** → `{"total", "media_max_bytes", "items":[{"id","target","number","title","body","created_at","media"}]}`, newest first.
+**GET /v1/admin/notices?limit=50&offset=0** → `{"total", "media_max_bytes", "items":[{"id","target","number","title","body","created_at","media","received","read","audience"}]}`, newest first.
 `media`: `{"sha256","size","mime"}` or `null`. `media_max_bytes`: the largest video the server takes.
+`received`: how many accounts fetched the notice; `read`: how many opened it (an account counts once,
+whatever its devices; apps from before this feature only count as received); `audience`: 1 for a
+notice to one account, otherwise the number of accounts on the server now. Totals only: the API
+does not say which accounts.
 
 **POST /v1/admin/notices/{id}/delete** → **204**. The server stops handing the notice out;
 apps that already have it keep it (and its video, if they downloaded it). The video is deleted
@@ -984,6 +988,7 @@ Migration `0018_blocked_usernames.sql` adds `blocked_usernames`.
 Migration `0019_activity_stats.sql` adds `accounts.stats_day`.
 Migration `0020_operator_statements.sql` adds `operator_badges` and `operator_notices`.
 Migration `0035_report_details.sql` adds `spam_reports.comment/messages`.
+Migration `0037_operator_notice_seen.sql` adds `operator_notice_seen`.
 
 ## Testing
 

@@ -387,7 +387,11 @@
     "videoType": "添付できるのは MP4 動画だけです。",
     "videoTooLarge": "動画のサイズは {{size}} です。サーバーが受け付けるのは {{max}} までです。",
     "sendingVideo": "動画を送信中: {{sent}} / {{size}}",
-    "video": "動画"
+    "video": "動画",
+    "seenCounts": "受信：{{received}}/{{audience}} · 既読：{{read}}",
+    "seenNone": "未受信",
+    "seenReceived": "受信済み・未読",
+    "seenRead": "既読"
   },
   "acc": {
     "subtitle": "すべてのアカウント（新しい順）。番号、ユーザー名、または ID の先頭で検索できます。",
