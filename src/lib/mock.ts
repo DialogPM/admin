@@ -183,6 +183,7 @@ const settings: ServerSettings = {
   max_devices: { value: 5, source: "env" },
   attachment_max_bytes: { value: 100 * 1024 * 1024, source: "env" },
   inactive_device_days: { value: 90, source: "default" },
+  login_replaces_idle_device_hours: { value: 24, source: "env" },
   message_ttl_days: { value: 30, source: "env" },
   client_latest_desktop: { value: "0.1.2", source: "override" },
   client_min_desktop: { value: "", source: "env" },
@@ -898,6 +899,7 @@ function route(method: Method, path: string, body: unknown): RawResponse {
       max_devices: [1, 20],
       attachment_max_bytes: [1024 * 1024, 2 * 1024 ** 3],
       inactive_device_days: [7, 365],
+      login_replaces_idle_device_hours: [0, 8760],
       message_ttl_days: [1, 365],
     };
     for (const [k, v] of Object.entries(b)) {

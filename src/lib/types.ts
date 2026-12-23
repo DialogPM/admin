@@ -229,6 +229,8 @@ export interface ServerSettings {
   max_devices: SettingValue<number>;
   attachment_max_bytes: SettingValue<number>;
   inactive_device_days: SettingValue<number>;
+  /** Servers before it omit it: a login at the device limit is refused there. */
+  login_replaces_idle_device_hours?: SettingValue<number>;
   /** Servers before it was a runtime setting omit it. */
   message_ttl_days?: SettingValue<number>;
   pow_adaptive?: SettingValue<boolean>;
@@ -262,6 +264,7 @@ export type SettingsPatch = Partial<{
   max_devices: number;
   attachment_max_bytes: number;
   inactive_device_days: number;
+  login_replaces_idle_device_hours: number;
   message_ttl_days: number;
   pow_adaptive: boolean;
   pow_adaptive_threshold: number;

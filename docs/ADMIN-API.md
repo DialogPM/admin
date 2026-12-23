@@ -760,6 +760,7 @@ free, and the people who had started it are told (204).
   "max_devices":          {"value": 6, "source": "env"},
   "attachment_max_bytes": {"value": 104857600, "source": "env"},
   "inactive_device_days": {"value": 30, "source": "env"},
+  "login_replaces_idle_device_hours": {"value": 24, "source": "env"},
   "calls_relay_strangers": {"value": false, "source": "env"},
   "calls_large_enabled":  {"value": false, "source": "env"},
   "default_call_show_caller":    {"value": true, "source": "env"},
@@ -780,6 +781,7 @@ removes an override (back to the env value). Validation (400 on any error, nothi
 | `max_devices` | integer | 1..20 |
 | `attachment_max_bytes` | integer | 1048576..2147483648 (1 MiB..2 GiB) |
 | `inactive_device_days` | integer | 7..365 |
+| `login_replaces_idle_device_hours` | integer | 0..8760, default 24 (`CHATAPP_LOGIN_REPLACES_IDLE_DEVICE_HOURS`). A password login to an account at its device limit unlinks the device idle the longest and takes its place, if that device has no open connection and was not used for this many hours (docs/API.md, "Login"). 0 = never: the login answers `409 too_many_devices` |
 | `client_latest_desktop`, `client_latest_android`, `client_latest_ios` | string | `major.minor.patch` or `""`: apps older than this offer the update (`client_versions` of `/v1/info`) |
 | `client_min_desktop`, `client_min_android`, `client_min_ios` | string | `major.minor.patch` or `""`: apps older than this must update |
 | `calls_relay_strangers` | boolean | default `false`. When on, the apps send calls with people who are not the user's contacts through the TURN relay only: a stranger does not learn the user's IP address, at the cost of the relay's bandwidth (`calls_relay_strangers` of `/v1/info`; apps pick it up the next time they connect) |

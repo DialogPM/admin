@@ -19,6 +19,7 @@ interface Form {
   max_devices: number | string;
   attachment_max_mb: number | string;
   inactive_device_days: number | string;
+  login_replaces_idle_device_hours: number | string;
   message_ttl_days: number | string;
   pow_adaptive: boolean;
   pow_adaptive_threshold: number | string;
@@ -74,6 +75,7 @@ const RANGES = {
   max_devices: [1, 20],
   attachment_max_mb: [1, 2048],
   inactive_device_days: [7, 365],
+  login_replaces_idle_device_hours: [0, 8760],
   message_ttl_days: [1, 365],
   pow_adaptive_threshold: [10, 100000],
   pow_adaptive_max_bits: [0, 28],
@@ -88,6 +90,7 @@ function fromSettings(s: Settings): Form {
     max_devices: s.max_devices.value,
     attachment_max_mb: Math.round((s.attachment_max_bytes.value / MB) * 10) / 10,
     inactive_device_days: s.inactive_device_days.value,
+    login_replaces_idle_device_hours: s.login_replaces_idle_device_hours?.value ?? 24,
     message_ttl_days: s.message_ttl_days?.value ?? 30,
     // Servers before adaptive proof-of-work: the defaults of the current server.
     pow_adaptive: s.pow_adaptive?.value ?? true,
@@ -143,6 +146,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
   if (form.max_devices !== initial.max_devices) patch.max_devices = Number(form.max_devices);
   if (form.attachment_max_mb !== initial.attachment_max_mb) patch.attachment_max_bytes = Math.round(Number(form.attachment_max_mb) * MB);
   if (form.inactive_device_days !== initial.inactive_device_days) patch.inactive_device_days = Number(form.inactive_device_days);
+  if (form.login_replaces_idle_device_hours !== initial.login_replaces_idle_device_hours) patch.login_replaces_idle_device_hours = Number(form.login_replaces_idle_device_hours);
   if (form.message_ttl_days !== initial.message_ttl_days) patch.message_ttl_days = Number(form.message_ttl_days);
   if (form.pow_adaptive !== initial.pow_adaptive) patch.pow_adaptive = form.pow_adaptive;
   if (form.pow_adaptive_threshold !== initial.pow_adaptive_threshold) patch.pow_adaptive_threshold = Number(form.pow_adaptive_threshold);
@@ -159,6 +163,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
   const hasErrors = (Object.keys(RANGES) as NumKey[]).some((k) => invalid(form, k)) || VERSION_KEYS.some((k) => versionError(form, k) !== null);
   const versionsSupported = settings.client_latest_desktop !== undefined;
   // A server that does not know the setting would refuse the whole change: not shown there.
+  const loginReplacesSupported = settings.login_replaces_idle_device_hours !== undefined;
   const relayStrangersSupported = settings.calls_relay_strangers !== undefined;
   const largeCallsSupported = settings.calls_large_enabled !== undefined;
   const appDefaultsSupported = settings.default_call_show_caller !== undefined;
@@ -276,6 +281,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
           {num("max_devices", "max_devices")}
           {num("attachment_max_mb", "attachment_max_bytes", "MB", 1)}
           {num("inactive_device_days", "inactive_device_days", t("srv.daysSuffix"))}
+          {loginReplacesSupported && num("login_replaces_idle_device_hours", "login_replaces_idle_device_hours", t("srv.hoursSuffix"))}
           {num("message_ttl_days", "message_ttl_days", t("srv.daysSuffix"))}
           {relayStrangersSupported && (
             <Row label={t("srv.f.calls_relay_strangers")} hint={t("srv.h.calls_relay_strangers")} source={settings.calls_relay_strangers?.source ?? "default"}>
