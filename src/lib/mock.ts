@@ -22,6 +22,7 @@ import type {
   SecurityStats,
   ServerSettings,
   StatsDay, AdminBot, AdminGroup, AdminGroupMember } from "./types";
+import { RELAY_POLICIES } from "./types";
 
 const LS = "dialog-admin-mock";
 
@@ -46,6 +47,7 @@ function loadPersisted(): Persisted {
 
 let persisted = loadPersisted();
 let unlocked = false;
+let autoLockMinutes = 10;
 /** "Unlock with Touch ID" in the mock: on until the page reloads, and every fingerprint matches. */
 let touchId = false;
 
@@ -192,6 +194,7 @@ const settings: ServerSettings = {
   client_latest_ios: { value: "1.0.1", source: "override" },
   client_min_ios: { value: "", source: "env" },
   calls_relay_strangers: { value: false, source: "env" },
+  calls_relay_policy: { value: "user", source: "env" },
   calls_large_enabled: { value: false, source: "env" },
   default_call_show_caller: { value: true, source: "env" },
   default_call_system_history: { value: true, source: "env" },
@@ -289,6 +292,8 @@ function overview(): Overview {
       disk_total_bytes: 160 * 1024 ** 3,
       disk_available_bytes: 21 * 1024 ** 3,
       cpus: 4,
+      cpu_percent: 6.4,
+      process_cpu_percent: 0.3,
     },
     features: {
       registration_enabled: settings.registration_enabled.value,
@@ -912,6 +917,10 @@ function route(method: Method, path: string, body: unknown): RawResponse {
       ) {
         if (typeof v !== "boolean") return err(400, "bad_request", `${k} must be a boolean`);
         settings[k] = { value: v, source: "override" };
+      } else if (k === "calls_relay_policy") {
+        const policy = RELAY_POLICIES.find((x) => x === v);
+        if (!policy) return err(400, "bad_request", `${k} must be "user", "direct" or "relay"`);
+        settings[k] = { value: policy, source: "override" };
       } else if (k in ranges) {
         const [lo, hi] = ranges[k];
         if (typeof v !== "number" || v < lo || v > hi) return err(400, "bad_request", `${k} out of range`);
@@ -947,6 +956,8 @@ export const mockBackend: Backend = {
       other_server_url: persisted.otherUrl ?? (persisted.serverUrl !== OFFICIAL_SERVER ? persisted.serverUrl : ""),
       touch_id_available: true,
       touch_id_enabled: touchId && !!persisted.publicKey,
+      auto_lock_minutes: autoLockMinutes,
+      auto_lock_choices: [5, 10, 30, 60, 240],
     };
   },
   async createKey(password) {
@@ -967,6 +978,13 @@ export const mockBackend: Backend = {
   },
   async lock() {
     unlocked = false;
+  },
+  async activity() {},
+  async setAutoLock(minutes) {
+    autoLockMinutes = minutes;
+  },
+  async onLocked() {
+    return () => undefined;
   },
   async changePassword(oldPassword, newPassword) {
     await delay(900);

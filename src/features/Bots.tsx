@@ -29,7 +29,7 @@ export function Bots() {
 
   const act = async (bot: AdminBot, action: "disable" | "enable" | "delete") => {
     try {
-      await adminCall("POST", `/v1/admin/bots/${bot.id}/${action}`, {});
+      await adminCall("POST", `/v1/admin/bots/${encodeURIComponent(bot.id)}/${action}`, {});
       notifications.show({ color: "brand", message: t(`bots.done.${action}`, { name: `@${bot.username}` }) });
       bump();
     } catch (e) {

@@ -104,3 +104,9 @@ export function countryName(code: string, unknown: string): string {
   }
   return `${flag} ${name}`;
 }
+
+/** "10 minutes", "4 hours": in whole hours from one hour on. */
+export function fmtMinutes(minutes: number): string {
+  const hours = minutes >= 60 && minutes % 60 === 0;
+  return new Intl.NumberFormat(locale(), { style: "unit", unit: hours ? "hour" : "minute", unitDisplay: "long" }).format(hours ? minutes / 60 : minutes);
+}

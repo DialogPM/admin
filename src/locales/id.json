@@ -184,6 +184,8 @@
     "system": "Sistem",
     "cpu": "Beban CPU",
     "loadDetail": "beban {{l}} · {{cpus}} CPU",
+    "cpuProcess": "Proses server",
+    "cpuProcessDetail": "bagian dari prosesor seluruh mesin",
     "ram": "Memori",
     "usedOf": "{{used}} terpakai dari {{total}}",
     "disk": "Disk",
@@ -513,6 +515,7 @@
       "client_latest_ios": "iPhone dan iPad: versi terbaru",
       "client_min_ios": "iPhone dan iPad: versi minimum",
       "calls_relay_strangers": "Teruskan panggilan dengan non-kontak lewat relai",
+      "calls_relay_policy": "Relai untuk panggilan",
       "calls_large_enabled": "Panggilan grup besar",
       "default_call_show_caller": "Tampilkan siapa yang menelepon",
       "default_call_system_history": "Panggilan di riwayat panggilan ponsel"
@@ -531,10 +534,21 @@
       "client_latest": "Aplikasi yang lebih lama dari versi ini menampilkan pesan \"pembaruan tersedia\" saat dimulai, yang dapat ditunda pengguna. Kosong: tidak ada pesan.",
       "client_min": "Aplikasi yang lebih lama dari versi ini harus diperbarui sebelum dapat dipakai. Atur ini hanya setelah versi baru tersedia di semua toko. Kosong: tidak ada keharusan.",
       "calls_relay_strangers": "Panggilan dengan orang yang tidak ada di kontak pengguna hanya melewati server relai (TURN), sehingga mereka tidak melihat alamat IP pengguna. Memakai bandwidth server relai. Aplikasi menerapkannya saat terhubung berikutnya.",
+      "calls_relay_policy": "Aplikasi menerapkannya saat terhubung berikutnya.",
       "calls_large_enabled": "Panggilan grup dengan banyak peserta melewati server media yang dipasang terpisah (server-sfu). Jika mati, panggilan grup bekerja seperti sebelumnya: setiap perangkat terhubung ke semua perangkat lain.",
       "calls_large_unconfigured": "Tidak ada server media yang dikonfigurasi di server ini (CHATAPP_SFU_URL), jadi ini tidak bisa dinyalakan.",
       "default_call_show_caller": "Layar panggilan dan notifikasi panggilan di ponsel menampilkan nama penelepon. Nonaktif: hanya nama aplikasi.",
       "default_call_system_history": "Panggilan muncul di riwayat panggilan ponsel sendiri, tempat panggilan bisa dibalas."
+    },
+    "relayPolicy": {
+      "user": "Pilihan pengguna",
+      "direct": "Langsung jika bisa",
+      "relay": "Selalu lewat relai"
+    },
+    "relayPolicyHint": {
+      "user": "pengaturan “hanya lewat relai” setiap pengguna dihormati.",
+      "direct": "pengaturan “hanya lewat relai” pengguna diabaikan. Panggilan tersambung langsung dan memakai relai hanya jika itu tidak bisa; peserta panggilan dapat mengetahui alamat IP satu sama lain.",
+      "relay": "setiap panggilan hanya melewati server relai (TURN), apa pun pilihan pengguna. Memakai bandwidth server relai."
     },
     "source": {
       "env": "env",
@@ -733,6 +747,8 @@
     "howAuthorize": "Bagaimana cara mengotorisasinya di server?",
     "changePassword": "Ubah kata sandi",
     "lockNow": "Kunci sekarang",
+    "autoLock": "Kunci otomatis setelah",
+    "autoLockHint": "Saat tidak ada yang menggunakan aplikasi selama ini. Aplikasi juga terkunci saat komputer tidur dan, di Mac, saat layar dikunci.",
     "resetKey": "Atur ulang kunci",
     "resetTitle": "Hapus kunci admin?",
     "resetBody": "Kunci terenkripsi dihapus dari komputer ini dan kunci baru akan dibuat saat aplikasi dimulai berikutnya.",

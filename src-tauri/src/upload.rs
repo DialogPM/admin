@@ -55,11 +55,12 @@ impl Staged {
     }
 
     /// Sends the file; `progress` is told the bytes sent so far.
-    pub async fn send(&self, http: &reqwest::Client, base: &str, key: &SigningKey, progress: impl Fn(u64) + Send + Sync + 'static) -> Result<reqwest::Response, String> {
+    pub async fn send(&self, http: &reqwest::Client, base: &str, key: &SigningKey, for_server: bool, progress: impl Fn(u64) + Send + Sync + 'static) -> Result<reqwest::Response, String> {
         let media = self.media();
         let url = url::Url::parse(&format!("{base}{MEDIA_PATH}{}", media.sha256)).map_err(|_| "invalid_path")?;
         // The server verifies the signature over the hash before it reads the file.
-        let h = signing::sign_hash(key, "PUT", url.path(), &media.sha256);
+        // (`for_server`: the server takes signatures that name it, signing.rs.)
+        let h = if for_server { signing::sign_hash_for(key, "PUT", &url, &media.sha256) } else { signing::sign_hash(key, "PUT", url.path(), &media.sha256) };
         let file = File::open(&self.path).map_err(|e| format!("io: {e}"))?;
         let body = futures_util::stream::try_unfold((file, 0u64), move |(mut file, sent)| {
             let mut buf = vec![0u8; PIECE];
@@ -73,8 +74,8 @@ impl Staged {
                 Ok::<_, std::io::Error>((n > 0).then_some((buf, (file, sent + n as u64))))
             }
         });
-        http.put(url)
-            .header("X-Admin-Key", h.key)
+        let put = if for_server { http.put(url).header(signing::VERSION_HEADER.0, signing::VERSION_HEADER.1) } else { http.put(url) };
+        put.header("X-Admin-Key", h.key)
             .header("X-Admin-Timestamp", h.timestamp)
             .header("X-Admin-Nonce", h.nonce)
             .header("X-Admin-Signature", h.signature)
@@ -130,7 +131,7 @@ mod tests {
         let seen = Arc::new(Mutex::new(Vec::new()));
         let seen2 = seen.clone();
         let key = SigningKey::from_bytes(&[5u8; 32]);
-        let r = tauri::async_runtime::block_on(staged.send(&reqwest::Client::new(), &base, &key, move |n| seen2.lock().unwrap().push(n))).unwrap();
+        let r = tauri::async_runtime::block_on(staged.send(&reqwest::Client::new(), &base, &key, false, move |n| seen2.lock().unwrap().push(n))).unwrap();
         assert_eq!(r.status(), 200);
         let (head, body) = server.join().unwrap();
         assert!(head.starts_with(&format!("put /v1/admin/notices/media/{} http/1.1", media.sha256)));

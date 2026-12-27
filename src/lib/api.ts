@@ -18,6 +18,12 @@ export interface Backend {
   createKey(password: string): Promise<string>;
   unlock(password: string): Promise<string>;
   lock(): Promise<void>;
+  /** Someone is using the window: the time to the automatic lock starts again. */
+  activity(): Promise<void>;
+  /** Minutes without use before the app locks itself (one of `auto_lock_choices`). */
+  setAutoLock(minutes: number): Promise<void>;
+  /** Calls `handler` when the app locked itself; resolves with what stops it. */
+  onLocked(handler: () => void): Promise<() => void>;
   changePassword(oldPassword: string, newPassword: string): Promise<void>;
   resetKey(): Promise<void>;
   setServer(url: string): Promise<string>;
@@ -42,7 +48,8 @@ export interface Backend {
   /** Looks for a newer version now. */
   updateCheck(): Promise<UpdateStatus>;
   /** Downloads, verifies and installs the update; the app then restarts. */
-  updateInstall(): Promise<void>;
+  /** `version`: the one shown; another one is not installed. */
+  updateInstall(version: string): Promise<void>;
 }
 
 async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
@@ -69,6 +76,9 @@ const tauriBackend: Backend = {
   createKey: (password) => invoke("admin_create_key", { password }),
   unlock: (password) => invoke("admin_unlock", { password }),
   lock: () => invoke("admin_lock"),
+  activity: () => invoke("admin_activity"),
+  setAutoLock: (minutes) => invoke("admin_set_auto_lock", { minutes }),
+  onLocked: async (handler) => (await import("@tauri-apps/api/event")).listen("admin_locked", handler),
   changePassword: (oldPassword, newPassword) => invoke("admin_change_password", { oldPassword, newPassword }),
   resetKey: () => invoke("admin_reset_key"),
   setServer: (url) => invoke("admin_set_server", { url }),
@@ -83,7 +93,7 @@ const tauriBackend: Backend = {
   sendMedia,
   updateStatus: () => invoke("update_status"),
   updateCheck: () => invoke("update_check"),
-  updateInstall: () => invoke("update_install"),
+  updateInstall: (version) => invoke("update_install", { version }),
 };
 
 let mock: Promise<Backend> | null = null;

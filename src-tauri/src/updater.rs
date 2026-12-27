@@ -53,7 +53,7 @@ mod mobile {
     }
 
     #[tauri::command]
-    pub async fn update_install() -> Result<(), String> {
+    pub async fn update_install(_version: String) -> Result<(), String> {
         Err("forbidden: this copy of the app does not update itself".into())
     }
 }
@@ -187,20 +187,22 @@ mod desktop {
     /// Downloads the update, verifies its signature, installs it and restarts. Called by the UI
     /// only after the admin agreed.
     #[tauri::command]
-    pub async fn update_install(app: AppHandle) -> Result<(), String> {
+    /// `version` is the one the window showed: when the endpoint has another one by now,
+    /// nothing is installed and that one is remembered, for the window to show.
+    pub async fn update_install(app: AppHandle, version: String) -> Result<(), String> {
         if !enabled() {
             return Err("forbidden: this copy of the app does not update itself".into());
         }
         if INSTALLING.swap(true, Ordering::SeqCst) {
             return Err("conflict: an update is already being installed".into());
         }
-        let result = install(&app).await;
+        let result = install(&app, &version).await;
         INSTALLING.store(false, Ordering::SeqCst);
         result?;
         app.restart()
     }
 
-    async fn install(app: &AppHandle) -> Result<(), String> {
+    async fn install(app: &AppHandle, version: &str) -> Result<(), String> {
         let update = app
             .updater()
             .map_err(|e| format!("internal: {e}"))?
@@ -208,6 +210,10 @@ mod desktop {
             .await
             .map_err(|e| format!("network: {e}"))?
             .ok_or_else(|| "not_found: no update available".to_string())?;
+        if update.version != version {
+            *AVAILABLE.lock().unwrap() = Some(UpdateAvailable { version: update.version.clone(), notes: update.body.clone() });
+            return Err(format!("update_changed: {} is available now, not {version}", update.version));
+        }
         update.download_and_install(|_, _| {}, || {}).await.map_err(|e| format!("internal: {e}"))
     }
 

@@ -184,6 +184,8 @@
     "system": "Sistema",
     "cpu": "Carico CPU",
     "loadDetail": "carico {{l}} · {{cpus}} CPU",
+    "cpuProcess": "Processo del server",
+    "cpuProcessDetail": "quota del processore dell'intera macchina",
     "ram": "Memoria",
     "usedOf": "{{used}} usati su {{total}}",
     "disk": "Disco",
@@ -517,6 +519,7 @@
       "client_latest_ios": "iPhone e iPad: ultima versione",
       "client_min_ios": "iPhone e iPad: versione minima",
       "calls_relay_strangers": "Inoltra le chiamate con i non contatti",
+      "calls_relay_policy": "Inoltro delle chiamate",
       "calls_large_enabled": "Chiamate di gruppo grandi",
       "default_call_show_caller": "Mostra chi chiama",
       "default_call_system_history": "Chiamate nella cronologia del telefono"
@@ -535,10 +538,21 @@
       "client_latest": "Le app più vecchie di questa mostrano all'avvio un messaggio \"aggiornamento disponibile\", che l'utente può rimandare. Vuoto: nessun messaggio.",
       "client_min": "Le app più vecchie di questa devono aggiornarsi prima di poter essere usate. Impostala solo quando la nuova versione è disponibile in tutti gli store. Vuoto: nessun obbligo.",
       "calls_relay_strangers": "Le chiamate con persone che non sono tra i contatti di un utente passano solo dal server di inoltro (TURN), così non vedono il suo indirizzo IP. Consuma la banda del server di inoltro. Le app lo applicano alla connessione successiva.",
+      "calls_relay_policy": "Le app lo applicano alla connessione successiva.",
       "calls_large_enabled": "Le chiamate di gruppo con molti partecipanti passano da un server multimediale installato a parte (server-sfu). Se disattivato, le chiamate di gruppo funzionano come prima: ogni dispositivo collegato a tutti gli altri.",
       "calls_large_unconfigured": "Su questo server non è configurato alcun server multimediale (CHATAPP_SFU_URL), quindi non può essere attivato.",
       "default_call_show_caller": "La schermata di chiamata e le notifiche di chiamata del telefono mostrano il nome di chi chiama. Disattivato: solo il nome dell'app.",
       "default_call_system_history": "Le chiamate compaiono nella cronologia chiamate del telefono, da cui si può richiamare."
+    },
+    "relayPolicy": {
+      "user": "Sceglie l'utente",
+      "direct": "Dirette se possibile",
+      "relay": "Sempre inoltrate"
+    },
+    "relayPolicyHint": {
+      "user": "viene rispettata l'impostazione «solo tramite relay» di ogni utente.",
+      "direct": "l'impostazione «solo tramite relay» degli utenti viene ignorata. Le chiamate si collegano direttamente e usano il server di inoltro solo quando non è possibile; chi partecipa può conoscere l'indirizzo IP degli altri.",
+      "relay": "ogni chiamata passa solo dal server di inoltro (TURN), qualunque sia la scelta dell'utente. Consuma la banda del server di inoltro."
     },
     "source": {
       "env": "env",
@@ -738,6 +752,8 @@
     "howAuthorize": "Come la autorizzo sul server?",
     "changePassword": "Cambia password",
     "lockNow": "Blocca ora",
+    "autoLock": "Blocca automaticamente dopo",
+    "autoLockHint": "Quando nessuno usa l'app per questo tempo. Si blocca anche quando il computer va in stop e, su un Mac, quando lo schermo viene bloccato.",
     "resetKey": "Reimposta chiave",
     "resetTitle": "Eliminare la chiave di amministrazione?",
     "resetBody": "La chiave cifrata viene eliminata da questo computer e al prossimo avvio ne verrà generata una nuova.",

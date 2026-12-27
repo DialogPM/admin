@@ -3,6 +3,7 @@
 //! UI never sees it. Every call to the server's admin API goes
 //! through [`admin_request`], which signs it (signing.rs).
 
+pub mod autolock;
 pub mod keyfile;
 pub mod quick;
 pub mod signing;
@@ -35,6 +36,8 @@ struct Inner {
     touch_id: Option<TouchId>,
     /// The name of this app's items in the system keyring: the bundle identifier.
     keyring_service: String,
+    /// Minutes without use after which the app locks itself (autolock.rs).
+    auto_lock_minutes: u32,
 }
 
 /// "Unlock with Touch ID" as saved in the configuration: which key is in the Keychain and
@@ -50,6 +53,33 @@ pub struct AdminState {
     http: reqwest::Client,
     /// The video of the notice being sent (upload.rs).
     upload: Mutex<Option<upload::Staged>>,
+    activity: autolock::Use,
+    /// Whether the server at an address takes signatures that name it (signing.rs, version 2),
+    /// and when that was asked.
+    signature_v2: Mutex<Option<(String, bool, std::time::Instant)>>,
+}
+
+/// How long "this server only takes the first version" is believed: it may be updated meanwhile.
+const SIGNATURE_V1_RECHECK: Duration = Duration::from_secs(600);
+
+/// Whether `base` takes signatures that name the server (`admin_signature_version` in
+/// GET /v1/info). A server from before them refuses the header, so it is asked first; one that
+/// cannot be asked gets the first version, which every server takes.
+async fn signs_for_server(state: &AdminState, base: &str) -> bool {
+    if let Ok(known) = state.signature_v2.lock() {
+        if let Some((url, v2, at)) = known.as_ref() {
+            if url == base && (*v2 || at.elapsed() < SIGNATURE_V1_RECHECK) {
+                return *v2;
+            }
+        }
+    }
+    let Ok(resp) = state.http.get(format!("{base}/v1/info")).header("Accept", "application/json").send().await else { return false };
+    let Ok(info) = resp.json::<serde_json::Value>().await else { return false };
+    let v2 = info["admin_signature_version"].as_u64() == Some(2);
+    if let Ok(mut known) = state.signature_v2.lock() {
+        *known = Some((base.to_string(), v2, std::time::Instant::now()));
+    }
+    v2
 }
 
 #[derive(Serialize, Deserialize, Default)]
@@ -59,6 +89,8 @@ struct Config {
     other_server_url: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     touch_id: Option<TouchId>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    auto_lock_minutes: Option<u32>,
 }
 
 #[derive(Serialize)]
@@ -76,6 +108,9 @@ pub struct Status {
     touch_id_enabled: bool,
     /// What that unlock reads here: "touch" (a fingerprint), "face" (Face ID) or "".
     biometry: &'static str,
+    /// The app locks itself after this many minutes without use.
+    auto_lock_minutes: u32,
+    auto_lock_choices: [u32; 5],
 }
 
 #[derive(Serialize)]
@@ -140,6 +175,7 @@ fn persist(inner: &Inner) -> CmdResult<()> {
             server_url: Some(inner.server_url.clone()),
             other_server_url: Some(inner.other_server_url.clone()).filter(|o| !o.is_empty()),
             touch_id: inner.touch_id.clone(),
+            auto_lock_minutes: Some(inner.auto_lock_minutes),
         },
     )
 }
@@ -180,19 +216,36 @@ pub fn normalize_server_url(input: &str) -> CmdResult<String> {
     Ok(out)
 }
 
-/// Only admin API paths, relative, no traversal or fragments.
+/// Only admin API paths, relative, with nothing in them that could lead to another path: no dot
+/// segments or empty ones, and no dot, slash or backslash written as `%2e`, `%2f`, `%5c`, which
+/// the URL parser or the server may read as the character itself. The query is not a path.
 pub fn validate_path(path: &str) -> CmdResult<()> {
-    let ok = path.starts_with("/v1/admin/")
-        && !path.contains("..")
+    let route = path.split('?').next().unwrap_or("");
+    let lower = route.to_ascii_lowercase();
+    let ok = route.starts_with("/v1/admin/")
         && !path.contains('#')
-        && !path.contains("//")
-        && !path.contains('\\')
+        && !route.contains('\\')
+        && !route[1..].split('/').any(|s| matches!(s, "" | "." | ".."))
+        && !["%2e", "%2f", "%5c"].iter().any(|e| lower.contains(e))
         && path.bytes().all(|b| (0x21..0x7f).contains(&b));
     if ok {
         Ok(())
     } else {
         Err("invalid_path".into())
     }
+}
+
+/// The URL of an admin call and its request target, exactly as reqwest will send it: that is
+/// what gets signed, so it is checked again after the URL parser had its say.
+fn request_target(base: &str, path: &str) -> CmdResult<(url::Url, String)> {
+    validate_path(path)?;
+    let url = url::Url::parse(&format!("{base}{path}")).map_err(|_| "invalid_path")?;
+    let target = match url.query() {
+        Some(q) => format!("{}?{q}", url.path()),
+        None => url.path().to_string(),
+    };
+    validate_path(&target)?;
+    Ok((url, target))
 }
 
 #[tauri::command]
@@ -211,6 +264,8 @@ fn admin_status(state: State<'_, AdminState>) -> CmdResult<Status> {
         server_url: inner.server_url.clone(),
         default_server_url: DEFAULT_SERVER_URL,
         other_server_url: inner.other_server_url.clone(),
+        auto_lock_minutes: inner.auto_lock_minutes,
+        auto_lock_choices: autolock::CHOICES,
     })
 }
 
@@ -229,6 +284,7 @@ async fn admin_create_key(state: State<'_, AdminState>, password: String) -> Cmd
     .map_err(|e| e.to_string())?;
     write_key_file(&dir, &file)?;
     let public = file.public_key.clone();
+    state.activity.unlocked();
     state.inner.lock().map_err(|_| "poisoned")?.key = Some(key);
     Ok(public)
 }
@@ -242,6 +298,7 @@ async fn admin_unlock(state: State<'_, AdminState>, password: String) -> CmdResu
         .map_err(|e| e.to_string())?
         .map_err(|e| e.to_string())?;
     let public = keyfile::public_key_b64(&key);
+    state.activity.unlocked();
     state.inner.lock().map_err(|_| "poisoned")?.key = Some(key);
     Ok(public)
 }
@@ -251,6 +308,23 @@ fn admin_lock(state: State<'_, AdminState>) -> CmdResult<()> {
     // Dropping the SigningKey zeroizes it.
     state.inner.lock().map_err(|_| "poisoned")?.key = None;
     Ok(())
+}
+
+/// Someone is using the window (sent now and then, not for every key).
+#[tauri::command]
+fn admin_activity(state: State<'_, AdminState>) {
+    state.activity.used();
+}
+
+/// Chooses after how many minutes without use the app locks itself (one of `autolock::CHOICES`).
+#[tauri::command]
+fn admin_set_auto_lock(state: State<'_, AdminState>, minutes: u32) -> CmdResult<()> {
+    if !autolock::CHOICES.contains(&minutes) {
+        return Err("invalid_minutes".into());
+    }
+    let mut inner = state.inner.lock().map_err(|_| "poisoned")?;
+    let before = std::mem::replace(&mut inner.auto_lock_minutes, minutes);
+    persist(&inner).inspect_err(|_| inner.auto_lock_minutes = before)
 }
 
 #[tauri::command]
@@ -377,6 +451,7 @@ async fn admin_touch_id_unlock(state: State<'_, AdminState>, reason: String) -> 
     let mut inner = state.inner.lock().map_err(|_| "poisoned")?;
     match result {
         Ok(key) => {
+            state.activity.unlocked();
             inner.key = Some(key);
             Ok(public_key)
         }
@@ -415,17 +490,13 @@ async fn admin_request(
     if base.is_empty() {
         return Err("no_server".into());
     }
-    let url = url::Url::parse(&format!("{base}{path}")).map_err(|_| "invalid_path")?;
-    // Sign the request target exactly as reqwest will send it (after URL normalization).
-    let target = match url.query() {
-        Some(q) => format!("{}?{q}", url.path()),
-        None => url.path().to_string(),
-    };
+    let (url, target) = request_target(&base, &path)?;
     let bytes = match &body {
         Some(v) => serde_json::to_vec(v).map_err(|e| e.to_string())?,
         None => Vec::new(),
     };
-    let h = signing::sign(&key, &method, &target, &bytes);
+    let v2 = signs_for_server(&state, &base).await;
+    let h = if v2 { signing::sign_for(&key, &method, &url, &bytes) } else { signing::sign(&key, &method, &target, &bytes) };
     drop(key);
     let mut req = state
         .http
@@ -435,6 +506,9 @@ async fn admin_request(
         .header("X-Admin-Nonce", h.nonce)
         .header("X-Admin-Signature", h.signature)
         .header("Accept", "application/json");
+    if v2 {
+        req = req.header(signing::VERSION_HEADER.0, signing::VERSION_HEADER.1);
+    }
     if body.is_some() {
         req = req.header("Content-Type", "application/json").body(bytes);
     }
@@ -499,7 +573,7 @@ async fn admin_media_piece(state: State<'_, AdminState>, request: tauri::ipc::Re
 /// Sends the video to the server (PUT /v1/admin/notices/media/{sha256}); its answer names the
 /// file for the notice. The copy here is removed whatever happens.
 #[tauri::command]
-async fn admin_media_send(state: State<'_, AdminState>, progress: tauri::ipc::Channel<u64>) -> CmdResult<Response> {
+async fn admin_media_send(app: tauri::AppHandle, state: State<'_, AdminState>, progress: tauri::ipc::Channel<u64>) -> CmdResult<Response> {
     let staged = state.upload.lock().map_err(|_| "poisoned")?.take().ok_or("no_media")?;
     let (base, key) = {
         let inner = state.inner.lock().map_err(|_| "poisoned")?;
@@ -509,9 +583,12 @@ async fn admin_media_send(state: State<'_, AdminState>, progress: tauri::ipc::Ch
         return Err("no_server".into());
     }
     let media = staged.media();
+    let v2 = signs_for_server(&state, &base).await;
     let answer = read_response(
         staged
-            .send(&state.http, &base, &key, move |sent| {
+            .send(&state.http, &base, &key, v2, move |sent| {
+                // The notice is signed after its video was sent: not idle meanwhile.
+                app.state::<AdminState>().activity.used();
                 let _ = progress.send(sent);
             })
             .await?,
@@ -541,6 +618,42 @@ fn admin_sign_notice(state: State<'_, AdminState>, target: String, title: String
     let notice = signing::sign_notice(key, &target, &title, &body)?;
     let media_signature = media.map(|m| signing::sign_notice_media(key, &target, &title, &body, &notice, &m)).transpose()?;
     Ok(NoticeStatement { notice, media_signature })
+}
+
+/// The app's own pages: the bundled UI (http://tauri.localhost where the webview has no schemes
+/// of its own, tauri://localhost elsewhere), or the dev server in debug builds.
+fn is_app_url(url: &url::Url, dev_url: Option<&url::Url>) -> bool {
+    is_bundled_ui(url, cfg!(any(target_os = "windows", target_os = "android")))
+        || (cfg!(debug_assertions) && dev_url.is_some_and(|dev| dev.origin() == url.origin()))
+}
+
+fn is_bundled_ui(url: &url::Url, over_http: bool) -> bool {
+    let (scheme, host) = if over_http { ("http", "tauri.localhost") } else { ("tauri", "localhost") };
+    url.scheme() == scheme && url.host_str() == Some(host) && url.port().is_none()
+}
+
+/// Creates the main window (`"create": false` in tauri.conf.json). It never shows another page,
+/// which could then call the commands that sign, and never opens a second window: the panel has
+/// no links that lead out of it.
+fn create_main_window(app: &tauri::App) -> tauri::Result<()> {
+    let Some(config) = app.config().app.windows.iter().find(|w| w.label == "main").cloned() else {
+        return Err(tauri::Error::WindowNotFound);
+    };
+    let dev_url = app.config().build.dev_url.clone();
+    let builder = tauri::WebviewWindowBuilder::from_config(app.handle(), &config)?.on_navigation(move |url| {
+        let allowed = is_app_url(url, dev_url.as_ref());
+        if !allowed {
+            log::warn!("blocked navigation to {}://{}", url.scheme(), url.host_str().unwrap_or(""));
+        }
+        allowed
+    });
+    #[cfg(desktop)]
+    let builder = builder.on_new_window(|url, _| {
+        log::warn!("blocked new window for {}:", url.scheme());
+        tauri::webview::NewWindowResponse::Deny
+    });
+    builder.build()?;
+    Ok(())
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -580,11 +693,17 @@ pub fn run() {
             let cfg = load_config(&data_dir);
             let (server_url, other_server_url) = servers_of(&cfg);
             let keyring_service = app.config().identifier.clone();
+            let auto_lock_minutes = cfg.auto_lock_minutes.filter(|m| autolock::CHOICES.contains(m)).unwrap_or(autolock::DEFAULT_MINUTES);
             app.manage(AdminState {
-                inner: Mutex::new(Inner { data_dir, server_url, other_server_url, key: None, touch_id: cfg.touch_id, keyring_service }),
+                inner: Mutex::new(Inner { data_dir, server_url, other_server_url, key: None, touch_id: cfg.touch_id, keyring_service, auto_lock_minutes }),
                 http,
                 upload: Mutex::new(None),
+                activity: autolock::Use::default(),
+                signature_v2: Mutex::new(None),
             });
+            autolock::watch(app.handle().clone());
+            // Last: its page asks for the state as soon as it loads.
+            create_main_window(app)?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -592,6 +711,8 @@ pub fn run() {
             admin_create_key,
             admin_unlock,
             admin_lock,
+            admin_activity,
+            admin_set_auto_lock,
             admin_change_password,
             admin_reset_key,
             admin_set_server,
@@ -630,7 +751,7 @@ mod tests {
 
     #[test]
     fn the_other_server_is_kept() {
-        let cfg = |a: Option<&str>, b: Option<&str>| Config { server_url: a.map(str::to_string), other_server_url: b.map(str::to_string), touch_id: None };
+        let cfg = |a: Option<&str>, b: Option<&str>| Config { server_url: a.map(str::to_string), other_server_url: b.map(str::to_string), touch_id: None, auto_lock_minutes: None };
         // Nothing saved: the official server, and no other.
         assert_eq!(servers_of(&cfg(None, None)), (DEFAULT_SERVER_URL.to_string(), String::new()));
         // An older configuration with a server of the admin's own.
@@ -665,5 +786,45 @@ mod tests {
         assert!(validate_path("/v1/admin/../keys").is_err());
         assert!(validate_path("https://evil/v1/admin/x").is_err());
         assert!(validate_path("/v1/admin/a b").is_err());
+        for path in [
+            "/v1/admin/bots/%2e%2e/%2E%2E/keys",
+            "/v1/admin/bots/.%2e/x",
+            "/v1/admin/bots/./x",
+            "/v1/admin/bots//x",
+            "/v1/admin/bots/a%2fb/disable",
+            "/v1/admin/bots/a%5Cb",
+            "/v1/admin/bots/a\\..\\b",
+            "/v1/admin/x#y",
+            "/v1/admin/",
+            "/v1/admin",
+            "",
+        ] {
+            assert!(validate_path(path).is_err(), "{path}");
+        }
+        // Text searched for is not a path.
+        assert!(validate_path("/v1/admin/bots?q=a..b%2Fc//d").is_ok());
+        assert!(validate_path("/v1/admin/groups/0b6c8a52-3c1e-4f0e-9a43-2d4f7d1e8b11").is_ok());
+    }
+
+    #[test]
+    fn what_is_signed_is_what_was_checked() {
+        let target = |p: &str| request_target("https://x.org", p).map(|(url, t)| (url.to_string(), t));
+        let path = "/v1/admin/accounts?query=%40ana&limit=20";
+        assert_eq!(target(path).unwrap(), (format!("https://x.org{path}"), path.to_string()));
+        assert!(target("/v1/admin/bots/%2e%2e/%2e%2e/%2e%2e/v1/keys").is_err());
+        assert!(target("/v1/admin/bots/%2e%2e%2fkeys").is_err());
+    }
+
+    #[test]
+    fn the_window_stays_on_the_app() {
+        let url = |u: &str| url::Url::parse(u).unwrap();
+        assert!(is_bundled_ui(&url("tauri://localhost/"), false));
+        assert!(is_bundled_ui(&url("http://tauri.localhost/"), true));
+        for (u, over_http) in [("http://tauri.localhost/", false), ("tauri://localhost/", true), ("http://tauri.localhost:81/", true), ("https://chat.dialog.pm/", true)] {
+            assert!(!is_bundled_ui(&url(u), over_http), "{u}");
+        }
+        let dev = url("http://localhost:1430");
+        assert_eq!(is_app_url(&url("http://localhost:1430/x"), Some(&dev)), cfg!(debug_assertions));
+        assert!(!is_app_url(&url("http://localhost:1431/"), Some(&dev)));
     }
 }

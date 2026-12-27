@@ -41,10 +41,15 @@ export async function checkForUpdate(): Promise<UpdateStatus> {
 
 /** Downloads, verifies and installs the update; the app restarts when it succeeds. */
 export async function installUpdate(): Promise<void> {
-  if (useUpdater.getState().installing) return;
+  const { installing, available } = useUpdater.getState();
+  if (installing || !available) return;
   useUpdater.setState({ installing: true });
   try {
-    await backend.updateInstall();
+    // Only the version that was shown: when there is another one by now, it is shown instead.
+    await backend.updateInstall(available.version);
+  } catch (e) {
+    await read();
+    throw e;
   } finally {
     useUpdater.setState({ installing: false });
   }

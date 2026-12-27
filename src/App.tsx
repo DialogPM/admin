@@ -17,6 +17,7 @@ import { Bots } from "./features/Bots";
 import { Usernames } from "./features/Usernames";
 import { backend, USE_MOCK } from "./lib/api";
 import { useAppearance } from "./lib/appearance";
+import { useAutoLock } from "./lib/autoLock";
 import { useStackedTableLabels } from "./lib/hooks";
 import { useNewAccountAlert } from "./lib/newAccounts";
 import { useSession, type Page } from "./lib/session";
@@ -40,6 +41,7 @@ export function App() {
   const status = useSession((s) => s.status);
   const refresh = useSession((s) => s.refreshStatus);
 
+  useAutoLock();
   useEffect(() => {
     void refresh();
   }, [refresh]);

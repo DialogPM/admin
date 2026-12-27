@@ -14,6 +14,7 @@ import { usePasswordPair } from "../lib/password";
 import { useSession } from "../lib/session";
 import { checkForUpdate, startUpdater, useUpdater } from "../lib/updater";
 import { localError, touchIdCancelled } from "../lib/errors";
+import { fmtMinutes } from "../lib/format";
 
 export function LanguageSwitch({ compact }: { compact?: boolean }) {
   const { i18n, t } = useTranslation();
@@ -98,6 +99,16 @@ export function AppSettings() {
   const lock = async () => {
     await backend.lock();
     await refresh();
+  };
+
+  const setAutoLock = async (minutes: number) => {
+    try {
+      await backend.setAutoLock(minutes);
+    } catch (err) {
+      notifications.show({ color: "red", message: localError(t, err) });
+    } finally {
+      await refresh().catch(() => undefined);
+    }
   };
 
   const [qrOpen, setQrOpen] = useState(false);
@@ -189,6 +200,24 @@ export function AppSettings() {
               {t("app.resetKey")}
             </Button>
           </Group>
+          {status && (
+            <div className="form-rows">
+              <div className="form-row">
+                <div className="form-row-text">
+                  <div className="form-row-label">{t("app.autoLock")}</div>
+                  <div className="form-row-hint">{t("app.autoLockHint")}</div>
+                </div>
+                <Select
+                  w={150}
+                  value={String(status.auto_lock_minutes)}
+                  onChange={(v) => v && void setAutoLock(Number(v))}
+                  data={status.auto_lock_choices.map((m) => ({ value: String(m), label: fmtMinutes(m) }))}
+                  allowDeselect={false}
+                  aria-label={t("app.autoLock")}
+                />
+              </div>
+            </div>
+          )}
           {status?.touch_id_available && (
             <div className="form-rows">
               <div className="form-row">

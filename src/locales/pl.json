@@ -184,6 +184,8 @@
     "system": "System",
     "cpu": "Obciążenie CPU",
     "loadDetail": "obciążenie {{l}} · CPU: {{cpus}}",
+    "cpuProcess": "Proces serwera",
+    "cpuProcessDetail": "udział w procesorze całej maszyny",
     "ram": "Pamięć",
     "usedOf": "zajęte {{used}} z {{total}}",
     "disk": "Dysk",
@@ -525,6 +527,7 @@
       "client_latest_ios": "iPhone i iPad: najnowsza wersja",
       "client_min_ios": "iPhone i iPad: wersja minimalna",
       "calls_relay_strangers": "Połączenia z osobami spoza kontaktów przez przekaźnik",
+      "calls_relay_policy": "Przekaźnik dla połączeń",
       "calls_large_enabled": "Duże połączenia grupowe",
       "default_call_show_caller": "Pokazuj, kto dzwoni",
       "default_call_system_history": "Połączenia w historii telefonu"
@@ -543,10 +546,21 @@
       "client_latest": "Starsze aplikacje pokazują przy starcie komunikat \"dostępna aktualizacja\", który użytkownik może odłożyć. Puste: brak komunikatu.",
       "client_min": "Starsze aplikacje muszą zostać zaktualizowane, zanim będzie można ich używać. Ustaw dopiero, gdy nowa wersja jest dostępna w każdym sklepie. Puste: brak wymogu.",
       "calls_relay_strangers": "Połączenia z osobami, których użytkownik nie ma w kontaktach, przechodzą wyłącznie przez serwer przekaźnikowy (TURN), więc nie widzą one jego adresu IP. Zużywa przepustowość serwera przekaźnikowego. Aplikacje stosują to przy następnym połączeniu.",
+      "calls_relay_policy": "Aplikacje stosują to przy następnym połączeniu.",
       "calls_large_enabled": "Połączenia grupowe z wieloma uczestnikami przechodzą przez osobno instalowany serwer multimediów (server-sfu). Gdy wyłączone, połączenia grupowe działają jak dotąd: każde urządzenie połączone z każdym.",
       "calls_large_unconfigured": "Na tym serwerze nie skonfigurowano serwera multimediów (CHATAPP_SFU_URL), więc nie można tego włączyć.",
       "default_call_show_caller": "Ekran połączenia i powiadomienia o połączeniach w telefonie pokazują nazwę dzwoniącego. Wyłączone: tylko nazwę aplikacji.",
       "default_call_system_history": "Połączenia pojawiają się we własnej historii połączeń telefonu, skąd można oddzwonić."
+    },
+    "relayPolicy": {
+      "user": "Wybór użytkownika",
+      "direct": "Bezpośrednio, gdy można",
+      "relay": "Zawsze przez przekaźnik"
+    },
+    "relayPolicyHint": {
+      "user": "ustawienie „tylko przez przekaźnik” każdego użytkownika jest respektowane.",
+      "direct": "ustawienie „tylko przez przekaźnik” użytkowników jest ignorowane. Rozmowy są zestawiane bezpośrednio, a przekaźnik służy tylko wtedy, gdy to niemożliwe; rozmówcy mogą poznać nawzajem swoje adresy IP.",
+      "relay": "każda rozmowa przechodzi wyłącznie przez serwer przekaźnikowy (TURN), niezależnie od wyboru użytkownika. Zużywa przepustowość serwera przekaźnikowego."
     },
     "source": {
       "env": "env",
@@ -748,6 +762,8 @@
     "howAuthorize": "Jak autoryzować go na serwerze?",
     "changePassword": "Zmień hasło",
     "lockNow": "Zablokuj teraz",
+    "autoLock": "Blokuj automatycznie po",
+    "autoLockHint": "Gdy przez ten czas nikt nie używa aplikacji. Blokuje się ona także, gdy komputer przechodzi w stan uśpienia, a na Macu również po zablokowaniu ekranu.",
     "resetKey": "Zresetuj klucz",
     "resetTitle": "Usunąć klucz administratora?",
     "resetBody": "Zaszyfrowany klucz zostanie usunięty z tego komputera, a przy następnym uruchomieniu zostanie wygenerowany nowy.",

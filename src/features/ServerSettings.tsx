@@ -1,4 +1,4 @@
-import { Alert, Button, Group, NumberInput, Switch, Text, TextInput } from "@mantine/core";
+import { Alert, Button, Group, NumberInput, SegmentedControl, Switch, Text, TextInput } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { Fragment, useState, type ReactNode } from "react";
@@ -8,7 +8,7 @@ import { ApiErrorAlert, Card, Loading, PageHeader } from "../components/ui";
 import { adminCall } from "../lib/api";
 import { useAdminQuery } from "../lib/hooks";
 import { useSession } from "../lib/session";
-import type { ServerSettings as Settings, SettingsPatch } from "../lib/types";
+import { RELAY_POLICIES, type RelayPolicy, type ServerSettings as Settings, type SettingsPatch } from "../lib/types";
 import { notifyError } from "../lib/errors";
 
 const MB = 1024 * 1024;
@@ -31,6 +31,7 @@ interface Form {
   client_latest_ios: string;
   client_min_ios: string;
   calls_relay_strangers: boolean;
+  calls_relay_policy: RelayPolicy;
   calls_large_enabled: boolean;
   default_call_show_caller: boolean;
   default_call_system_history: boolean;
@@ -105,6 +106,7 @@ function fromSettings(s: Settings): Form {
     client_min_ios: s.client_min_ios?.value ?? "",
     // Servers before the setting do not relay the calls with strangers.
     calls_relay_strangers: s.calls_relay_strangers?.value ?? false,
+    calls_relay_policy: s.calls_relay_policy?.value ?? "user",
     calls_large_enabled: s.calls_large_enabled?.value ?? false,
     // On unless the operator turns them off.
     default_call_show_caller: s.default_call_show_caller?.value ?? true,
@@ -155,6 +157,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
     if (form[k].trim() !== initial[k]) patch[k] = form[k].trim();
   }
   if (form.calls_relay_strangers !== initial.calls_relay_strangers) patch.calls_relay_strangers = form.calls_relay_strangers;
+  if (form.calls_relay_policy !== initial.calls_relay_policy) patch.calls_relay_policy = form.calls_relay_policy;
   if (form.calls_large_enabled !== initial.calls_large_enabled) patch.calls_large_enabled = form.calls_large_enabled;
   for (const k of DEFAULT_KEYS) {
     if (form[k] !== initial[k]) patch[k] = form[k];
@@ -165,6 +168,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
   // A server that does not know the setting would refuse the whole change: not shown there.
   const loginReplacesSupported = settings.login_replaces_idle_device_hours !== undefined;
   const relayStrangersSupported = settings.calls_relay_strangers !== undefined;
+  const relayPolicySupported = settings.calls_relay_policy !== undefined;
   const largeCallsSupported = settings.calls_large_enabled !== undefined;
   const appDefaultsSupported = settings.default_call_show_caller !== undefined;
   // Without a media server the setting does nothing: it can be turned off, not on.
@@ -195,7 +199,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
             {changed.map((k) => (
               <li key={k}>
                 <b>{t(`srv.f.${k}`)}</b>:{" "}
-                {k === "attachment_max_bytes" ? `${form.attachment_max_mb} MB` : String(patch[k as keyof SettingsPatch]) || t("srv.versionNone")}
+                {k === "attachment_max_bytes" ? `${form.attachment_max_mb} MB` : k === "calls_relay_policy" ? t(`srv.relayPolicy.${form.calls_relay_policy}`) : String(patch[k as keyof SettingsPatch]) || t("srv.versionNone")}
               </li>
             ))}
           </ul>
@@ -283,6 +287,30 @@ function SettingsForm({ settings }: { settings: Settings }) {
           {num("inactive_device_days", "inactive_device_days", t("srv.daysSuffix"))}
           {loginReplacesSupported && num("login_replaces_idle_device_hours", "login_replaces_idle_device_hours", t("srv.hoursSuffix"))}
           {num("message_ttl_days", "message_ttl_days", t("srv.daysSuffix"))}
+          {relayPolicySupported && (
+            <Row
+              label={t("srv.f.calls_relay_policy")}
+              hint={
+                <>
+                  {RELAY_POLICIES.map((p) => (
+                    <div key={p}>
+                      <b>{t(`srv.relayPolicy.${p}`)}</b>: {t(`srv.relayPolicyHint.${p}`)}
+                    </div>
+                  ))}
+                  {t("srv.h.calls_relay_policy")}
+                </>
+              }
+              source={settings.calls_relay_policy?.source ?? "default"}
+            >
+              <SegmentedControl
+                orientation="vertical"
+                value={form.calls_relay_policy}
+                onChange={(v) => setForm((f) => ({ ...f, calls_relay_policy: v as RelayPolicy }))}
+                data={RELAY_POLICIES.map((p) => ({ value: p, label: t(`srv.relayPolicy.${p}`) }))}
+                aria-label={t("srv.f.calls_relay_policy")}
+              />
+            </Row>
+          )}
           {relayStrangersSupported && (
             <Row label={t("srv.f.calls_relay_strangers")} hint={t("srv.h.calls_relay_strangers")} source={settings.calls_relay_strangers?.source ?? "default"}>
               <Switch
@@ -360,7 +388,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
   );
 }
 
-function Row({ label, hint, source, children }: { label: string; hint: string; source: string; children: ReactNode }) {
+function Row({ label, hint, source, children }: { label: string; hint: ReactNode; source: string; children: ReactNode }) {
   const { t } = useTranslation();
   return (
     <div className="form-row">

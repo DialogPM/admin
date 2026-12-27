@@ -184,6 +184,8 @@
     "system": "Hệ thống",
     "cpu": "Tải CPU",
     "loadDetail": "tải {{l}} · {{cpus}} CPU",
+    "cpuProcess": "Tiến trình máy chủ",
+    "cpuProcessDetail": "phần bộ xử lý của toàn bộ máy",
     "ram": "Bộ nhớ",
     "usedOf": "đã dùng {{used}} / {{total}}",
     "disk": "Ổ đĩa",
@@ -513,6 +515,7 @@
       "client_latest_ios": "iPhone và iPad: phiên bản mới nhất",
       "client_min_ios": "iPhone và iPad: phiên bản tối thiểu",
       "calls_relay_strangers": "Chuyển tiếp cuộc gọi với người ngoài danh bạ",
+      "calls_relay_policy": "Chuyển tiếp cuộc gọi",
       "calls_large_enabled": "Cuộc gọi nhóm lớn",
       "default_call_show_caller": "Hiển thị người gọi",
       "default_call_system_history": "Cuộc gọi trong nhật ký cuộc gọi của điện thoại"
@@ -531,10 +534,21 @@
       "client_latest": "Ứng dụng cũ hơn phiên bản này hiển thị thông báo \"có bản cập nhật\" khi khởi động, người dùng có thể hoãn lại. Để trống: không có thông báo.",
       "client_min": "Ứng dụng cũ hơn phiên bản này phải cập nhật mới dùng được. Chỉ đặt khi phiên bản mới đã có trên mọi cửa hàng. Để trống: không bắt buộc.",
       "calls_relay_strangers": "Cuộc gọi với những người không có trong danh bạ của người dùng chỉ đi qua máy chủ chuyển tiếp (TURN), nên họ không thấy địa chỉ IP của người dùng. Tốn băng thông của máy chủ chuyển tiếp. Ứng dụng áp dụng ở lần kết nối tiếp theo.",
+      "calls_relay_policy": "Ứng dụng áp dụng ở lần kết nối tiếp theo.",
       "calls_large_enabled": "Cuộc gọi nhóm nhiều người tham gia đi qua một máy chủ phương tiện được cài riêng (server-sfu). Khi tắt, cuộc gọi nhóm hoạt động như trước: mỗi thiết bị kết nối với mọi thiết bị khác.",
       "calls_large_unconfigured": "Máy chủ này chưa cấu hình máy chủ phương tiện (CHATAPP_SFU_URL) nên không thể bật.",
       "default_call_show_caller": "Màn hình cuộc gọi và thông báo cuộc gọi của điện thoại hiển thị tên người gọi. Tắt: chỉ tên ứng dụng.",
       "default_call_system_history": "Cuộc gọi xuất hiện trong nhật ký cuộc gọi của chính điện thoại, từ đó có thể gọi lại."
+    },
+    "relayPolicy": {
+      "user": "Người dùng chọn",
+      "direct": "Trực tiếp khi có thể",
+      "relay": "Luôn chuyển tiếp"
+    },
+    "relayPolicyHint": {
+      "user": "tôn trọng cài đặt “chỉ qua chuyển tiếp” của từng người dùng.",
+      "direct": "bỏ qua cài đặt “chỉ qua chuyển tiếp” của người dùng. Cuộc gọi kết nối trực tiếp và chỉ dùng máy chủ chuyển tiếp khi không thể; những người trong cuộc gọi có thể biết địa chỉ IP của nhau.",
+      "relay": "mọi cuộc gọi chỉ đi qua máy chủ chuyển tiếp (TURN), bất kể người dùng chọn gì. Tốn băng thông của máy chủ chuyển tiếp."
     },
     "source": {
       "env": "env",
@@ -733,6 +747,8 @@
     "howAuthorize": "Làm sao để cấp quyền cho khóa trên máy chủ?",
     "changePassword": "Đổi mật khẩu",
     "lockNow": "Khóa ngay",
+    "autoLock": "Tự động khóa sau",
+    "autoLockHint": "Khi không ai dùng ứng dụng trong khoảng thời gian này. Ứng dụng cũng khóa khi máy tính ngủ và, trên máy Mac, khi màn hình bị khóa.",
     "resetKey": "Đặt lại khóa",
     "resetTitle": "Xóa khóa quản trị?",
     "resetBody": "Khóa đã mã hóa bị xóa khỏi máy tính này và một khóa mới sẽ được tạo ở lần khởi động tiếp theo.",

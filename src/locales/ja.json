@@ -184,6 +184,8 @@
     "system": "システム",
     "cpu": "CPU 負荷",
     "loadDetail": "負荷 {{l}} · CPU {{cpus}} 個",
+    "cpuProcess": "サーバープロセス",
+    "cpuProcessDetail": "マシン全体のプロセッサに占める割合",
     "ram": "メモリ",
     "usedOf": "{{total}} 中 {{used}} 使用",
     "disk": "ディスク",
@@ -513,6 +515,7 @@
       "client_latest_ios": "iPhone と iPad：最新バージョン",
       "client_min_ios": "iPhone と iPad：最低バージョン",
       "calls_relay_strangers": "連絡先以外との通話を中継する",
+      "calls_relay_policy": "通話の中継",
       "calls_large_enabled": "大人数のグループ通話",
       "default_call_show_caller": "発信者を表示",
       "default_call_system_history": "電話の通話履歴に表示"
@@ -531,10 +534,21 @@
       "client_latest": "これより古いアプリは起動時に\"アップデートがあります\"というメッセージを表示します。ユーザーは後回しにできます。空欄：メッセージなし。",
       "client_min": "これより古いアプリは、アップデートするまで使用できません。新しいバージョンがすべてのストアで公開されてから設定してください。空欄：要件なし。",
       "calls_relay_strangers": "ユーザーの連絡先にない相手との通話は中継サーバー (TURN) のみを経由するため、相手にユーザーの IP アドレスは見えません。中継サーバーの帯域を消費します。アプリは次回の接続時に適用します。",
+      "calls_relay_policy": "アプリは次回の接続時に適用します。",
       "calls_large_enabled": "参加者の多いグループ通話は、別途インストールするメディアサーバー (server-sfu) を経由します。オフの場合、グループ通話はこれまでどおり、各デバイスが互いに直接つながります。",
       "calls_large_unconfigured": "このサーバーにはメディアサーバーが設定されていないため (CHATAPP_SFU_URL)、オンにできません。",
       "default_call_show_caller": "電話の着信画面と通話通知に発信者の名前を表示します。オフにすると、アプリ名のみを表示します。",
       "default_call_system_history": "通話が電話本体の通話履歴に表示され、そこから折り返し発信できます。"
+    },
+    "relayPolicy": {
+      "user": "ユーザーが選択",
+      "direct": "可能なら直接接続",
+      "relay": "常に中継"
+    },
+    "relayPolicyHint": {
+      "user": "各ユーザーの「中継のみ」設定に従います。",
+      "direct": "ユーザーの「中継のみ」設定は無視されます。通話は直接接続され、それができない場合にのみ中継を使います。通話の参加者は互いの IP アドレスを知る可能性があります。",
+      "relay": "ユーザーの選択にかかわらず、すべての通話が中継サーバー (TURN) のみを経由します。中継サーバーの帯域を消費します。"
     },
     "source": {
       "env": "env",
@@ -733,6 +747,8 @@
     "howAuthorize": "サーバーで承認するには？",
     "changePassword": "パスワードを変更",
     "lockNow": "今すぐロック",
+    "autoLock": "自動ロックまでの時間",
+    "autoLockHint": "この時間アプリが使われないとロックされます。コンピュータがスリープしたとき、Mac では画面がロックされたときにもロックされます。",
     "resetKey": "鍵をリセット",
     "resetTitle": "管理者鍵を削除しますか？",
     "resetBody": "暗号化された鍵がこのコンピューターから削除され、次回起動時に新しい鍵が生成されます。",

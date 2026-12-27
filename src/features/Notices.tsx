@@ -7,11 +7,12 @@ import { notifications } from "@mantine/notifications";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "../components/Icon";
-import { ApiErrorAlert, Card, Empty, Loading, PageHeader } from "../components/ui";
+import { ApiErrorAlert, Card, Copyable, Empty, Loading, PageHeader } from "../components/ui";
 import { adminCall, backend, uploadNoticeVideo, withQuery } from "../lib/api";
 import { notifyError } from "../lib/errors";
 import { fmtBytes, fmtDateTime, fmtNum, fmtRelative, shortId } from "../lib/format";
 import { useAdminQuery } from "../lib/hooks";
+import { isTypedAccount } from "../lib/noticeTarget";
 import { videoProblem } from "../lib/noticeVideo";
 import { useSession } from "../lib/session";
 import type { AccountSummary, Badges, Notice, Notices as NoticesT } from "../lib/types";
@@ -81,6 +82,10 @@ export function Notices() {
         return;
       }
       const a = found.items[0];
+      if (!isTypedAccount(who, a)) {
+        notifications.show({ color: "red", message: t("notices.noAccount") });
+        return;
+      }
       setConfirm({ target: a.id, label: a.number ?? (a.username ? `@${a.username}` : shortId(a.id)) });
     } catch (e) {
       notifyError(e);
@@ -130,7 +135,7 @@ export function Notices() {
       confirmProps: { color: "red" },
       onConfirm: async () => {
         try {
-          await adminCall("POST", `/v1/admin/notices/${id}/delete`);
+          await adminCall("POST", `/v1/admin/notices/${encodeURIComponent(id)}/delete`);
           bump();
         } catch (e) {
           notifyError(e);
@@ -305,6 +310,8 @@ export function Notices() {
         {confirm && (
           <Stack>
             <Text size="sm">{confirm.target === "*" ? t("notices.confirmEveryone") : t("notices.confirmOne", { label: confirm.label })}</Text>
+            {/* The id is what gets signed; the number and the name are what the server says. */}
+            {confirm.target !== "*" && <Copyable value={confirm.target} />}
             <div className="ban-box" style={{ whiteSpace: "pre-wrap" }}>
               <b>{title.trim()}</b>
               <div>{body.trim()}</div>

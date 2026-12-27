@@ -17,6 +17,9 @@ export interface AdminStatus {
   touch_id_enabled: boolean;
   /** What the quick unlock reads on this device: a fingerprint, Face ID, or nothing. */
   biometry?: "touch" | "face" | "";
+  /** The app locks itself after this many minutes without use. */
+  auto_lock_minutes: number;
+  auto_lock_choices: number[];
 }
 
 /** The app's own signed update (src-tauri/src/updater.rs). */
@@ -46,6 +49,9 @@ export interface Overview {
     disk_total_bytes: N;
     disk_available_bytes: N;
     cpus: N;
+    /** Processor time in use over the last seconds, percent of all cores: the whole machine, and the server process alone. Absent on servers from before. */
+    cpu_percent?: N;
+    process_cpu_percent?: N;
   };
   features: {
     registration_enabled: boolean | null;
@@ -246,6 +252,8 @@ export interface ServerSettings {
   /** Calls with people who are not a user's contacts go through the TURN relay only (off by
    *  default); servers before it omit it. */
   calls_relay_strangers?: SettingValue<boolean>;
+  /** Whether the users' own "relay only" choice counts for calls; servers before it omit it. */
+  calls_relay_policy?: SettingValue<RelayPolicy>;
   /** Large group calls through the media server (off by default); servers before it omit it. */
   calls_large_enabled?: SettingValue<boolean>;
   /** Defaults for the apps (`defaults` of /v1/info, on by default), followed by an app until
@@ -257,6 +265,10 @@ export interface ServerSettings {
   /** Not a setting, a fact: a media server is configured (CHATAPP_SFU_URL). Read only. */
   sfu_configured?: boolean;
 }
+
+/** Calls and the TURN relay: each user decides, direct whenever possible, or always relayed. */
+export const RELAY_POLICIES = ["user", "direct", "relay"] as const;
+export type RelayPolicy = (typeof RELAY_POLICIES)[number];
 
 export type SettingsPatch = Partial<{
   registration_enabled: boolean;
@@ -276,6 +288,7 @@ export type SettingsPatch = Partial<{
   client_latest_ios: string;
   client_min_ios: string;
   calls_relay_strangers: boolean;
+  calls_relay_policy: RelayPolicy;
   calls_large_enabled: boolean;
   default_call_show_caller: boolean;
   default_call_system_history: boolean;

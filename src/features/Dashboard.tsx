@@ -487,15 +487,18 @@ function OverviewView({ o, onReports, onPurged }: { o: Overview; onReports: () =
   const [purging, setPurging] = useState(false);
   const { t } = useTranslation();
   const sys = o.system;
-  const load1 = sys.load_avg?.[0] ?? null;
-  const cpuPct = load1 !== null && sys.cpus ? (load1 / sys.cpus) * 100 : null;
+  // Processor time really in use. The load average (shown as a detail) also counts what waits
+  // for a disk, on the whole machine, so it is not a percentage of anything.
+  const cpuPct = sys.cpu_percent ?? null;
+  const procPct = sys.process_cpu_percent ?? null;
   const memUsed = sys.mem_total_bytes !== null && sys.mem_available_bytes !== null ? sys.mem_total_bytes - sys.mem_available_bytes : null;
   const memPct = pct(memUsed, sys.mem_total_bytes);
   const diskUsed = sys.disk_total_bytes !== null && sys.disk_available_bytes !== null ? sys.disk_total_bytes - sys.disk_available_bytes : null;
   const diskPct = pct(diskUsed, sys.disk_total_bytes);
   const diskFreePct = pct(sys.disk_available_bytes, sys.disk_total_bytes);
 
-  const cpuTone: Tone = cpuPct === null ? "off" : cpuPct >= 100 ? "bad" : cpuPct >= 70 ? "warn" : "ok";
+  const cpuTone: Tone = cpuPct === null ? "off" : cpuPct >= 90 ? "bad" : cpuPct >= 70 ? "warn" : "ok";
+  const procTone: Tone = procPct === null ? "off" : procPct >= 90 ? "bad" : procPct >= 70 ? "warn" : "ok";
   const memTone: Tone = memPct === null ? "off" : memPct >= 90 ? "bad" : memPct >= 75 ? "warn" : "ok";
   const diskTone: Tone = diskFreePct === null ? "off" : diskFreePct < 15 ? "bad" : diskFreePct < 25 ? "warn" : "ok";
 
@@ -554,6 +557,7 @@ function OverviewView({ o, onReports, onPurged }: { o: Overview; onReports: () =
                   : DASH
               }
             />
+            <Gauge label={t("dash.cpuProcess")} pct={procPct} tone={procTone} detail={t("dash.cpuProcessDetail")} />
             <Gauge label={t("dash.ram")} pct={memPct} tone={memTone} detail={t("dash.usedOf", { used: fmtBytes(memUsed), total: fmtBytes(sys.mem_total_bytes) })} />
             <Gauge
               label={t("dash.disk")}

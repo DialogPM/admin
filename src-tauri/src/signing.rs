@@ -4,6 +4,12 @@
 //! `"dialog-admin-v1\n" + METHOD + "\n" + PATH_WITH_QUERY + "\n" + TIMESTAMP + "\n" + NONCE + "\n" + hex(sha256(body))`
 //! and is sent with the headers `X-Admin-Key`, `X-Admin-Timestamp`, `X-Admin-Nonce` and
 //! `X-Admin-Signature` (base64, standard alphabet, padded).
+//!
+//! `sign_for` and `sign_hash_for` name the server the request is for too, so that another server
+//! that trusts the same key does not accept it:
+//! `"dialog-admin-v2\n" + ORIGIN + "\n" + METHOD + "\n" + ...` as above, sent with
+//! `X-Admin-Signature-Version: 2`. Only for a server that announces `admin_signature_version: 2`
+//! in `GET /v1/info`: the others refuse it.
 
 use base64::engine::general_purpose::STANDARD as B64;
 use base64::Engine;
@@ -52,6 +58,34 @@ fn headers(key: &SigningKey, msg: String, timestamp_ms: u64, nonce: &str) -> Sig
         nonce: nonce.to_string(),
         signature: B64.encode(sig.to_bytes()),
     }
+}
+
+pub const DOMAIN_V2: &str = "dialog-admin-v2";
+/// The header that goes with the signatures of `sign_for` and `sign_hash_for`, and its value.
+pub const VERSION_HEADER: (&str, &str) = ("X-Admin-Signature-Version", "2");
+
+/// The string of version 2: that of version 1 with its context replaced and the origin after it.
+fn for_origin(v1: &str, url: &url::Url) -> String {
+    let fields = v1.strip_prefix(DOMAIN).expect("begins with its context");
+    format!("{DOMAIN_V2}\n{}{fields}", url.origin().ascii_serialization())
+}
+
+/// Signs a request to `url` now, for that server only. The path and query are those of `url`.
+pub fn sign_for(key: &SigningKey, method: &str, url: &url::Url, body: &[u8]) -> SignedHeaders {
+    sign_hash_for(key, method, url, &hex::encode(Sha256::digest(body)))
+}
+
+/// `sign_for` for a body too large to have in memory, by its sha256 (lower case hex).
+pub fn sign_hash_for(key: &SigningKey, method: &str, url: &url::Url, body_hash: &str) -> SignedHeaders {
+    sign_hash_for_with(key, method, url, now_ms(), &random_nonce(), body_hash)
+}
+
+fn sign_hash_for_with(key: &SigningKey, method: &str, url: &url::Url, timestamp_ms: u64, nonce: &str, body_hash: &str) -> SignedHeaders {
+    let target = match url.query() {
+        Some(q) => format!("{}?{q}", url.path()),
+        None => url.path().to_string(),
+    };
+    headers(key, for_origin(&canonical_of_hash(method, &target, timestamp_ms, nonce, body_hash), url), timestamp_ms, nonce)
 }
 
 /// Signs a request now, with a fresh nonce.
@@ -206,6 +240,22 @@ mod tests {
         let key = test_key();
         let h = sign_hash(&key, "PUT", "/v1/admin/notices/media/x", &hex::encode(Sha256::digest(b"file")));
         assert_eq!(h, sign_with(&key, "PUT", "/v1/admin/notices/media/x", h.timestamp.parse().unwrap(), &h.nonce, b"file"));
+    }
+
+    /// The same signature as server-rs/src/admin/auth.rs `a_request_for_one_server_is_not_taken_by_another`.
+    #[test]
+    fn a_request_names_its_server() {
+        let key = test_key();
+        let empty = hex::encode(Sha256::digest(b""));
+        let sig = |url: &str| sign_hash_for_with(&key, "GET", &url::Url::parse(url).unwrap(), 1_790_000_000_000, "0123456789abcdef", &empty).signature;
+        assert_eq!(sig("https://chat.example.com/v1/admin/overview"), "fnrmJMUfINpuXbvbYkjucDu1xPoe95jZHC0DB9N3XtdVPbatiyArH+LEnoTiWgsG0ULsIq9ORRGTq4702sRYDw==");
+        // The same address in other spellings, and other servers.
+        assert_eq!(sig("https://CHAT.example.com:443/v1/admin/overview"), sig("https://chat.example.com/v1/admin/overview"));
+        assert_ne!(sig("https://other.example.com/v1/admin/overview"), sig("https://chat.example.com/v1/admin/overview"));
+        assert_ne!(sig("https://chat.example.com:8443/v1/admin/overview"), sig("https://chat.example.com/v1/admin/overview"));
+        let url = url::Url::parse("https://chat.example.com/v1/admin/accounts?query=a%20b").unwrap();
+        let h = sign_for(&key, "get", &url, b"");
+        assert_eq!(h, sign_hash_for_with(&key, "GET", &url, h.timestamp.parse().unwrap(), &h.nonce, &empty));
     }
 
     #[test]

@@ -184,6 +184,8 @@
     "system": "Sistem",
     "cpu": "CPU yükü",
     "loadDetail": "yük {{l}} · {{cpus}} CPU",
+    "cpuProcess": "Sunucu işlemi",
+    "cpuProcessDetail": "tüm makinenin işlemcisindeki payı",
     "ram": "Bellek",
     "usedOf": "{{total}} içinden {{used}} kullanılıyor",
     "disk": "Disk",
@@ -517,6 +519,7 @@
       "client_latest_ios": "iPhone ve iPad: en son sürüm",
       "client_min_ios": "iPhone ve iPad: en düşük sürüm",
       "calls_relay_strangers": "Kişilerde olmayanlarla aramaları aktarıcıdan geçir",
+      "calls_relay_policy": "Aramalar için aktarıcı",
       "calls_large_enabled": "Büyük grup aramaları",
       "default_call_show_caller": "Arayanı göster",
       "default_call_system_history": "Aramalar telefonun arama geçmişinde"
@@ -535,10 +538,21 @@
       "client_latest": "Bundan eski uygulamalar açılışta, kullanıcının erteleyebileceği bir \"güncelleme mevcut\" mesajı gösterir. Boş: mesaj yok.",
       "client_min": "Bundan eski uygulamaların kullanılabilmesi için önce güncellenmesi gerekir. Bunu yalnızca yeni sürüm tüm mağazalarda yayımlandığında ayarlayın. Boş: zorunluluk yok.",
       "calls_relay_strangers": "Kullanıcının kişilerinde olmayan kişilerle yapılan aramalar yalnızca aktarma sunucusundan (TURN) geçer; böylece kullanıcının IP adresini göremezler. Aktarma sunucusunun bant genişliğini kullanır. Uygulamalar bunu bir sonraki bağlantıda uygular.",
+      "calls_relay_policy": "Uygulamalar bunu bir sonraki bağlantıda uygular.",
       "calls_large_enabled": "Çok katılımcılı grup aramaları ayrıca kurulan bir medya sunucusundan (server-sfu) geçer. Kapalıyken grup aramaları eskisi gibi çalışır: her cihaz diğer tüm cihazlara bağlanır.",
       "calls_large_unconfigured": "Bu sunucuda yapılandırılmış bir medya sunucusu yok (CHATAPP_SFU_URL), bu yüzden açılamaz.",
       "default_call_show_caller": "Telefonun arama ekranı ve arama bildirimleri arayanın adını gösterir. Kapalı: yalnızca uygulamanın adı.",
       "default_call_system_history": "Aramalar telefonun kendi arama geçmişinde görünür ve oradan geri aranabilir."
+    },
+    "relayPolicy": {
+      "user": "Kullanıcı seçer",
+      "direct": "Mümkünse doğrudan",
+      "relay": "Her zaman aktarıcı"
+    },
+    "relayPolicyHint": {
+      "user": "her kullanıcının “yalnızca aktarıcı” ayarına uyulur.",
+      "direct": "kullanıcıların “yalnızca aktarıcı” ayarı yok sayılır. Aramalar doğrudan bağlanır, aktarıcı yalnızca bu mümkün olmadığında kullanılır; aramadakiler birbirinin IP adresini öğrenebilir.",
+      "relay": "kullanıcı ne seçmiş olursa olsun her arama yalnızca aktarma sunucusundan (TURN) geçer. Aktarma sunucusunun bant genişliğini kullanır."
     },
     "source": {
       "env": "env",
@@ -738,6 +752,8 @@
     "howAuthorize": "Sunucuda nasıl yetkilendiririm?",
     "changePassword": "Parolayı değiştir",
     "lockNow": "Şimdi kilitle",
+    "autoLock": "Otomatik kilitleme süresi",
+    "autoLockHint": "Uygulama bu süre boyunca kullanılmadığında kilitlenir. Bilgisayar uyku moduna geçtiğinde ve Mac'te ekran kilitlendiğinde de kilitlenir.",
     "resetKey": "Anahtarı sıfırla",
     "resetTitle": "Yönetici anahtarı silinsin mi?",
     "resetBody": "Şifreli anahtar bu bilgisayardan silinir ve bir sonraki başlatmada yenisi oluşturulur.",

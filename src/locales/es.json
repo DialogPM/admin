@@ -184,6 +184,8 @@
     "system": "Sistema",
     "cpu": "Carga de CPU",
     "loadDetail": "carga {{l}} · {{cpus}} CPU",
+    "cpuProcess": "Proceso del servidor",
+    "cpuProcessDetail": "parte del procesador de toda la máquina",
     "ram": "Memoria",
     "usedOf": "{{used}} usados de {{total}}",
     "disk": "Disco",
@@ -517,6 +519,7 @@
       "client_latest_ios": "iPhone y iPad: última versión",
       "client_min_ios": "iPhone y iPad: versión mínima",
       "calls_relay_strangers": "Retransmitir llamadas con no contactos",
+      "calls_relay_policy": "Retransmisión de llamadas",
       "calls_large_enabled": "Llamadas grupales grandes",
       "default_call_show_caller": "Mostrar quién llama",
       "default_call_system_history": "Llamadas en el historial del teléfono"
@@ -535,10 +538,21 @@
       "client_latest": "Las apps más antiguas que esta muestran al iniciarse un mensaje de \"actualización disponible\" que el usuario puede posponer. Vacío: ningún mensaje.",
       "client_min": "Las apps más antiguas que esta deben actualizarse antes de poder usarse. Defínela solo cuando la nueva versión esté disponible en todas las tiendas. Vacío: ningún requisito.",
       "calls_relay_strangers": "Las llamadas con personas que no están en los contactos de un usuario pasan solo por el servidor de retransmisión (TURN), así no ven su dirección IP. Consume ancho de banda del servidor de retransmisión. Las aplicaciones lo aplican en su próxima conexión.",
+      "calls_relay_policy": "Las aplicaciones lo aplican en su próxima conexión.",
       "calls_large_enabled": "Las llamadas grupales con muchos participantes pasan por un servidor multimedia instalado aparte (server-sfu). Si está desactivado, las llamadas grupales funcionan como antes: cada dispositivo conectado con todos los demás.",
       "calls_large_unconfigured": "Este servidor no tiene ningún servidor multimedia configurado (CHATAPP_SFU_URL), así que no se puede activar.",
       "default_call_show_caller": "La pantalla de llamada y las notificaciones de llamada del teléfono muestran el nombre de quien llama. Desactivado: solo el nombre de la app.",
       "default_call_system_history": "Las llamadas aparecen en el historial de llamadas del propio teléfono, desde donde se puede devolver la llamada."
+    },
+    "relayPolicy": {
+      "user": "Elige el usuario",
+      "direct": "Directas si es posible",
+      "relay": "Siempre retransmitidas"
+    },
+    "relayPolicyHint": {
+      "user": "se respeta el ajuste «solo por retransmisión» de cada usuario.",
+      "direct": "se ignora el ajuste «solo por retransmisión» de los usuarios. Las llamadas se conectan directamente y usan la retransmisión solo cuando no es posible; quienes participan pueden conocer la dirección IP de los demás.",
+      "relay": "todas las llamadas pasan solo por el servidor de retransmisión (TURN), elija lo que elija el usuario. Consume ancho de banda del servidor de retransmisión."
     },
     "source": {
       "env": "env",
@@ -738,6 +752,8 @@
     "howAuthorize": "¿Cómo la autorizo en el servidor?",
     "changePassword": "Cambiar contraseña",
     "lockNow": "Bloquear ahora",
+    "autoLock": "Bloquear automáticamente tras",
+    "autoLockHint": "Cuando nadie usa la aplicación durante ese tiempo. También se bloquea cuando el ordenador entra en reposo y, en un Mac, cuando se bloquea la pantalla.",
     "resetKey": "Restablecer clave",
     "resetTitle": "¿Eliminar la clave de administración?",
     "resetBody": "La clave cifrada se elimina de esta computadora y se generará una nueva en el próximo inicio.",

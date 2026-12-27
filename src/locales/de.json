@@ -184,6 +184,8 @@
     "system": "System",
     "cpu": "CPU-Last",
     "loadDetail": "Last {{l}} · {{cpus}} CPUs",
+    "cpuProcess": "Serverprozess",
+    "cpuProcessDetail": "Anteil am Prozessor der gesamten Maschine",
     "ram": "Arbeitsspeicher",
     "usedOf": "{{used}} von {{total}} belegt",
     "disk": "Festplatte",
@@ -517,6 +519,7 @@
       "client_latest_ios": "iPhone und iPad: neueste Version",
       "client_min_ios": "iPhone und iPad: Mindestversion",
       "calls_relay_strangers": "Anrufe mit Nicht-Kontakten über das Relay",
+      "calls_relay_policy": "Relay für Anrufe",
       "calls_large_enabled": "Große Gruppenanrufe",
       "default_call_show_caller": "Anrufer anzeigen",
       "default_call_system_history": "Anrufe in der Anrufliste des Telefons"
@@ -535,10 +538,21 @@
       "client_latest": "Ältere Apps zeigen beim Start den Hinweis \"Update verfügbar\", den der Nutzer verschieben kann. Leer: kein Hinweis.",
       "client_min": "Ältere Apps müssen aktualisiert werden, bevor sie genutzt werden können. Erst setzen, wenn die neue Version in allen Stores verfügbar ist. Leer: keine Vorgabe.",
       "calls_relay_strangers": "Anrufe mit Personen, die nicht in den Kontakten eines Nutzers sind, laufen nur über den Relay-Server (TURN), sodass sie seine IP-Adresse nicht sehen. Verbraucht Bandbreite des Relay-Servers. Die Apps übernehmen es bei der nächsten Verbindung.",
+      "calls_relay_policy": "Die Apps übernehmen es bei der nächsten Verbindung.",
       "calls_large_enabled": "Gruppenanrufe mit vielen Teilnehmern laufen über einen separat installierten Medienserver (server-sfu). Wenn aus, funktionieren Gruppenanrufe wie bisher: jedes Gerät ist mit jedem verbunden.",
       "calls_large_unconfigured": "Auf diesem Server ist kein Medienserver konfiguriert (CHATAPP_SFU_URL), daher lässt sich dies nicht einschalten.",
       "default_call_show_caller": "Anrufbildschirm und Anrufbenachrichtigungen des Telefons zeigen den Namen des Anrufers. Aus: nur den Namen der App.",
       "default_call_system_history": "Anrufe erscheinen in der eigenen Anrufliste des Telefons und können von dort zurückgerufen werden."
+    },
+    "relayPolicy": {
+      "user": "Nutzer entscheidet",
+      "direct": "Direkt, wenn möglich",
+      "relay": "Immer über Relay"
+    },
+    "relayPolicyHint": {
+      "user": "Die Einstellung „nur über Relay“ jedes Nutzers wird beachtet.",
+      "direct": "Die Einstellung „nur über Relay“ der Nutzer wird ignoriert. Anrufe werden direkt verbunden und nutzen das Relay nur, wenn das nicht geht; die Teilnehmer können gegenseitig ihre IP-Adresse erfahren.",
+      "relay": "Jeder Anruf läuft nur über den Relay-Server (TURN), egal was der Nutzer gewählt hat. Verbraucht Bandbreite des Relay-Servers."
     },
     "source": {
       "env": "env",
@@ -738,6 +752,8 @@
     "howAuthorize": "Wie autorisiere ich ihn auf dem Server?",
     "changePassword": "Passwort ändern",
     "lockNow": "Jetzt sperren",
+    "autoLock": "Automatisch sperren nach",
+    "autoLockHint": "Wenn die App so lange nicht benutzt wird. Sie wird auch gesperrt, wenn der Computer in den Ruhezustand geht, und auf dem Mac, wenn der Bildschirm gesperrt wird.",
     "resetKey": "Schlüssel zurücksetzen",
     "resetTitle": "Admin-Schlüssel löschen?",
     "resetBody": "Der verschlüsselte Schlüssel wird von diesem Computer gelöscht, und beim nächsten Start wird ein neuer erzeugt.",

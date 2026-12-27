@@ -184,6 +184,8 @@
     "system": "Sistema",
     "cpu": "Carga da CPU",
     "loadDetail": "carga {{l}} · {{cpus}} CPUs",
+    "cpuProcess": "Processo do servidor",
+    "cpuProcessDetail": "parte do processador de toda a máquina",
     "ram": "Memória",
     "usedOf": "{{used}} usados de {{total}}",
     "disk": "Disco",
@@ -517,6 +519,7 @@
       "client_latest_ios": "iPhone e iPad: versão mais recente",
       "client_min_ios": "iPhone e iPad: versão mínima",
       "calls_relay_strangers": "Retransmitir chamadas com não contactos",
+      "calls_relay_policy": "Retransmissão das chamadas",
       "calls_large_enabled": "Chamadas de grupo grandes",
       "default_call_show_caller": "Mostrar quem está a ligar",
       "default_call_system_history": "Chamadas no histórico do telefone"
@@ -535,10 +538,21 @@
       "client_latest": "Apps mais antigos que esta mostram ao abrir uma mensagem de \"atualização disponível\", que o usuário pode adiar. Vazio: nenhuma mensagem.",
       "client_min": "Apps mais antigos que esta precisam ser atualizados antes de poderem ser usados. Defina-a só quando a nova versão estiver disponível em todas as lojas. Vazio: nenhuma exigência.",
       "calls_relay_strangers": "As chamadas com pessoas que não estão nos contactos de um utilizador passam apenas pelo servidor de retransmissão (TURN), pelo que não veem o seu endereço IP. Consome largura de banda do servidor de retransmissão. As aplicações aplicam-no na ligação seguinte.",
+      "calls_relay_policy": "As aplicações aplicam-no na ligação seguinte.",
       "calls_large_enabled": "As chamadas de grupo com muitos participantes passam por um servidor multimédia instalado à parte (server-sfu). Quando desligado, as chamadas de grupo funcionam como antes: cada dispositivo ligado a todos os outros.",
       "calls_large_unconfigured": "Não há nenhum servidor multimédia configurado neste servidor (CHATAPP_SFU_URL), por isso não pode ser ligado.",
       "default_call_show_caller": "O ecrã de chamada e as notificações de chamada do telefone mostram o nome de quem liga. Desligado: apenas o nome da app.",
       "default_call_system_history": "As chamadas aparecem no histórico de chamadas do próprio telefone, de onde se pode ligar de volta."
+    },
+    "relayPolicy": {
+      "user": "Escolha do utilizador",
+      "direct": "Diretas se possível",
+      "relay": "Sempre retransmitidas"
+    },
+    "relayPolicyHint": {
+      "user": "a definição «só por retransmissão» de cada utilizador é respeitada.",
+      "direct": "a definição «só por retransmissão» dos utilizadores é ignorada. As chamadas ligam-se diretamente e só usam a retransmissão quando isso não é possível; quem participa pode ficar a saber o endereço IP dos outros.",
+      "relay": "todas as chamadas passam apenas pelo servidor de retransmissão (TURN), seja qual for a escolha do utilizador. Consome largura de banda do servidor de retransmissão."
     },
     "source": {
       "env": "env",
@@ -738,6 +752,8 @@
     "howAuthorize": "Como autorizo no servidor?",
     "changePassword": "Alterar senha",
     "lockNow": "Bloquear agora",
+    "autoLock": "Bloquear automaticamente após",
+    "autoLockHint": "Quando ninguém usa a aplicação durante este tempo. Também é bloqueada quando o computador entra em suspensão e, num Mac, quando o ecrã é bloqueado.",
     "resetKey": "Redefinir chave",
     "resetTitle": "Apagar a chave de administrador?",
     "resetBody": "A chave criptografada é apagada deste computador e uma nova será gerada na próxima abertura.",

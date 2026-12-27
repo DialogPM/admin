@@ -184,6 +184,8 @@
     "system": "系统",
     "cpu": "CPU 负载",
     "loadDetail": "负载 {{l}} · {{cpus}} 个 CPU",
+    "cpuProcess": "服务器进程",
+    "cpuProcessDetail": "占整台机器处理器的比例",
     "ram": "内存",
     "usedOf": "已用 {{used}}，共 {{total}}",
     "disk": "磁盘",
@@ -513,6 +515,7 @@
       "client_latest_ios": "iPhone 和 iPad：最新版本",
       "client_min_ios": "iPhone 和 iPad：最低版本",
       "calls_relay_strangers": "中继与非联系人的通话",
+      "calls_relay_policy": "通话中继",
       "calls_large_enabled": "大型群组通话",
       "default_call_show_caller": "显示来电者",
       "default_call_system_history": "通话显示在手机通话记录中"
@@ -531,10 +534,21 @@
       "client_latest": "低于此版本的应用在启动时显示\"有可用更新\"提示，用户可以推迟。留空：不提示。",
       "client_min": "低于此版本的应用必须更新后才能使用。请仅在新版本已在所有应用商店上架后设置。留空：不作要求。",
       "calls_relay_strangers": "与不在用户联系人中的人通话时，仅通过中继服务器 (TURN) 传输，对方看不到用户的 IP 地址。会占用中继服务器的带宽。应用在下次连接时生效。",
+      "calls_relay_policy": "应用在下次连接时生效。",
       "calls_large_enabled": "参与人数较多的群组通话通过单独安装的媒体服务器 (server-sfu) 进行。关闭时，群组通话与以前一样：每台设备与其他所有设备相连。",
       "calls_large_unconfigured": "此服务器未配置媒体服务器 (CHATAPP_SFU_URL)，因此无法开启。",
       "default_call_show_caller": "手机的来电界面和来电通知显示来电者的名字。关闭时只显示应用名称。",
       "default_call_system_history": "通话会出现在手机自带的通话记录中，可从那里回拨。"
+    },
+    "relayPolicy": {
+      "user": "由用户选择",
+      "direct": "尽可能直连",
+      "relay": "始终中继"
+    },
+    "relayPolicyHint": {
+      "user": "遵循每位用户的“仅通过中继”设置。",
+      "direct": "忽略用户的“仅通过中继”设置。通话直接连接，仅在无法直连时使用中继；通话双方可能获知彼此的 IP 地址。",
+      "relay": "无论用户如何选择，所有通话都只经过中继服务器 (TURN)。会占用中继服务器的带宽。"
     },
     "source": {
       "env": "env",
@@ -733,6 +747,8 @@
     "howAuthorize": "如何在服务器上授权？",
     "changePassword": "更改密码",
     "lockNow": "立即锁定",
+    "autoLock": "自动锁定时间",
+    "autoLockHint": "在这段时间内无人使用应用时锁定。电脑进入睡眠时，以及在 Mac 上屏幕锁定时，也会锁定。",
     "resetKey": "重置密钥",
     "resetTitle": "删除管理员密钥？",
     "resetBody": "加密的密钥将从本机删除，下次启动时会生成新密钥。",

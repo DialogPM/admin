@@ -184,6 +184,8 @@
     "system": "Système",
     "cpu": "Charge CPU",
     "loadDetail": "charge {{l}} · {{cpus}} CPU",
+    "cpuProcess": "Processus du serveur",
+    "cpuProcessDetail": "part du processeur de toute la machine",
     "ram": "Mémoire",
     "usedOf": "{{used}} utilisés sur {{total}}",
     "disk": "Disque",
@@ -517,6 +519,7 @@
       "client_latest_ios": "iPhone et iPad : dernière version",
       "client_min_ios": "iPhone et iPad : version minimale",
       "calls_relay_strangers": "Relayer les appels avec les non-contacts",
+      "calls_relay_policy": "Relais pour les appels",
       "calls_large_enabled": "Grands appels de groupe",
       "default_call_show_caller": "Afficher qui appelle",
       "default_call_system_history": "Appels dans l'historique du téléphone"
@@ -535,10 +538,21 @@
       "client_latest": "Les applications plus anciennes affichent au démarrage un message \"mise à jour disponible\" que l'utilisateur peut reporter. Vide : aucun message.",
       "client_min": "Les applications plus anciennes doivent être mises à jour avant de pouvoir être utilisées. Ne la définissez que lorsque la nouvelle version est disponible dans toutes les boutiques. Vide : aucune exigence.",
       "calls_relay_strangers": "Les appels avec des personnes absentes des contacts d'un utilisateur passent uniquement par le serveur relais (TURN) : elles ne voient pas son adresse IP. Consomme la bande passante du serveur relais. Les applications l'appliquent à leur prochaine connexion.",
+      "calls_relay_policy": "Les applications l'appliquent à leur prochaine connexion.",
       "calls_large_enabled": "Les appels de groupe à nombreux participants passent par un serveur média installé séparément (server-sfu). Désactivé, les appels de groupe fonctionnent comme avant : chaque appareil connecté à tous les autres.",
       "calls_large_unconfigured": "Aucun serveur média n'est configuré sur ce serveur (CHATAPP_SFU_URL) : cette option ne peut pas être activée.",
       "default_call_show_caller": "L'écran d'appel et les notifications d'appel du téléphone affichent le nom de l'appelant. Désactivé : seulement le nom de l'application.",
       "default_call_system_history": "Les appels apparaissent dans l'historique des appels du téléphone, d'où l'on peut rappeler."
+    },
+    "relayPolicy": {
+      "user": "Choix de l'utilisateur",
+      "direct": "Direct si possible",
+      "relay": "Toujours relayés"
+    },
+    "relayPolicyHint": {
+      "user": "le réglage « relais uniquement » de chaque utilisateur est respecté.",
+      "direct": "le réglage « relais uniquement » des utilisateurs est ignoré. Les appels se connectent directement et n'utilisent le relais que si c'est impossible ; les participants peuvent connaître l'adresse IP les uns des autres.",
+      "relay": "chaque appel passe uniquement par le serveur relais (TURN), quel que soit le choix de l'utilisateur. Consomme la bande passante du serveur relais."
     },
     "source": {
       "env": "env",
@@ -738,6 +752,8 @@
     "howAuthorize": "Comment l'autoriser sur le serveur ?",
     "changePassword": "Changer le mot de passe",
     "lockNow": "Verrouiller maintenant",
+    "autoLock": "Verrouiller automatiquement après",
+    "autoLockHint": "Quand personne n'utilise l'application pendant ce temps. Elle se verrouille aussi quand l'ordinateur se met en veille et, sur un Mac, quand l'écran est verrouillé.",
     "resetKey": "Réinitialiser la clé",
     "resetTitle": "Supprimer la clé d'administration ?",
     "resetBody": "La clé chiffrée est supprimée de cet ordinateur et une nouvelle sera générée au prochain démarrage.",

@@ -184,6 +184,8 @@
     "system": "Systeem",
     "cpu": "CPU-belasting",
     "loadDetail": "belasting {{l}} · {{cpus}} CPU's",
+    "cpuProcess": "Serverproces",
+    "cpuProcessDetail": "aandeel van de processor van de hele machine",
     "ram": "Geheugen",
     "usedOf": "{{used}} gebruikt van {{total}}",
     "disk": "Schijf",
@@ -517,6 +519,7 @@
       "client_latest_ios": "iPhone en iPad: nieuwste versie",
       "client_min_ios": "iPhone en iPad: minimumversie",
       "calls_relay_strangers": "Gesprekken met niet-contacten via de relay",
+      "calls_relay_policy": "Relay voor gesprekken",
       "calls_large_enabled": "Grote groepsgesprekken",
       "default_call_show_caller": "Tonen wie er belt",
       "default_call_system_history": "Gesprekken in de oproepgeschiedenis"
@@ -535,10 +538,21 @@
       "client_latest": "Oudere apps tonen bij het starten een melding \"update beschikbaar\", die de gebruiker kan uitstellen. Leeg: geen melding.",
       "client_min": "Oudere apps moeten worden bijgewerkt voordat ze kunnen worden gebruikt. Stel dit pas in als de nieuwe versie in elke store beschikbaar is. Leeg: geen vereiste.",
       "calls_relay_strangers": "Gesprekken met mensen die niet in de contacten van een gebruiker staan, lopen alleen via de relayserver (TURN), zodat zij het IP-adres van de gebruiker niet zien. Kost bandbreedte van de relayserver. Apps passen het toe bij de volgende verbinding.",
+      "calls_relay_policy": "Apps passen het toe bij de volgende verbinding.",
       "calls_large_enabled": "Groepsgesprekken met veel deelnemers lopen via een apart geïnstalleerde mediaserver (server-sfu). Indien uit, werken groepsgesprekken zoals voorheen: elk apparaat verbonden met elk ander.",
       "calls_large_unconfigured": "Op deze server is geen mediaserver geconfigureerd (CHATAPP_SFU_URL), dus dit kan niet worden ingeschakeld.",
       "default_call_show_caller": "Het belscherm en de belmeldingen van de telefoon tonen de naam van de beller. Uit: alleen de naam van de app.",
       "default_call_system_history": "Gesprekken verschijnen in de eigen oproepgeschiedenis van de telefoon, van waaruit kan worden teruggebeld."
+    },
+    "relayPolicy": {
+      "user": "Keuze van gebruiker",
+      "direct": "Direct indien mogelijk",
+      "relay": "Altijd via relay"
+    },
+    "relayPolicyHint": {
+      "user": "de instelling 'alleen via relay' van elke gebruiker wordt gevolgd.",
+      "direct": "de instelling 'alleen via relay' van gebruikers wordt genegeerd. Gesprekken verbinden rechtstreeks en gebruiken de relay alleen als dat niet lukt; deelnemers kunnen elkaars IP-adres te weten komen.",
+      "relay": "elk gesprek loopt alleen via de relayserver (TURN), wat de gebruiker ook koos. Kost bandbreedte van de relayserver."
     },
     "source": {
       "env": "env",
@@ -738,6 +752,8 @@
     "howAuthorize": "Hoe autoriseer ik hem op de server?",
     "changePassword": "Wachtwoord wijzigen",
     "lockNow": "Nu vergrendelen",
+    "autoLock": "Automatisch vergrendelen na",
+    "autoLockHint": "Als niemand de app zo lang gebruikt. De app wordt ook vergrendeld als de computer in de sluimerstand gaat en, op een Mac, als het scherm wordt vergrendeld.",
     "resetKey": "Sleutel resetten",
     "resetTitle": "De beheersleutel verwijderen?",
     "resetBody": "De versleutelde sleutel wordt van deze computer verwijderd en bij de volgende start wordt een nieuwe gegenereerd.",

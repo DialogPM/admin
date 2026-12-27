@@ -184,6 +184,8 @@
     "system": "System",
     "cpu": "CPU load",
     "loadDetail": "load {{l}} · {{cpus}} CPUs",
+    "cpuProcess": "Server process",
+    "cpuProcessDetail": "share of the whole machine's processor",
     "ram": "Memory",
     "usedOf": "{{used}} used of {{total}}",
     "disk": "Disk",
@@ -517,6 +519,7 @@
       "client_latest_ios": "iPhone and iPad: latest version",
       "client_min_ios": "iPhone and iPad: minimum version",
       "calls_relay_strangers": "Relay calls with non-contacts",
+      "calls_relay_policy": "Relay for calls",
       "calls_large_enabled": "Large group calls",
       "default_call_show_caller": "Show who is calling",
       "default_call_system_history": "Calls in the phone's call history"
@@ -535,10 +538,21 @@
       "client_latest": "Apps older than this show an \"update available\" message at start, which the user can postpone. Empty: no message.",
       "client_min": "Apps older than this must update before they can be used. Set it only once the new version is available in every store. Empty: no requirement.",
       "calls_relay_strangers": "Calls with people who are not in a user's contacts go only through the relay server (TURN), so they do not see the user's IP address. Uses the relay server's bandwidth. Apps apply it the next time they connect.",
+      "calls_relay_policy": "Apps apply it the next time they connect.",
       "calls_large_enabled": "Group calls with many participants go through a separately installed media server (server-sfu). When off, group calls work as before: each device connected to every other.",
       "calls_large_unconfigured": "No media server is configured on this server (CHATAPP_SFU_URL), so this cannot be turned on.",
       "default_call_show_caller": "The phone's call screen and call notifications show the caller's name. Off: only the app's name.",
       "default_call_system_history": "Calls appear in the phone's own call history, from where they can be called back."
+    },
+    "relayPolicy": {
+      "user": "User's choice",
+      "direct": "Direct when possible",
+      "relay": "Always relay"
+    },
+    "relayPolicyHint": {
+      "user": "each user's \"relay only\" setting is respected.",
+      "direct": "the users' \"relay only\" setting is ignored. Calls connect directly and use the relay only when they cannot; people in a call may learn each other's IP address.",
+      "relay": "every call goes only through the relay server (TURN), whatever the user chose. Uses the relay server's bandwidth."
     },
     "source": {
       "env": "env",
@@ -738,6 +752,8 @@
     "howAuthorize": "How do I authorize it on the server?",
     "changePassword": "Change password",
     "lockNow": "Lock now",
+    "autoLock": "Lock automatically after",
+    "autoLockHint": "When nobody uses the app for this long. It also locks when the computer sleeps and, on a Mac, when the screen is locked.",
     "resetKey": "Reset key",
     "resetTitle": "Delete the admin key?",
     "resetBody": "The encrypted key is deleted from this computer and a new one will be generated at the next start.",

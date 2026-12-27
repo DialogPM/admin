@@ -2,6 +2,7 @@ import { ActionIcon, Alert, Button, Code, CopyButton, Group, Loader, Radio, Stac
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { AdminError } from "../lib/api";
+import { fmtNum } from "../lib/format";
 import { useNow } from "../lib/hooks";
 import { passwordStrength, type PasswordRule } from "../lib/password";
 import { useSession } from "../lib/session";
@@ -93,7 +94,8 @@ export function Gauge({ label, pct, detail, tone }: { label: string; pct: number
     <div className={`gauge tone-${tone}`}>
       <div className="gauge-top">
         <span>{label}</span>
-        <b>{pct === null ? "—" : `${Math.round(pct)}%`}</b>
+        {/* Under 10% one decimal shows: a server process that uses 0.3% is not at "0%". */}
+        <b>{pct === null ? "—" : `${fmtNum(pct, pct < 10 ? 1 : 0)}%`}</b>
       </div>
       <div className="gauge-bar" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p)}>
         <i style={{ width: `${p}%` }} />

@@ -184,6 +184,8 @@
     "system": "시스템",
     "cpu": "CPU 부하",
     "loadDetail": "부하 {{l}} · CPU {{cpus}}개",
+    "cpuProcess": "서버 프로세스",
+    "cpuProcessDetail": "전체 머신 프로세서 중 차지하는 비율",
     "ram": "메모리",
     "usedOf": "{{total}} 중 {{used}} 사용",
     "disk": "디스크",
@@ -513,6 +515,7 @@
       "client_latest_ios": "iPhone 및 iPad: 최신 버전",
       "client_min_ios": "iPhone 및 iPad: 최소 버전",
       "calls_relay_strangers": "연락처에 없는 사람과의 통화 중계",
+      "calls_relay_policy": "통화 중계 방식",
       "calls_large_enabled": "대규모 그룹 통화",
       "default_call_show_caller": "발신자 표시",
       "default_call_system_history": "휴대폰 통화 기록에 표시"
@@ -531,10 +534,21 @@
       "client_latest": "이보다 오래된 앱은 시작 시 \"업데이트 가능\" 메시지를 표시하며, 사용자가 미룰 수 있습니다. 비워 두면 메시지 없음.",
       "client_min": "이보다 오래된 앱은 업데이트해야 사용할 수 있습니다. 새 버전이 모든 스토어에 출시된 후에만 설정하세요. 비워 두면 요구 사항 없음.",
       "calls_relay_strangers": "사용자의 연락처에 없는 사람과의 통화는 중계 서버(TURN)만 거치므로 상대방이 사용자의 IP 주소를 볼 수 없습니다. 중계 서버의 대역폭을 사용합니다. 앱은 다음 연결 시 적용합니다.",
+      "calls_relay_policy": "앱은 다음 연결 시 적용합니다.",
       "calls_large_enabled": "참가자가 많은 그룹 통화는 별도로 설치하는 미디어 서버(server-sfu)를 거칩니다. 끄면 그룹 통화는 이전처럼 각 기기가 서로 직접 연결됩니다.",
       "calls_large_unconfigured": "이 서버에는 미디어 서버가 설정되어 있지 않아(CHATAPP_SFU_URL) 켤 수 없습니다.",
       "default_call_show_caller": "휴대폰의 통화 화면과 통화 알림에 발신자 이름을 표시합니다. 끄면 앱 이름만 표시합니다.",
       "default_call_system_history": "통화가 휴대폰 자체 통화 기록에 표시되며, 거기서 다시 전화할 수 있습니다."
+    },
+    "relayPolicy": {
+      "user": "사용자 선택",
+      "direct": "가능하면 직접 연결",
+      "relay": "항상 중계"
+    },
+    "relayPolicyHint": {
+      "user": "각 사용자의 ‘중계만 사용’ 설정을 따릅니다.",
+      "direct": "사용자의 ‘중계만 사용’ 설정을 무시합니다. 통화는 직접 연결되며 불가능할 때만 중계 서버를 사용합니다. 통화 참여자가 서로의 IP 주소를 알 수 있습니다.",
+      "relay": "사용자의 선택과 관계없이 모든 통화가 중계 서버(TURN)만 거칩니다. 중계 서버의 대역폭을 사용합니다."
     },
     "source": {
       "env": "env",
@@ -733,6 +747,8 @@
     "howAuthorize": "서버에서 어떻게 승인하나요?",
     "changePassword": "비밀번호 변경",
     "lockNow": "지금 잠그기",
+    "autoLock": "자동 잠금 시간",
+    "autoLockHint": "이 시간 동안 아무도 앱을 사용하지 않으면 잠깁니다. 컴퓨터가 잠자기 상태가 되거나 Mac에서 화면이 잠길 때도 잠깁니다.",
     "resetKey": "키 초기화",
     "resetTitle": "관리자 키를 삭제할까요?",
     "resetBody": "암호화된 키가 이 컴퓨터에서 삭제되며, 다음에 시작할 때 새 키가 생성됩니다.",

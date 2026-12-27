@@ -242,7 +242,7 @@ function GroupDetail({ id, onClose }: { id: string; onClose: () => void }) {
   const { t } = useTranslation();
   const version = useSession((s) => s.version);
   const openAccount = useSession((s) => s.openAccount);
-  const q = useAdminQuery<AdminGroupDetail>(`/v1/admin/groups/${id}`, null, version);
+  const q = useAdminQuery<AdminGroupDetail>(`/v1/admin/groups/${encodeURIComponent(id)}`, null, version);
   if (q.error) return <ApiErrorAlert error={q.error} onRetry={q.reload} />;
   const g = q.data;
   if (!g) return <Loading />;
