@@ -5,6 +5,8 @@
 
 pub mod autolock;
 pub mod keyfile;
+#[cfg(desktop)]
+pub mod mcp;
 pub mod push;
 pub mod quick;
 pub mod signing;
@@ -44,6 +46,9 @@ struct Inner {
     /// Tells the server this installation from the admin's others (X-Admin-Device): random, made
     /// at the first start. It opens nothing and is no secret.
     device_id: String,
+    /// Access for an AI assistant (mcp/): off until the admin turns it on.
+    #[cfg(desktop)]
+    mcp: mcp::Settings,
 }
 
 /// "Unlock with Touch ID" as saved in the configuration: which key is in the Keychain and
@@ -63,6 +68,8 @@ pub struct AdminState {
     /// Whether the server at an address takes signatures that name it (signing.rs, version 2),
     /// and when that was asked.
     signature_v2: Mutex<Option<(String, bool, std::time::Instant)>>,
+    #[cfg(desktop)]
+    mcp: mcp::Runtime,
 }
 
 /// How long "this server only takes the first version" is believed: it may be updated meanwhile.
@@ -99,6 +106,9 @@ struct Config {
     auto_lock_minutes: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     device_id: Option<String>,
+    #[cfg(desktop)]
+    #[serde(default, deserialize_with = "mcp::Settings::read")]
+    mcp: mcp::Settings,
 }
 
 #[derive(Serialize)]
@@ -119,6 +129,8 @@ pub struct Status {
     /// The app locks itself after this many minutes without use.
     auto_lock_minutes: u32,
     auto_lock_choices: [u32; 5],
+    /// This copy can let an AI assistant in (mcp/): computers only.
+    mcp_supported: bool,
 }
 
 #[derive(Serialize)]
@@ -185,6 +197,8 @@ fn persist(inner: &Inner) -> CmdResult<()> {
             touch_id: inner.touch_id.clone(),
             auto_lock_minutes: Some(inner.auto_lock_minutes),
             device_id: Some(inner.device_id.clone()),
+            #[cfg(desktop)]
+            mcp: inner.mcp.clone(),
         },
     )
 }
@@ -281,6 +295,7 @@ fn admin_status(state: State<'_, AdminState>) -> CmdResult<Status> {
         other_server_url: inner.other_server_url.clone(),
         auto_lock_minutes: inner.auto_lock_minutes,
         auto_lock_choices: autolock::CHOICES,
+        mcp_supported: cfg!(desktop),
     })
 }
 
@@ -360,6 +375,9 @@ async fn admin_change_password(state: State<'_, AdminState>, old_password: Strin
 fn admin_reset_key(app: tauri::AppHandle, state: State<'_, AdminState>) -> CmdResult<()> {
     // Notifications were for the admin whose key this was.
     push::stop(&app);
+    // So was the access given to an AI assistant.
+    #[cfg(desktop)]
+    mcp::revoke(&state);
     let mut inner = state.inner.lock().map_err(|_| "poisoned")?;
     inner.key = None;
     // The copy in the Keychain goes with the key.
@@ -494,6 +512,12 @@ async fn admin_request(
     path: String,
     body: Option<serde_json::Value>,
 ) -> CmdResult<Response> {
+    signed_request(&state, &method, &path, body).await
+}
+
+/// The one way to the server's admin API, for the panel and for an AI assistant (mcp/) alike:
+/// signs with the unlocked key and sends. `locked` when there is none.
+async fn signed_request(state: &AdminState, method: &str, path: &str, body: Option<serde_json::Value>) -> CmdResult<Response> {
     let method = method.to_ascii_uppercase();
     let m = match method.as_str() {
         "GET" => reqwest::Method::GET,
@@ -502,7 +526,7 @@ async fn admin_request(
         "DELETE" => reqwest::Method::DELETE,
         _ => return Err("invalid_method".into()),
     };
-    validate_path(&path)?;
+    validate_path(path)?;
     let (base, key, device) = {
         let inner = state.inner.lock().map_err(|_| "poisoned")?;
         let key = inner.key.as_ref().ok_or("locked")?.clone();
@@ -511,12 +535,12 @@ async fn admin_request(
     if base.is_empty() {
         return Err("no_server".into());
     }
-    let (url, target) = request_target(&base, &path)?;
+    let (url, target) = request_target(&base, path)?;
     let bytes = match &body {
         Some(v) => serde_json::to_vec(v).map_err(|e| e.to_string())?,
         None => Vec::new(),
     };
-    let v2 = signs_for_server(&state, &base).await;
+    let v2 = signs_for_server(state, &base).await;
     let h = if v2 { signing::sign_for(&key, &method, &url, &bytes) } else { signing::sign(&key, &method, &target, &bytes) };
     drop(key);
     let mut req = state
@@ -635,10 +659,14 @@ struct NoticeStatement {
 /// Signs a notice for one account or for everyone (`*`), and its video.
 #[tauri::command]
 fn admin_sign_notice(state: State<'_, AdminState>, target: String, title: String, body: String, media: Option<signing::Media>) -> CmdResult<NoticeStatement> {
+    signed_notice(&state, &target, &title, &body, media)
+}
+
+fn signed_notice(state: &AdminState, target: &str, title: &str, body: &str, media: Option<signing::Media>) -> CmdResult<NoticeStatement> {
     let inner = state.inner.lock().map_err(|_| "poisoned")?;
     let key = inner.key.as_ref().ok_or("locked")?;
-    let notice = signing::sign_notice(key, &target, &title, &body)?;
-    let media_signature = media.map(|m| signing::sign_notice_media(key, &target, &title, &body, &notice, &m)).transpose()?;
+    let notice = signing::sign_notice(key, target, title, body)?;
+    let media_signature = media.map(|m| signing::sign_notice_media(key, target, title, body, &notice, &m)).transpose()?;
     Ok(NoticeStatement { notice, media_signature })
 }
 
@@ -719,7 +747,20 @@ pub fn run() {
             let auto_lock_minutes = cfg.auto_lock_minutes.filter(|m| autolock::CHOICES.contains(m)).unwrap_or(autolock::DEFAULT_MINUTES);
             let device_id = device_id_of(&cfg);
             let new_device = cfg.device_id.as_ref() != Some(&device_id);
-            let inner = Inner { data_dir, server_url, other_server_url, key: None, touch_id: cfg.touch_id, keyring_service, auto_lock_minutes, device_id };
+            #[cfg(desktop)]
+            let mcp_runtime = mcp::Runtime::new(&data_dir);
+            let inner = Inner {
+                data_dir,
+                server_url,
+                other_server_url,
+                key: None,
+                touch_id: cfg.touch_id,
+                keyring_service,
+                auto_lock_minutes,
+                device_id,
+                #[cfg(desktop)]
+                mcp: cfg.mcp,
+            };
             if new_device {
                 if let Err(e) = persist(&inner) {
                     log::warn!("could not save the id of this installation: {e}");
@@ -731,7 +772,11 @@ pub fn run() {
                 upload: Mutex::new(None),
                 activity: autolock::Use::default(),
                 signature_v2: Mutex::new(None),
+                #[cfg(desktop)]
+                mcp: mcp_runtime,
             });
+            #[cfg(desktop)]
+            mcp::start(app.handle());
             autolock::watch(app.handle().clone());
             // Last: its page asks for the state as soon as it loads.
             create_main_window(app)?;
@@ -764,7 +809,17 @@ pub fn run() {
             push::push_opened,
             updater::update_status,
             updater::update_check,
-            updater::update_install
+            updater::update_install,
+            #[cfg(desktop)]
+            mcp::mcp_status,
+            #[cfg(desktop)]
+            mcp::mcp_set,
+            #[cfg(desktop)]
+            mcp::mcp_new_token,
+            #[cfg(desktop)]
+            mcp::mcp_activity,
+            #[cfg(desktop)]
+            mcp::mcp_clear_activity
         ])
         .build(context)
         .expect("error while building Dialog Admin");
@@ -787,7 +842,7 @@ mod tests {
 
     #[test]
     fn the_other_server_is_kept() {
-        let cfg = |a: Option<&str>, b: Option<&str>| Config { server_url: a.map(str::to_string), other_server_url: b.map(str::to_string), touch_id: None, auto_lock_minutes: None, device_id: None };
+        let cfg = |a: Option<&str>, b: Option<&str>| Config { server_url: a.map(str::to_string), other_server_url: b.map(str::to_string), ..Default::default() };
         // Nothing saved: the official server, and no other.
         assert_eq!(servers_of(&cfg(None, None)), (DEFAULT_SERVER_URL.to_string(), String::new()));
         // An older configuration with a server of the admin's own.

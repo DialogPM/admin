@@ -40,6 +40,12 @@ futures-util = { version = "0.3", default-features = false }
 # endpoint (src/updater.rs). On a phone the store or the downloaded package updates the app.
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-updater = "2.10"
+# The MCP server (src/mcp/): the HTTP server of the library reqwest already brings, so no new crate.
+hyper = { version = "1", default-features = false, features = ["http1", "server"] }
+hyper-util = { version = "0.1", default-features = false, features = ["tokio"] }
+http-body-util = "0.1"
+tokio = { version = "1", default-features = false, features = ["net", "rt", "sync", "time"] }
+subtle = "2"
 
 # Unlocking with Touch ID or Face ID (src/quick.rs): the Keychain and LocalAuthentication.
 [target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]

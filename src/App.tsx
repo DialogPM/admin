@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Icon, type IconName } from "./components/Icon";
 import { AccountDrawer, Accounts } from "./features/Accounts";
 import { Attachments } from "./features/Attachments";
+import { AiActivity } from "./features/AiActivity";
 import { AppSettings } from "./features/AppSettings";
 import { Groups } from "./features/Groups";
 import { Dashboard } from "./features/Dashboard";
@@ -36,6 +37,7 @@ const NAV: { page: Page; icon: IconName }[] = [
   { page: "security", icon: "shield" },
   { page: "calls", icon: "phone" },
   { page: "logs", icon: "list" },
+  { page: "ai", icon: "plug" },
 ];
 
 export function App() {
@@ -126,7 +128,7 @@ function Shell() {
             <Icon name="x" size={20} />
           </UnstyledButton>
         </div>
-        <nav className="nav">{NAV.map((n) => navItem(n.page, n.icon))}</nav>
+        <nav className="nav">{NAV.filter((n) => n.page !== "ai" || status?.mcp_supported).map((n) => navItem(n.page, n.icon))}</nav>
         <div className="nav-bottom">
           {navItem("settings", "gear")}
           <div className="nav-actions">
@@ -159,6 +161,7 @@ function Shell() {
           {page === "security" && <Security />}
           {page === "calls" && <Calls />}
           {page === "logs" && <Logs />}
+          {page === "ai" && <AiActivity />}
           {page === "settings" && <AppSettings />}
           <footer className="privacy">
             <Icon name="shield" size={15} />

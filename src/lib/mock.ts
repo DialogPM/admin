@@ -13,6 +13,8 @@ import type {
   CallReports,
   CallsStats,
   LogLine,
+  McpEntry,
+  McpStatus,
   Notice,
   Overview,
   PushRegistration,
@@ -956,6 +958,36 @@ function route(method: Method, path: string, body: unknown): RawResponse {
   return { status: 404, json: null };
 }
 
+// ---------------------------------------------------------------- AI access
+
+const mcp: Omit<McpStatus, "running" | "problem" | "addresses"> = { enabled: false, port: 7790, network: false, level: "read", has_token: false };
+
+function mcpEntries(): McpEntry[] {
+  const base = { client_name: "example-assistant", client_version: "2.1.0", address: "127.0.0.1", server: OFFICIAL_SERVER, code: "", error: "", outcome: "ok", changed: "no" } as const;
+  const ago = (min: number) => Date.now() - min * 60_000;
+  return [
+    { ...base, id: "a1", at: ago(1), tool: "get_overview", arguments: {} },
+    {
+      ...base,
+      id: "a2",
+      at: ago(3),
+      tool: "change_server_settings",
+      arguments: { settings: { pow_bits: 22, registration_enabled: false } },
+      changed: "yes",
+      changes: [
+        { key: "pow_bits", before: { value: 20, source: "env" }, after: { value: 22, source: "override" } },
+        { key: "registration_enabled", before: { value: true, source: "env" }, after: { value: false, source: "override" } },
+      ],
+    },
+    { ...base, id: "a3", at: ago(5), tool: "ban_account", arguments: { id: "0b6c8a52-3c1e-4f0e-9a43-2d4f7d1e8b11", reason: "spam" }, changed: "yes" },
+    { ...base, id: "a4", at: ago(9), tool: "send_notice", arguments: { target: "*", title: "Maintenance", body: "Tonight from 02:00." }, outcome: "refused", code: "not_allowed", error: "Reading only." },
+    { ...base, id: "a5", at: ago(14), tool: "delete_notice", arguments: { id: 12 }, outcome: "error", code: "network", error: "The Dialog server did not answer (timeout).", changed: "unknown" },
+    { ...base, id: "a6", at: ago(31), tool: "get_report", arguments: { id: 7 }, outcome: "error", code: "http_404", error: "The Dialog server answered 404: unknown report" },
+    { ...base, id: "a7", at: ago(55), tool: "", client_name: "", client_version: "", address: "192.168.1.23", arguments: null, outcome: "refused", code: "unauthorized", error: "The access token is missing or wrong." },
+  ];
+}
+let mcpLog: McpEntry[] | null = null;
+
 // ---------------------------------------------------------------- backend
 
 export const mockBackend: Backend = {
@@ -968,6 +1000,7 @@ export const mockBackend: Backend = {
       touch_id_enabled: touchId && !!persisted.publicKey,
       auto_lock_minutes: autoLockMinutes,
       auto_lock_choices: [5, 10, 30, 60, 240],
+      mcp_supported: true,
     };
   },
   async createKey(password) {
@@ -1115,5 +1148,35 @@ export const mockBackend: Backend = {
   },
   async updateInstall() {
     throw "not_found";
+  },
+  async mcpStatus() {
+    await delay(60);
+    const addresses = ["127.0.0.1", ...(mcp.network ? ["192.168.1.10"] : [])].map((h) => `http://${h}:${mcp.port}/mcp`);
+    return { ...mcp, running: mcp.enabled, problem: null, addresses };
+  },
+  async mcpSet(settings) {
+    await delay(150);
+    if (!unlocked) throw "locked";
+    if (settings.port < 1024 || settings.port > 65535) throw "mcp_invalid_port";
+    if (settings.enabled && !mcp.has_token) throw "mcp_no_token";
+    // To see that message: 8080 is taken in the demo.
+    if (settings.port === 8080) throw "mcp_port_in_use";
+    Object.assign(mcp, settings);
+  },
+  async mcpNewToken() {
+    if (!unlocked) throw "locked";
+    mcp.has_token = true;
+    return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+  },
+  async mcpActivity(changesOnly) {
+    await delay(80);
+    mcpLog ??= mcpEntries();
+    return mcpLog.filter((e) => !changesOnly || e.changed !== "no");
+  },
+  async mcpClearActivity() {
+    mcpLog = [];
+  },
+  async onMcpActivity() {
+    return () => undefined;
   },
 };

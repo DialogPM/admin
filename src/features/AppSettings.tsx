@@ -4,6 +4,7 @@ import { notifications } from "@mantine/notifications";
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "../components/Icon";
+import { McpCard } from "../components/McpCard";
 import { PushCard } from "../components/PushCard";
 import { KeyQrModal } from "../components/KeyTransfer";
 import { Card, Copyable, KeyInstructions, PageHeader, PasswordStrength, ServerChoice } from "../components/ui";
@@ -242,6 +243,8 @@ export function AppSettings() {
       </Card>
 
       <PushCard key={status?.server_url} />
+
+      {status?.mcp_supported && <McpCard />}
 
       <Card title={t("app.appearance")} icon="palette">
         <div className="form-rows">

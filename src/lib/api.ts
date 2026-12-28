@@ -2,7 +2,7 @@
 // key never reaches the webview); in a plain browser or with VITE_MOCK=1 an in-memory mock
 // with realistic data is used instead (lazy-loaded, not part of the Tauri bundle's main chunk).
 
-import type { AdminStatus, NoticeMedia, NoticeStatement, PushStatus, PushToken, RawResponse, Statement, UpdateStatus } from "./types";
+import type { AdminStatus, McpEntry, McpLevel, McpStatus, NoticeMedia, NoticeStatement, PushStatus, PushToken, RawResponse, Statement, UpdateStatus } from "./types";
 
 export const IS_TAURI =
   typeof window !== "undefined" &&
@@ -60,6 +60,17 @@ export interface Backend {
   /** Downloads, verifies and installs the update; the app then restarts. */
   /** `version`: the one shown; another one is not installed. */
   updateInstall(version: string): Promise<void>;
+  /** Access for an AI assistant (computers only, `mcp_supported`). */
+  mcpStatus(): Promise<McpStatus>;
+  /** The key must be unlocked, here and for a new token. */
+  mcpSet(settings: { enabled: boolean; port: number; network: boolean; level: McpLevel }): Promise<void>;
+  /** Makes a token and returns it, this once; the one before stops working. */
+  mcpNewToken(): Promise<string>;
+  /** What assistants did, newest first. */
+  mcpActivity(changesOnly: boolean): Promise<McpEntry[]>;
+  mcpClearActivity(): Promise<void>;
+  /** Calls `handler` when something was added; resolves with what stops it. */
+  onMcpActivity(handler: () => void): Promise<() => void>;
 }
 
 async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
@@ -109,6 +120,12 @@ const tauriBackend: Backend = {
   updateStatus: () => invoke("update_status"),
   updateCheck: () => invoke("update_check"),
   updateInstall: (version) => invoke("update_install", { version }),
+  mcpStatus: () => invoke("mcp_status"),
+  mcpSet: (settings) => invoke("mcp_set", { ...settings }),
+  mcpNewToken: () => invoke("mcp_new_token"),
+  mcpActivity: (changesOnly) => invoke("mcp_activity", { changesOnly }),
+  mcpClearActivity: () => invoke("mcp_clear_activity"),
+  onMcpActivity: async (handler) => (await import("@tauri-apps/api/event")).listen("mcp_activity", handler),
 };
 
 let mock: Promise<Backend> | null = null;

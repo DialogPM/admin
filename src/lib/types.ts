@@ -20,6 +20,51 @@ export interface AdminStatus {
   /** The app locks itself after this many minutes without use. */
   auto_lock_minutes: number;
   auto_lock_choices: number[];
+  /** This copy can let an AI assistant in through MCP: computers only. */
+  mcp_supported: boolean;
+}
+
+/** What an AI assistant may do: only read, or also change. */
+export type McpLevel = "read" | "change";
+
+/** Access for an AI assistant (MCP), as set on this computer. */
+export interface McpStatus {
+  enabled: boolean;
+  port: number;
+  /** Other computers of the local network can connect (not encrypted). */
+  network: boolean;
+  level: McpLevel;
+  /** A token exists; only its hash is kept, so it cannot be shown. */
+  has_token: boolean;
+  /** Something can connect now. */
+  running: boolean;
+  /** Why not, although it is on: "mcp_port_in_use", "mcp_port_failed: …". */
+  problem: string | null;
+  /** For the client: this computer's own address, then the one in the network. */
+  addresses: string[];
+}
+
+/** One call of an AI assistant, or a connection that was refused. */
+export interface McpEntry {
+  id: string;
+  /** Unix milliseconds. */
+  at: number;
+  /** As the program calls itself. */
+  client_name: string;
+  client_version: string;
+  address: string;
+  server: string;
+  /** Empty: refused before a tool was named. */
+  tool: string;
+  arguments: unknown;
+  /** `started`: a change whose answer was never written down. */
+  outcome: "started" | "ok" | "error" | "refused";
+  /** Short code of a refusal or an error ("locked", "unauthorized", "http_404"), or empty. */
+  code: string;
+  error: string;
+  changed: "yes" | "no" | "unknown";
+  /** Server settings only: each as the server gave it before and after. */
+  changes?: { key: string; before: unknown; after: unknown }[];
 }
 
 /** The app's own signed update (src-tauri/src/updater.rs). */

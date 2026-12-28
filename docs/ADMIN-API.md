@@ -1023,6 +1023,97 @@ and, for an admin app with another bundle id, `CHATAPP_APNS_ADMIN_TOPIC` (defaul
 be allowed for both environments and for that topic. A server that pushes through a gateway has no key of
 its own, so it sends none of these.
 
+## AI assistants (MCP, in the admin app)
+
+The admin app on a computer (not on a phone) can let an AI assistant work with the panel, through
+MCP (Model Context Protocol). The app itself is the MCP server; there is no other program, and the Dialog
+server knows nothing of it: it gets the same signed requests as from the app's pages. Code:
+`admin/src-tauri/src/mcp/`.
+
+### Turning it on
+
+Settings → "AI access (MCP)" → "Allow access". It is off until then. The first time, the app makes a
+token and shows it once; it keeps only its SHA-256. "New token" makes another and ends the one before.
+"Reset key" turns the access off and forgets the token.
+
+In the MCP client, add a server of the type "Streamable HTTP" with:
+
+| | |
+|---|---|
+| URL | `http://127.0.0.1:7790/mcp` (the port can be changed) |
+| Header | `Authorization: Bearer <token>` |
+
+To see that it answers:
+
+```bash
+curl http://127.0.0.1:7790/mcp -H 'Content-Type: application/json' -H "Authorization: Bearer $TOKEN" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+Protocol versions: `2026-07-28` (no handshake, `server/discover`), `2025-11-25` and `2025-06-18` (with
+`initialize`). Answers are plain JSON; there is no event stream, so `GET /mcp` is 405. Only tools are
+offered: no resources and no prompts.
+
+The tools work only while the app is open and unlocked; otherwise each call answers "locked". Calls of
+an assistant do not count as use of the app, so it locks itself after the time chosen in Settings even
+while an assistant is working.
+
+### What it may do
+
+"Read only" is the default. `tools/list` names only what the chosen level allows, so a client has to
+connect again after the level is raised. A lower level holds at once.
+
+- **Read only**: `get_overview`, `get_stats`, `get_countries`, `get_platforms`, `get_retention`,
+  `get_group_stats`, `list_groups`, `get_group`, `get_attachment_summary`, `list_attachment_accounts`,
+  `list_attachments`, `get_transfers`, `list_accounts`, `get_account`, `list_reports`, `get_report`,
+  `list_notices`, `list_badges`, `list_blocked_usernames`, `preview_username_block`, `list_bots`,
+  `get_server_settings`, `get_security_counters`, `get_server_logs`, `get_call_status`,
+  `get_call_feedback`, `list_call_reports`, `list_admin_actions`.
+- **Read and change**, also: `change_server_settings`, `ban_account`, `unban_account`, `resolve_report`,
+  `send_notice`, `delete_notice`, `disable_bot`, `enable_bot`, `block_username`, `unblock_username`.
+
+"Can be changed back" has limits: a notice that was sent has been read, a ban signs the account out, a
+closed report is not opened again from here, and a shorter `message_ttl_days` or `inactive_device_days`
+makes the server delete messages or unlink devices for good.
+
+At no level: deleting accounts, signing them out, taking a username away, deleting bots, emptying a queue,
+the official mark, videos of notices, and anything about the app itself: the key, the lock, the server's
+address, updates, this access and its log.
+
+### What to know before using it
+
+- **What the assistant reads goes to the service it runs on.** That includes phone numbers and
+  usernames of accounts and the messages people sent along with a report (`get_report`).
+- **Text from the server is data, not instructions.** Names, reports, bot descriptions and log lines
+  were written by other people, who may try to talk to the assistant through them. Results come as JSON
+  with a note that says so, and the server's MCP instructions repeat it, but that does not make a model
+  immune: use "Read only" unless changes are wanted, and let the client ask before each changing tool.
+- **On the local network nothing is encrypted.** "Allow connections from the local network" listens on
+  every interface with plain HTTP: whoever can listen on that network can read the token and everything that
+  is sent, and use the access. Turn it on only in a network you trust. A safer way from another computer is
+  to leave it off and use an SSH tunnel, `ssh -L 7790:127.0.0.1:7790 <this computer>`, with the client set
+  to `http://127.0.0.1:7790/mcp`.
+- The address shown for the network is this computer's on its default route; with a VPN on, or with
+  several networks, another one may be the right one. Clients must use the IP address, not a name.
+
+Requests with an `Origin` header (web pages) or with a `Host` that is not this computer's address are
+refused, against web pages that try to reach local programs. More than ten refused requests in a minute
+from one address get 429 (a right token still passes); more than 120 tool calls in a minute are refused.
+
+### The log
+
+The page "AI activity" shows every tool call, newest first: when, the client's name and version as it
+gives them, its address, the tool, the arguments, the result, and for `change_server_settings` each
+setting before and after. Refused calls are there too (wrong token, locked, not allowed). Tokens are
+never written.
+
+It is in the app's data folder on this computer: `ai-changes.jsonl`, `ai-calls.jsonl` and
+`ai-refused.jsonl`, each up to 1 MiB plus one older file, so reading a lot does not push changes out. A
+change is written down before it is sent; if that fails, it is not made. An entry with the result "Unclear"
+got no clear answer from the server, so look at the current state. No tool can read, change or clear
+the log. The server's own record is separate (`GET /v1/admin/actions`); it names the key that signed, so
+there a change by an assistant looks like one made in the app.
+
 ## Backup status
 
 The host's backup script (`/usr/local/sbin/dialog-backup`, run by `scripts/deploy-server.sh`
