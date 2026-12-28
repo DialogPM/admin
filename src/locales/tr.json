@@ -923,5 +923,23 @@
     "noMembers": "Üye yok.",
     "admin": "Yönetici",
     "banned": "Yasaklı"
+  },
+  "push": {
+    "title": "Bildirimler",
+    "hint": "Uygulama kapalıyken bile bu cihazın size neleri bildireceğini seçin. Bildirim yalnızca olayın türünü söyler; ayrıntılar kilit açıldıktan sonra burada görünür.",
+    "unsupported": "Bildirimler yalnızca iPhone ve iPad'de kullanılabilir.",
+    "noServer": "Bu sunucu bildirim gönderemiyor: çok eski veya Apple push anahtarı yok.",
+    "denied": "Dialog Admin bildirimleri bu cihazın ayarlarında kapalı. Önce oradan açın.",
+    "failed": "Bildirim ayarları kaydedilemedi. Tekrar deneyin.",
+    "report": "Yeni şikâyetler",
+    "reportHint": "Biri bir hesabı şikâyet etti.",
+    "signup": "Yeni hesaplar",
+    "signupHint": "Kaç hesap oluşturulduğu, saatte en fazla bir kez.",
+    "abuse": "Kötüye kullanım sınırları",
+    "abuseHint": "Biri olağan kullanımın ulaşmadığı bir sınıra ulaştı veya kayıtlar aniden artıyor. Saatte en fazla bir kez.",
+    "admin_login": "Yeni cihazda yönetici anahtarı",
+    "admin_loginHint": "Bir yönetici anahtarı daha önce görülmemiş bir cihazdan kullanıldı.",
+    "health": "Sunucu sorunları",
+    "healthHint": "Az boş disk alanı ya da sürekli başarısız olan push veya SMS mesajları. Aynı sorun 6 saatte en fazla bir kez."
   }
 }

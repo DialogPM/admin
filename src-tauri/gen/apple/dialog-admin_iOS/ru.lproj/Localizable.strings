@@ -1,0 +1,6 @@
+/* The texts of the notifications (docs/ADMIN-API.md, "Notifications"). */
+"ADMIN_PUSH_REPORT" = "Новая жалоба на рассмотрение";
+"ADMIN_PUSH_SIGNUP" = "Новых аккаунтов за последний час: %@";
+"ADMIN_PUSH_ABUSE" = "Достигнуто ограничение против злоупотреблений";
+"ADMIN_PUSH_ADMIN_LOGIN" = "Ключ администратора использован на новом устройстве";
+"ADMIN_PUSH_HEALTH" = "Сервер требует внимания";

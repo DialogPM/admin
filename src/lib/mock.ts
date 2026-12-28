@@ -15,6 +15,7 @@ import type {
   LogLine,
   Notice,
   Overview,
+  PushRegistration,
   RawResponse,
   Report,
   ReportMessage,
@@ -671,6 +672,8 @@ function attachments(p: string, q: URLSearchParams, num: (k: string, d: number) 
   return ok({ total: list.length, items: list.slice(offset, offset + num("limit", 50)) });
 }
 
+let push: PushRegistration = { available: true, registered: false, kinds: [], environment: null, token_sha256: null };
+
 function route(method: Method, path: string, body: unknown): RawResponse {
   const url = new URL(path, "http://mock");
   const q = url.searchParams;
@@ -681,6 +684,13 @@ function route(method: Method, path: string, body: unknown): RawResponse {
     return q.get(k) && Number.isFinite(v) ? v : d;
   };
 
+  if (p.startsWith("/push")) {
+    if (p === "/push/kinds" && !push.registered) return err(404, "not_found", "this device is not registered");
+    if (method === "PUT" && p === "/push") push = { ...push, registered: true, environment: String(b.environment), token_sha256: "cd".repeat(32) };
+    if (p === "/push/kinds") push = { ...push, kinds: b.kinds as string[] };
+    if (p === "/push/unregister") push = { ...push, registered: false, kinds: [], environment: null, token_sha256: null };
+    return method === "GET" ? ok(push) : { status: 204, json: null };
+  }
   if (method === "GET" && p === "/overview") return ok(overview());
   if (method === "GET" && p === "/stats") return ok({ days: days.slice(-num("days", 30)) });
   if (method === "GET" && p === "/countries") {
@@ -1080,6 +1090,21 @@ export const mockBackend: Backend = {
     if (fail === "401") return err(401, "unauthorized", "unknown admin key");
     if (fail === "404") return { status: 404, json: null };
     return route(method, path, body === undefined ? undefined : JSON.parse(JSON.stringify(body)));
+  },
+  // The demo is a phone that allows notifications; `?push=off` is a computer.
+  async pushStatus() {
+    return { supported: !location.search.includes("push=off"), permission: push.registered ? "granted" : "unknown" };
+  },
+  async pushToken() {
+    await delay(300);
+    return { token: "ab".repeat(32), token_sha256: "cd".repeat(32), platform: "ios", environment: "sandbox" };
+  },
+  async pushStop() {},
+  async pushOpened() {
+    return null;
+  },
+  async onPushOpened() {
+    return () => undefined;
   },
   // The demo has no updates.
   async updateStatus() {

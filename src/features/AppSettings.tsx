@@ -4,6 +4,7 @@ import { notifications } from "@mantine/notifications";
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "../components/Icon";
+import { PushCard } from "../components/PushCard";
 import { KeyQrModal } from "../components/KeyTransfer";
 import { Card, Copyable, KeyInstructions, PageHeader, PasswordStrength, ServerChoice } from "../components/ui";
 import { LANGUAGES, setLanguage, type LanguageCode } from "../i18n";
@@ -11,6 +12,7 @@ import { backend } from "../lib/api";
 import { useAppearance, type ThemePref } from "../lib/appearance";
 import { playNewAccountSound, useNewAccountSound } from "../lib/newAccounts";
 import { usePasswordPair } from "../lib/password";
+import { forgetPush } from "../lib/push";
 import { useSession } from "../lib/session";
 import { checkForUpdate, startUpdater, useUpdater } from "../lib/updater";
 import { localError, touchIdCancelled } from "../lib/errors";
@@ -87,6 +89,8 @@ export function AppSettings() {
     e.preventDefault();
     setServerErr(null);
     try {
+      // The server being left stops notifying this device (not for an address that cannot be one).
+      if (URL.canParse(server.trim())) await forgetPush();
       const url = await backend.setServer(server);
       setServer(url);
       await refresh();
@@ -141,8 +145,8 @@ export function AppSettings() {
       labels: { confirm: t("app.resetConfirm"), cancel: t("common.cancel") },
       confirmProps: { color: "red" },
       onConfirm: () =>
-        void backend
-          .resetKey()
+        void forgetPush()
+          .then(() => backend.resetKey())
           .then(() => refresh())
           .catch((err: unknown) => notifications.show({ color: "red", message: localError(t, err) })),
     });
@@ -236,6 +240,8 @@ export function AppSettings() {
           )}
         </Stack>
       </Card>
+
+      <PushCard key={status?.server_url} />
 
       <Card title={t("app.appearance")} icon="palette">
         <div className="form-rows">

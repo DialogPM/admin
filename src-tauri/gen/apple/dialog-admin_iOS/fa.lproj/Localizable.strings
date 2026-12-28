@@ -1,0 +1,6 @@
+/* The texts of the notifications (docs/ADMIN-API.md, "Notifications"). */
+"ADMIN_PUSH_REPORT" = "گزارش جدید برای بررسی";
+"ADMIN_PUSH_SIGNUP" = "حساب‌های جدید در یک ساعت گذشته: %@";
+"ADMIN_PUSH_ABUSE" = "به یک محدودیت سوءاستفاده رسیده شد";
+"ADMIN_PUSH_ADMIN_LOGIN" = "یک کلید مدیر از دستگاهی جدید استفاده شد";
+"ADMIN_PUSH_HEALTH" = "سرور نیاز به توجه دارد";

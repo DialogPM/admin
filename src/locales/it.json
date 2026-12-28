@@ -923,5 +923,23 @@
     "noMembers": "Nessun membro.",
     "admin": "Admin",
     "banned": "Bannato"
+  },
+  "push": {
+    "title": "Notifiche",
+    "hint": "Scegli di cosa ti avvisa questo dispositivo, anche quando l'app è chiusa. La notifica dice solo il tipo di evento; i dettagli si vedono qui, dopo lo sblocco.",
+    "unsupported": "Le notifiche sono disponibili solo su iPhone e iPad.",
+    "noServer": "Questo server non può inviare notifiche: è troppo vecchio o non ha una chiave push di Apple.",
+    "denied": "Le notifiche di Dialog Admin sono disattivate nelle impostazioni di questo dispositivo. Attivale prima lì.",
+    "failed": "Impossibile salvare le impostazioni delle notifiche. Riprova.",
+    "report": "Nuove segnalazioni",
+    "reportHint": "Qualcuno ha segnalato un account.",
+    "signup": "Nuovi account",
+    "signupHint": "Quanti account sono stati creati, al massimo una volta all'ora.",
+    "abuse": "Limiti contro gli abusi",
+    "abuseHint": "Qualcuno ha raggiunto un limite che l'uso normale non raggiunge, oppure le registrazioni aumentano di colpo. Al massimo una volta all'ora.",
+    "admin_login": "Chiave admin su un nuovo dispositivo",
+    "admin_loginHint": "Una chiave di amministratore è stata usata da un dispositivo mai visto prima.",
+    "health": "Problemi del server",
+    "healthHint": "Poco spazio libero su disco, oppure push o SMS che continuano a fallire. Lo stesso problema al massimo una volta ogni 6 ore."
   }
 }

@@ -933,5 +933,23 @@
     "noMembers": "Brak członków.",
     "admin": "Admin",
     "banned": "Zbanowany"
+  },
+  "push": {
+    "title": "Powiadomienia",
+    "hint": "Wybierz, o czym informuje to urządzenie, nawet gdy aplikacja jest zamknięta. Powiadomienie podaje tylko rodzaj zdarzenia; szczegóły widać tutaj, po odblokowaniu.",
+    "unsupported": "Powiadomienia są dostępne tylko na iPhonie i iPadzie.",
+    "noServer": "Ten serwer nie może wysyłać powiadomień: jest zbyt stary lub nie ma klucza push Apple.",
+    "denied": "Powiadomienia Dialog Admin są wyłączone w ustawieniach tego urządzenia. Najpierw włącz je tam.",
+    "failed": "Nie udało się zapisać ustawień powiadomień. Spróbuj ponownie.",
+    "report": "Nowe zgłoszenia",
+    "reportHint": "Ktoś zgłosił konto.",
+    "signup": "Nowe konta",
+    "signupHint": "Ile kont utworzono, najwyżej raz na godzinę.",
+    "abuse": "Limity nadużyć",
+    "abuseHint": "Ktoś osiągnął limit, którego zwykłe użycie nie osiąga, lub liczba rejestracji gwałtownie rośnie. Najwyżej raz na godzinę.",
+    "admin_login": "Klucz administratora na nowym urządzeniu",
+    "admin_loginHint": "Klucza administratora użyto na niewidzianym wcześniej urządzeniu.",
+    "health": "Problemy serwera",
+    "healthHint": "Mało wolnego miejsca na dysku albo powtarzające się błędy wysyłania push lub SMS. Ten sam problem najwyżej raz na 6 godzin."
   }
 }

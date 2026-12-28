@@ -29,6 +29,30 @@ export interface UpdateStatus {
   available: { version: string; notes: string | null } | null;
 }
 
+/** Notifications of this device, as the Rust side knows them (src-tauri/src/push.rs). */
+export interface PushStatus {
+  /** An iPhone or iPad. */
+  supported: boolean;
+  permission: "granted" | "denied" | "unknown";
+}
+
+export interface PushToken {
+  token: string;
+  token_sha256: string;
+  platform: string;
+  environment: "production" | "sandbox";
+}
+
+/** GET /v1/admin/push: what the server has for this device. */
+export interface PushRegistration {
+  /** The server can send notifications at all. */
+  available: boolean;
+  registered: boolean;
+  kinds: string[];
+  environment: string | null;
+  token_sha256: string | null;
+}
+
 export interface RawResponse {
   status: number;
   json: unknown;

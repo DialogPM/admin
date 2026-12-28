@@ -923,5 +923,23 @@
     "noMembers": "Ei jäseniä.",
     "admin": "Ylläpitäjä",
     "banned": "Estetty"
+  },
+  "push": {
+    "title": "Ilmoitukset",
+    "hint": "Valitse, mistä tämä laite ilmoittaa, vaikka sovellus olisi suljettu. Ilmoitus kertoo vain tapahtuman lajin; tiedot näkyvät täällä lukituksen avaamisen jälkeen.",
+    "unsupported": "Ilmoitukset ovat käytettävissä vain iPhonessa ja iPadissa.",
+    "noServer": "Tämä palvelin ei voi lähettää ilmoituksia: se on liian vanha tai sillä ei ole Applen push-avainta.",
+    "denied": "Dialog Adminin ilmoitukset on poistettu käytöstä tämän laitteen asetuksissa. Ota ne ensin käyttöön siellä.",
+    "failed": "Ilmoitusasetuksia ei voitu tallentaa. Yritä uudelleen.",
+    "report": "Uudet ilmiannot",
+    "reportHint": "Joku ilmiantoi tilin.",
+    "signup": "Uudet tilit",
+    "signupHint": "Montako tiliä luotiin, enintään kerran tunnissa.",
+    "abuse": "Väärinkäytön rajat",
+    "abuseHint": "Joku saavutti rajan, johon tavallinen käyttö ei yllä, tai rekisteröitymiset lisääntyvät äkisti. Enintään kerran tunnissa.",
+    "admin_login": "Ylläpitäjän avain uudella laitteella",
+    "admin_loginHint": "Ylläpitäjän avainta käytettiin laitteelta, jota ei ole nähty aiemmin.",
+    "health": "Palvelimen ongelmat",
+    "healthHint": "Vähän vapaata levytilaa tai toistuvasti epäonnistuvia push- tai tekstiviestejä. Samasta ongelmasta enintään kerran 6 tunnissa."
   }
 }

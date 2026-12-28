@@ -1,0 +1,6 @@
+/* The texts of the notifications (docs/ADMIN-API.md, "Notifications"). */
+"ADMIN_PUSH_REPORT" = "İncelenecek yeni şikâyet";
+"ADMIN_PUSH_SIGNUP" = "Son bir saatteki yeni hesaplar: %@";
+"ADMIN_PUSH_ABUSE" = "Bir kötüye kullanım sınırına ulaşıldı";
+"ADMIN_PUSH_ADMIN_LOGIN" = "Bir yönetici anahtarı yeni bir cihazdan kullanıldı";
+"ADMIN_PUSH_HEALTH" = "Sunucu ilgilenmenizi gerektiriyor";

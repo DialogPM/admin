@@ -923,5 +923,23 @@
     "noMembers": "Keine Mitglieder.",
     "admin": "Admin",
     "banned": "Gesperrt"
+  },
+  "push": {
+    "title": "Mitteilungen auf diesem Gerät",
+    "hint": "Wähle, worüber dich dieses Gerät informiert, auch wenn die App geschlossen ist. Eine Mitteilung nennt nur die Art des Ereignisses; die Details stehen hier, nach dem Entsperren.",
+    "unsupported": "Mitteilungen gibt es nur auf iPhone und iPad.",
+    "noServer": "Dieser Server kann keine Mitteilungen senden: Er ist zu alt oder hat keinen Apple-Push-Schlüssel.",
+    "denied": "Mitteilungen sind für Dialog Admin in den Einstellungen dieses Geräts ausgeschaltet. Schalte sie zuerst dort ein.",
+    "failed": "Die Mitteilungseinstellungen konnten nicht gespeichert werden. Versuche es erneut.",
+    "report": "Neue Meldungen",
+    "reportHint": "Jemand hat ein Konto gemeldet.",
+    "signup": "Neue Konten",
+    "signupHint": "Wie viele Konten erstellt wurden, höchstens einmal pro Stunde.",
+    "abuse": "Missbrauchsgrenzen",
+    "abuseHint": "Jemand hat eine Grenze erreicht, die bei normaler Nutzung nicht erreicht wird, oder die Registrierungen nehmen sprunghaft zu. Höchstens einmal pro Stunde.",
+    "admin_login": "Admin-Schlüssel auf neuem Gerät",
+    "admin_loginHint": "Ein Admin-Schlüssel wurde von einem bisher unbekannten Gerät verwendet.",
+    "health": "Serverprobleme",
+    "healthHint": "Wenig freier Speicherplatz oder Push- bzw. SMS-Nachrichten, die wiederholt fehlschlagen. Dasselbe Problem höchstens einmal in 6 Stunden."
   }
 }

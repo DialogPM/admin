@@ -949,6 +949,80 @@ devices last connected, and the day's count of registrations); nothing is record
   `eligible_7` 0 it is too early to say. The same for 30.
 * An account that was deleted counts as registered and not retained.
 
+### GET /v1/admin/actions?limit=100&before=
+
+What administrators did, newest first (`limit` 1–500; `before`: only rows with a smaller id):
+
+```json
+{"actions": [
+  {"id": 8, "at": 1790000000321, "key": "56475aa75463474c", "method": "POST",
+   "path": "/v1/admin/accounts/<uuid>/ban", "status": 204, "request_id": 7, "mac": "<hex>"},
+  {"id": 7, "at": 1790000000300, "key": "56475aa75463474c", "method": "POST",
+   "path": "/v1/admin/accounts/<uuid>/ban", "status": null, "request_id": null, "mac": "<hex>"}
+ ],
+ "chain_ok": true, "more": true}
+```
+
+Every accepted request that is not a GET has two rows: one written before it ran (`status` null;
+if it cannot be written, the request is not run and answers 500) and one with its HTTP status after,
+whose `request_id` is the first one's `id`. A first row without a second is a request whose result was
+not recorded (the server stopped, or the client went away). `key` is the fingerprint of the signer's
+key. Neither the body, nor the query string, nor an IP address is recorded; the path may hold the
+id of an account.
+
+The rows (table `admin_actions`, never changed or deleted by the server) form a chain: each has an
+HMAC-SHA256, under a key only the server has, over its fields and the `mac` of the row before.
+`chain_ok` says whether the rows of this page continue each other and the row before them, so a
+row changed, removed or inserted in the database shows. Rows removed at the end do not break the
+chain: to notice that, keep the `id` and `mac` of a newest row elsewhere and look for it later. Whoever
+has the server secret as well as the database can write a new chain. A changed `CHATAPP_SERVER_SECRET`
+makes the rows from before it fail.
+
+### Notifications (the admin app on a phone)
+
+An administrator chooses, on each phone, which events to be told about. Everything is off until
+then. The server sends an Apple push; other systems have no notifications yet.
+
+These requests also carry `X-Admin-Device`: a random id (16–64 characters from `[A-Za-z0-9_-]`)
+the app made for itself at its first start and sends with **every** request. The server keeps its
+SHA-256 only. It is not covered by the signature and authorizes nothing: it tells the devices of one
+admin key apart. A registration belongs to the key that signed and the device that was named, so an
+admin reaches only their own. Without the header, or with a malformed one: 400.
+
+| Request | |
+|---|---|
+| `GET /v1/admin/push` | `{"available": true, "registered": true, "kinds": ["report"], "all_kinds": ["report", "signup", "abuse", "admin_login", "health"], "environment": "production" \| "sandbox" \| null, "token_sha256": "<hex>" \| null}`. `available`: this server has an APNs key. |
+| `PUT /v1/admin/push` | `{"token": "<hex APNs device token>", "platform": "ios", "environment": "production" \| "sandbox"}` → 204. Registers this device or replaces its token; the chosen kinds stay (none for a new one). `sandbox`: the token of a development build. The same token registered before by another key or device is taken from there. 409 when not `available`. |
+| `PUT /v1/admin/push/kinds` | `{"kinds": ["report", "health"]}` → 204; replaces the choice. 404 when the device is not registered. |
+| `POST /v1/admin/push/unregister` | → 204. Forgets the token and the choice. |
+
+The kinds, and what makes the server send one:
+
+| Kind | When | At most |
+|---|---|---|
+| `report` | `POST /v1/report` was stored (a first report, or a repeated one, which opens it again) | one a minute; what came in between is told by one push at the end of it |
+| `signup` | accounts were created in the last full hour | one an hour, only if there were any |
+| `abuse` | a limit ordinary use does not reach was reached (phone numbers looked up in a day, group messages to strangers, two-step codes in a day, guessed bot tokens, forged admin requests), or registration was made harder because of a surge (`pow_adaptive`). The server blocks no account by itself. | one an hour |
+| `admin_login` | an admin key signed a request from a device it was not used from in the last 90 days. Told to everyone who asked, not only to that key's owner. Requests that name no device (older apps, other programs) count as one device. | one a minute |
+| `health` | less than 10% of the disk is free; 10 messenger pushes or 3 verification SMS failed in a row | each trouble once in 6 hours; which one is in `GET /v1/admin/logs` |
+
+The payload holds the kind and, for `signup`, the number; never an account, a name or a text. The words
+are in the app:
+
+```json
+{"aps": {"alert": {"loc-key": "ADMIN_PUSH_REPORT"}, "sound": "default"}, "event": "report"}
+{"aps": {"alert": {"loc-key": "ADMIN_PUSH_SIGNUP", "loc-args": ["3"]}, "sound": "default"}, "event": "signup"}
+```
+
+A registration goes away when its device asks, when Apple says that its token is no longer valid, and,
+at the next start of the server, when its key was taken off `CHATAPP_ADMIN_PUBLIC_KEYS`.
+
+It needs the APNs key of [PUSH-SETUP.md](PUSH-SETUP.md) (`CHATAPP_APNS_KEY_FILE`, `_KEY_ID`, `_TEAM_ID`)
+and, for an admin app with another bundle id, `CHATAPP_APNS_ADMIN_TOPIC` (default `pm.dialog.admin`).
+`CHATAPP_APNS_SANDBOX` does not count here: each phone says which environment it belongs to. The key must
+be allowed for both environments and for that topic. A server that pushes through a gateway has no key of
+its own, so it sends none of these.
+
 ## Backup status
 
 The host's backup script (`/usr/local/sbin/dialog-backup`, run by `scripts/deploy-server.sh`
@@ -992,12 +1066,16 @@ Migration `0019_activity_stats.sql` adds `accounts.stats_day`.
 Migration `0020_operator_statements.sql` adds `operator_badges` and `operator_notices`.
 Migration `0035_report_details.sql` adds `spam_reports.comment/messages`.
 Migration `0037_operator_notice_seen.sql` adds `operator_notice_seen`.
+Migration `0042_admin_push.sql` adds `admin_push_devices`, `admin_devices` and `admin_push_marks`.
 
 ## Testing
 
 * Unit tests (`cd server-rs && cargo test`): signature verification (valid, wrong key,
   wrong signer, stale timestamp, replayed nonce, tampered body/path/query/method/timestamp,
   malformed headers, the worked example), settings validation, log sanitizing, counters.
+* Notifications with a real MySQL and a stand-in for Apple:
+  `CHATAPP_TEST_MYSQL=mysql://root@127.0.0.1:3306 cargo test admin::push -- --ignored`
+  (`scripts/test-e2e.sh` runs them).
 * Against a running server with a throw-away database and
   `CHATAPP_ADMIN_PUBLIC_KEYS=A6EHv/POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg=`,
   `CHATAPP_REGISTRATION_POW_BITS=0`: `python3 server-rs/tools/admin_smoke.py http://127.0.0.1:8097`

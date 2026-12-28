@@ -1,0 +1,6 @@
+/* The texts of the notifications (docs/ADMIN-API.md, "Notifications"). */
+"ADMIN_PUSH_REPORT" = "確認が必要な新しい報告があります";
+"ADMIN_PUSH_SIGNUP" = "過去1時間の新しいアカウント: %@";
+"ADMIN_PUSH_ABUSE" = "不正利用の制限に達しました";
+"ADMIN_PUSH_ADMIN_LOGIN" = "管理者キーが新しいデバイスから使用されました";
+"ADMIN_PUSH_HEALTH" = "サーバーに注意が必要です";

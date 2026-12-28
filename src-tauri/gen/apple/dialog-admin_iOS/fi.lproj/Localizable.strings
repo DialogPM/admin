@@ -1,0 +1,6 @@
+/* The texts of the notifications (docs/ADMIN-API.md, "Notifications"). */
+"ADMIN_PUSH_REPORT" = "Uusi ilmianto tarkistettavana";
+"ADMIN_PUSH_SIGNUP" = "Uusia tilejä viimeisen tunnin aikana: %@";
+"ADMIN_PUSH_ABUSE" = "Väärinkäytön raja saavutettiin";
+"ADMIN_PUSH_ADMIN_LOGIN" = "Ylläpitäjän avainta käytettiin uudelta laitteelta";
+"ADMIN_PUSH_HEALTH" = "Palvelin vaatii huomiota";

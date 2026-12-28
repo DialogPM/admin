@@ -1,0 +1,6 @@
+/* The texts of the notifications (docs/ADMIN-API.md, "Notifications"). */
+"ADMIN_PUSH_REPORT" = "পর্যালোচনার জন্য নতুন অভিযোগ";
+"ADMIN_PUSH_SIGNUP" = "গত এক ঘণ্টায় নতুন অ্যাকাউন্ট: %@";
+"ADMIN_PUSH_ABUSE" = "অপব্যবহারের একটি সীমায় পৌঁছানো হয়েছে";
+"ADMIN_PUSH_ADMIN_LOGIN" = "একটি অ্যাডমিন কী নতুন ডিভাইস থেকে ব্যবহার হয়েছে";
+"ADMIN_PUSH_HEALTH" = "সার্ভারে মনোযোগ দেওয়া দরকার";

@@ -20,6 +20,7 @@ import { useAppearance } from "./lib/appearance";
 import { useAutoLock } from "./lib/autoLock";
 import { useStackedTableLabels } from "./lib/hooks";
 import { useNewAccountAlert } from "./lib/newAccounts";
+import { usePush } from "./lib/push";
 import { useSession, type Page } from "./lib/session";
 
 const NAV: { page: Page; icon: IconName }[] = [
@@ -68,6 +69,7 @@ function Shell() {
 
   useStackedTableLabels();
   useNewAccountAlert();
+  usePush();
   // Phones: the sidebar is a drawer opened from the top bar.
   const [navOpen, setNavOpen] = useState(false);
   useEffect(() => {

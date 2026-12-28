@@ -1,0 +1,6 @@
+/* The texts of the notifications (docs/ADMIN-API.md, "Notifications"). */
+"ADMIN_PUSH_REPORT" = "Nuova segnalazione da esaminare";
+"ADMIN_PUSH_SIGNUP" = "Nuovi account nell'ultima ora: %@";
+"ADMIN_PUSH_ABUSE" = "È stato raggiunto un limite contro gli abusi";
+"ADMIN_PUSH_ADMIN_LOGIN" = "Una chiave di amministratore è stata usata da un nuovo dispositivo";
+"ADMIN_PUSH_HEALTH" = "Il server richiede attenzione";

@@ -1,0 +1,6 @@
+/* The texts of the notifications (docs/ADMIN-API.md, "Notifications"). */
+"ADMIN_PUSH_REPORT" = "Nieuw rapport om te beoordelen";
+"ADMIN_PUSH_SIGNUP" = "Nieuwe accounts in het afgelopen uur: %@";
+"ADMIN_PUSH_ABUSE" = "Een misbruiklimiet is bereikt";
+"ADMIN_PUSH_ADMIN_LOGIN" = "Een beheerderssleutel is gebruikt vanaf een nieuw apparaat";
+"ADMIN_PUSH_HEALTH" = "De server heeft aandacht nodig";

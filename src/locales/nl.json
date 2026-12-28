@@ -923,5 +923,23 @@
     "noMembers": "Geen leden.",
     "admin": "Beheerder",
     "banned": "Verbannen"
+  },
+  "push": {
+    "title": "Meldingen",
+    "hint": "Kies waarover dit apparaat je informeert, ook als de app gesloten is. Een melding noemt alleen het soort gebeurtenis; de details staan hier, na het ontgrendelen.",
+    "unsupported": "Meldingen zijn alleen beschikbaar op iPhone en iPad.",
+    "noServer": "Deze server kan geen meldingen sturen: hij is te oud of heeft geen Apple-pushsleutel.",
+    "denied": "Meldingen staan uit voor Dialog Admin in de instellingen van dit apparaat. Zet ze daar eerst aan.",
+    "failed": "De meldingsinstellingen konden niet worden opgeslagen. Probeer het opnieuw.",
+    "report": "Nieuwe rapporten",
+    "reportHint": "Iemand heeft een account gerapporteerd.",
+    "signup": "Nieuwe accounts",
+    "signupHint": "Hoeveel accounts er zijn gemaakt, hoogstens één keer per uur.",
+    "abuse": "Misbruiklimieten",
+    "abuseHint": "Iemand bereikte een limiet die bij normaal gebruik niet wordt bereikt, of de registraties nemen plotseling toe. Hoogstens één keer per uur.",
+    "admin_login": "Beheerderssleutel op een nieuw apparaat",
+    "admin_loginHint": "Een beheerderssleutel is gebruikt vanaf een nog niet eerder gezien apparaat.",
+    "health": "Serverproblemen",
+    "healthHint": "Weinig vrije schijfruimte, of push- of sms-berichten die blijven mislukken. Hetzelfde probleem hoogstens één keer per 6 uur."
   }
 }

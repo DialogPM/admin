@@ -1,0 +1,6 @@
+/* The texts of the notifications (docs/ADMIN-API.md, "Notifications"). */
+"ADMIN_PUSH_REPORT" = "بلاغ جديد للمراجعة";
+"ADMIN_PUSH_SIGNUP" = "الحسابات الجديدة في الساعة الأخيرة: %@";
+"ADMIN_PUSH_ABUSE" = "تم بلوغ أحد حدود إساءة الاستخدام";
+"ADMIN_PUSH_ADMIN_LOGIN" = "استُخدم مفتاح مسؤول من جهاز جديد";
+"ADMIN_PUSH_HEALTH" = "الخادم بحاجة إلى انتباهك";

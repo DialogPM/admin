@@ -1,0 +1,6 @@
+/* The texts of the notifications (docs/ADMIN-API.md, "Notifications"). */
+"ADMIN_PUSH_REPORT" = "검토할 새 신고가 있습니다";
+"ADMIN_PUSH_SIGNUP" = "지난 1시간 동안의 새 계정: %@";
+"ADMIN_PUSH_ABUSE" = "악용 제한에 도달했습니다";
+"ADMIN_PUSH_ADMIN_LOGIN" = "관리자 키가 새 기기에서 사용되었습니다";
+"ADMIN_PUSH_HEALTH" = "서버에 주의가 필요합니다";

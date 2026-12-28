@@ -1,0 +1,6 @@
+/* The texts of the notifications (docs/ADMIN-API.md, "Notifications"). */
+"ADMIN_PUSH_REPORT" = "有新举报待审核";
+"ADMIN_PUSH_SIGNUP" = "过去一小时的新账号：%@";
+"ADMIN_PUSH_ABUSE" = "已达到一项滥用限制";
+"ADMIN_PUSH_ADMIN_LOGIN" = "管理员密钥在新设备上被使用";
+"ADMIN_PUSH_HEALTH" = "服务器需要关注";

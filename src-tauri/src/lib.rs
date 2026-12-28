@@ -5,6 +5,7 @@
 
 pub mod autolock;
 pub mod keyfile;
+pub mod push;
 pub mod quick;
 pub mod signing;
 pub mod updater;
@@ -22,6 +23,8 @@ use tauri::{Manager, RunEvent, State};
 /// its address (setup and unlock screens, settings); that address is kept next to this one,
 /// so switching between the two never loses either.
 pub const DEFAULT_SERVER_URL: &str = "https://chat.dialog.pm";
+/// Names this installation in every signed request (`Inner::device_id`).
+const DEVICE_HEADER: &str = "X-Admin-Device";
 const CONFIG_FILE: &str = "config.json";
 
 struct Inner {
@@ -38,6 +41,9 @@ struct Inner {
     keyring_service: String,
     /// Minutes without use after which the app locks itself (autolock.rs).
     auto_lock_minutes: u32,
+    /// Tells the server this installation from the admin's others (X-Admin-Device): random, made
+    /// at the first start. It opens nothing and is no secret.
+    device_id: String,
 }
 
 /// "Unlock with Touch ID" as saved in the configuration: which key is in the Keychain and
@@ -91,6 +97,8 @@ struct Config {
     touch_id: Option<TouchId>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     auto_lock_minutes: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    device_id: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -176,8 +184,15 @@ fn persist(inner: &Inner) -> CmdResult<()> {
             other_server_url: Some(inner.other_server_url.clone()).filter(|o| !o.is_empty()),
             touch_id: inner.touch_id.clone(),
             auto_lock_minutes: Some(inner.auto_lock_minutes),
+            device_id: Some(inner.device_id.clone()),
         },
     )
+}
+
+/// The saved id of this installation, or a new one.
+fn device_id_of(cfg: &Config) -> String {
+    let valid = |d: &&String| d.len() == 32 && d.bytes().all(|c| c.is_ascii_hexdigit());
+    cfg.device_id.as_ref().filter(valid).cloned().unwrap_or_else(|| hex::encode(rand::random::<[u8; 16]>()))
 }
 
 /// The server in use and the admin's other server ("" when none) of a saved configuration.
@@ -342,7 +357,9 @@ async fn admin_change_password(state: State<'_, AdminState>, old_password: Strin
 }
 
 #[tauri::command]
-fn admin_reset_key(state: State<'_, AdminState>) -> CmdResult<()> {
+fn admin_reset_key(app: tauri::AppHandle, state: State<'_, AdminState>) -> CmdResult<()> {
+    // Notifications were for the admin whose key this was.
+    push::stop(&app);
     let mut inner = state.inner.lock().map_err(|_| "poisoned")?;
     inner.key = None;
     // The copy in the Keychain goes with the key.
@@ -392,7 +409,7 @@ fn admin_import_key(state: State<'_, AdminState>, code: String) -> CmdResult<Str
 }
 
 #[tauri::command]
-fn admin_set_server(state: State<'_, AdminState>, url: String) -> CmdResult<String> {
+fn admin_set_server(app: tauri::AppHandle, state: State<'_, AdminState>, url: String) -> CmdResult<String> {
     let url = normalize_server_url(&url)?;
     let mut inner = state.inner.lock().map_err(|_| "poisoned")?;
     // Choosing the official server keeps the other address; a new other address replaces it.
@@ -401,6 +418,10 @@ fn admin_set_server(state: State<'_, AdminState>, url: String) -> CmdResult<Stri
     if let Err(e) = persist(&inner) {
         (inner.server_url, inner.other_server_url) = before;
         return Err(e);
+    }
+    // The server left behind no longer notifies this device.
+    if before.0 != url {
+        push::stop(&app);
     }
     Ok(url)
 }
@@ -482,10 +503,10 @@ async fn admin_request(
         _ => return Err("invalid_method".into()),
     };
     validate_path(&path)?;
-    let (base, key) = {
+    let (base, key, device) = {
         let inner = state.inner.lock().map_err(|_| "poisoned")?;
         let key = inner.key.as_ref().ok_or("locked")?.clone();
-        (inner.server_url.clone(), key)
+        (inner.server_url.clone(), key, inner.device_id.clone())
     };
     if base.is_empty() {
         return Err("no_server".into());
@@ -505,6 +526,7 @@ async fn admin_request(
         .header("X-Admin-Timestamp", h.timestamp)
         .header("X-Admin-Nonce", h.nonce)
         .header("X-Admin-Signature", h.signature)
+        .header(DEVICE_HEADER, device)
         .header("Accept", "application/json");
     if v2 {
         req = req.header(signing::VERSION_HEADER.0, signing::VERSION_HEADER.1);
@@ -575,9 +597,9 @@ async fn admin_media_piece(state: State<'_, AdminState>, request: tauri::ipc::Re
 #[tauri::command]
 async fn admin_media_send(app: tauri::AppHandle, state: State<'_, AdminState>, progress: tauri::ipc::Channel<u64>) -> CmdResult<Response> {
     let staged = state.upload.lock().map_err(|_| "poisoned")?.take().ok_or("no_media")?;
-    let (base, key) = {
+    let (base, key, device) = {
         let inner = state.inner.lock().map_err(|_| "poisoned")?;
-        (inner.server_url.clone(), inner.key.as_ref().ok_or("locked")?.clone())
+        (inner.server_url.clone(), inner.key.as_ref().ok_or("locked")?.clone(), inner.device_id.clone())
     };
     if base.is_empty() {
         return Err("no_server".into());
@@ -586,7 +608,7 @@ async fn admin_media_send(app: tauri::AppHandle, state: State<'_, AdminState>, p
     let v2 = signs_for_server(&state, &base).await;
     let answer = read_response(
         staged
-            .send(&state.http, &base, &key, v2, move |sent| {
+            .send(&state.http, &base, &key, &device, v2, move |sent| {
                 // The notice is signed after its video was sent: not idle meanwhile.
                 app.state::<AdminState>().activity.used();
                 let _ = progress.send(sent);
@@ -679,6 +701,7 @@ pub fn run() {
     }
     let app = builder
         .setup(move |app| {
+            push::start(app.handle().clone());
             #[cfg(desktop)]
             if updates {
                 updater::spawn_check(app.handle().clone());
@@ -694,8 +717,16 @@ pub fn run() {
             let (server_url, other_server_url) = servers_of(&cfg);
             let keyring_service = app.config().identifier.clone();
             let auto_lock_minutes = cfg.auto_lock_minutes.filter(|m| autolock::CHOICES.contains(m)).unwrap_or(autolock::DEFAULT_MINUTES);
+            let device_id = device_id_of(&cfg);
+            let new_device = cfg.device_id.as_ref() != Some(&device_id);
+            let inner = Inner { data_dir, server_url, other_server_url, key: None, touch_id: cfg.touch_id, keyring_service, auto_lock_minutes, device_id };
+            if new_device {
+                if let Err(e) = persist(&inner) {
+                    log::warn!("could not save the id of this installation: {e}");
+                }
+            }
             app.manage(AdminState {
-                inner: Mutex::new(Inner { data_dir, server_url, other_server_url, key: None, touch_id: cfg.touch_id, keyring_service, auto_lock_minutes }),
+                inner: Mutex::new(inner),
                 http,
                 upload: Mutex::new(None),
                 activity: autolock::Use::default(),
@@ -727,6 +758,10 @@ pub fn run() {
             admin_touch_id_enable,
             admin_touch_id_disable,
             admin_touch_id_unlock,
+            push::push_status,
+            push::push_token,
+            push::push_stop,
+            push::push_opened,
             updater::update_status,
             updater::update_check,
             updater::update_install
@@ -734,6 +769,7 @@ pub fn run() {
         .build(context)
         .expect("error while building Dialog Admin");
 
+    push::prepare();
     app.run(|handle, event| {
         if let RunEvent::Exit = event {
             if let Some(state) = handle.try_state::<AdminState>() {
@@ -751,7 +787,7 @@ mod tests {
 
     #[test]
     fn the_other_server_is_kept() {
-        let cfg = |a: Option<&str>, b: Option<&str>| Config { server_url: a.map(str::to_string), other_server_url: b.map(str::to_string), touch_id: None, auto_lock_minutes: None };
+        let cfg = |a: Option<&str>, b: Option<&str>| Config { server_url: a.map(str::to_string), other_server_url: b.map(str::to_string), touch_id: None, auto_lock_minutes: None, device_id: None };
         // Nothing saved: the official server, and no other.
         assert_eq!(servers_of(&cfg(None, None)), (DEFAULT_SERVER_URL.to_string(), String::new()));
         // An older configuration with a server of the admin's own.
@@ -763,6 +799,15 @@ mod tests {
         );
         assert_eq!(servers_of(&cfg(Some("nonsense"), Some("also nonsense"))), (DEFAULT_SERVER_URL.to_string(), String::new()));
         assert_eq!(normalize_server_url(DEFAULT_SERVER_URL).unwrap(), DEFAULT_SERVER_URL);
+    }
+
+    #[test]
+    fn an_installation_keeps_its_id() {
+        let id = device_id_of(&Config::default());
+        assert_eq!(id.len(), 32);
+        assert_ne!(id, device_id_of(&Config::default()));
+        assert_eq!(device_id_of(&Config { device_id: Some(id.clone()), ..Default::default() }), id);
+        assert_ne!(device_id_of(&Config { device_id: Some("x\r\ny".into()), ..Default::default() }), "x\r\ny");
     }
 
     #[test]

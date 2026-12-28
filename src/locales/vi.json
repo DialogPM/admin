@@ -918,5 +918,23 @@
     "noMembers": "Không có thành viên.",
     "admin": "Quản trị viên",
     "banned": "Bị cấm"
+  },
+  "push": {
+    "title": "Thông báo trên thiết bị này",
+    "hint": "Chọn những gì thiết bị này báo cho bạn, kể cả khi ứng dụng đã đóng. Thông báo chỉ cho biết loại sự kiện; chi tiết hiển thị ở đây sau khi mở khóa.",
+    "unsupported": "Thông báo chỉ có trên iPhone và iPad.",
+    "noServer": "Máy chủ này không thể gửi thông báo: máy chủ quá cũ hoặc không có khóa đẩy của Apple.",
+    "denied": "Thông báo của Dialog Admin đang tắt trong cài đặt của thiết bị này. Hãy bật ở đó trước.",
+    "failed": "Không thể lưu cài đặt thông báo. Hãy thử lại.",
+    "report": "Báo cáo mới",
+    "reportHint": "Có người đã báo cáo một tài khoản.",
+    "signup": "Tài khoản mới",
+    "signupHint": "Số tài khoản đã được tạo, tối đa một lần mỗi giờ.",
+    "abuse": "Giới hạn chống lạm dụng",
+    "abuseHint": "Có người đạt tới giới hạn mà việc sử dụng thông thường không đạt tới, hoặc lượt đăng ký tăng đột biến. Tối đa một lần mỗi giờ.",
+    "admin_login": "Khóa quản trị trên thiết bị mới",
+    "admin_loginHint": "Một khóa quản trị đã được dùng từ thiết bị chưa từng thấy.",
+    "health": "Sự cố máy chủ",
+    "healthHint": "Dung lượng đĩa trống còn ít, hoặc tin đẩy hay SMS liên tục thất bại. Cùng một sự cố tối đa một lần trong 6 giờ."
   }
 }

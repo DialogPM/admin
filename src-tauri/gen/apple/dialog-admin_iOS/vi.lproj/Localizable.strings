@@ -1,0 +1,6 @@
+/* The texts of the notifications (docs/ADMIN-API.md, "Notifications"). */
+"ADMIN_PUSH_REPORT" = "Báo cáo mới cần xem xét";
+"ADMIN_PUSH_SIGNUP" = "Tài khoản mới trong một giờ qua: %@";
+"ADMIN_PUSH_ABUSE" = "Đã đạt tới một giới hạn chống lạm dụng";
+"ADMIN_PUSH_ADMIN_LOGIN" = "Một khóa quản trị đã được dùng từ thiết bị mới";
+"ADMIN_PUSH_HEALTH" = "Máy chủ cần được chú ý";

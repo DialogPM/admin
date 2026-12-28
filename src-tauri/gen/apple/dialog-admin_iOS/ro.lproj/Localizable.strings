@@ -1,0 +1,6 @@
+/* The texts of the notifications (docs/ADMIN-API.md, "Notifications"). */
+"ADMIN_PUSH_REPORT" = "Raportare nouă de verificat";
+"ADMIN_PUSH_SIGNUP" = "Conturi noi în ultima oră: %@";
+"ADMIN_PUSH_ABUSE" = "A fost atinsă o limită de abuz";
+"ADMIN_PUSH_ADMIN_LOGIN" = "O cheie de administrator a fost folosită de pe un dispozitiv nou";
+"ADMIN_PUSH_HEALTH" = "Serverul are nevoie de atenție";

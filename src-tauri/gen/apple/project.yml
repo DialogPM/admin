@@ -63,6 +63,9 @@ targets:
         NSCameraUsageDescription: The camera reads the code that brings your admin key from another device.
     entitlements:
       path: dialog-admin_iOS/dialog-admin_iOS.entitlements
+      properties:
+        # Notifications (src/push.rs). Xcode signs a store build with "production" by itself.
+        aps-environment: development
     scheme:
       environmentVariables:
         RUST_BACKTRACE: full
@@ -86,6 +89,7 @@ targets:
       - sdk: QuartzCore.framework
       - sdk: Security.framework
       - sdk: UIKit.framework
+      - sdk: UserNotifications.framework
       - sdk: WebKit.framework
     preBuildScripts:
       - script: |

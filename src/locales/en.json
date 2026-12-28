@@ -923,5 +923,23 @@
     "noMembers": "No members.",
     "admin": "Admin",
     "banned": "Banned"
+  },
+  "push": {
+    "title": "Notifications",
+    "hint": "Choose what this device tells you about, even when the app is closed. A notification only says what kind of event it was; the details are shown here, after unlocking.",
+    "unsupported": "Notifications are available only on iPhone and iPad.",
+    "noServer": "This server cannot send notifications: it is too old or has no Apple push key.",
+    "denied": "Notifications are turned off for Dialog Admin in the settings of this device. Turn them on there first.",
+    "failed": "The notification settings could not be saved. Try again.",
+    "report": "New reports",
+    "reportHint": "Someone reported an account.",
+    "signup": "New accounts",
+    "signupHint": "How many accounts were created, at most once an hour.",
+    "abuse": "Abuse limits",
+    "abuseHint": "Someone reached a limit that ordinary use does not reach, or registrations are surging. At most once an hour.",
+    "admin_login": "Admin key on a new device",
+    "admin_loginHint": "An admin key was used from a device not seen before.",
+    "health": "Server problems",
+    "healthHint": "Little free disk space, or push or SMS messages that keep failing. The same problem at most once in 6 hours."
   }
 }

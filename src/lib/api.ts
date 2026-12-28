@@ -2,7 +2,7 @@
 // key never reaches the webview); in a plain browser or with VITE_MOCK=1 an in-memory mock
 // with realistic data is used instead (lazy-loaded, not part of the Tauri bundle's main chunk).
 
-import type { AdminStatus, NoticeMedia, NoticeStatement, RawResponse, Statement, UpdateStatus } from "./types";
+import type { AdminStatus, NoticeMedia, NoticeStatement, PushStatus, PushToken, RawResponse, Statement, UpdateStatus } from "./types";
 
 export const IS_TAURI =
   typeof window !== "undefined" &&
@@ -43,6 +43,16 @@ export interface Backend {
   signNotice(target: string, title: string, body: string, media: NoticeMedia | null): Promise<NoticeStatement>;
   /** Hands the video of a notice over in pieces and sends it (use `uploadNoticeVideo`). */
   sendMedia(file: Blob, progress: (sent: number) => void): Promise<RawResponse>;
+  /** Whether this device can have notifications, and the system's permission for them. */
+  pushStatus(): Promise<PushStatus>;
+  /** The push token of this device. `ask`: shows the system's question when it was not answered yet. */
+  pushToken(ask: boolean): Promise<PushToken>;
+  /** No more notifications on this device. */
+  pushStop(): Promise<void>;
+  /** The kind of event of the notification that was tapped, once. */
+  pushOpened(): Promise<string | null>;
+  /** Calls `handler` when a notification was tapped; resolves with what stops it. */
+  onPushOpened(handler: () => void): Promise<() => void>;
   /** What the last look for a newer version of this app found. */
   updateStatus(): Promise<UpdateStatus>;
   /** Looks for a newer version now. */
@@ -91,6 +101,11 @@ const tauriBackend: Backend = {
   signBadge: (accountId, identityKey, label) => invoke("admin_sign_badge", { accountId, identityKey, label }),
   signNotice: (target, title, body, media) => invoke("admin_sign_notice", { target, title, body, media }),
   sendMedia,
+  pushStatus: () => invoke("push_status"),
+  pushToken: (ask) => invoke("push_token", { ask }),
+  pushStop: () => invoke("push_stop"),
+  pushOpened: () => invoke("push_opened"),
+  onPushOpened: async (handler) => (await import("@tauri-apps/api/event")).listen("push_opened", handler),
   updateStatus: () => invoke("update_status"),
   updateCheck: () => invoke("update_check"),
   updateInstall: (version) => invoke("update_install", { version }),

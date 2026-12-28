@@ -55,7 +55,7 @@ impl Staged {
     }
 
     /// Sends the file; `progress` is told the bytes sent so far.
-    pub async fn send(&self, http: &reqwest::Client, base: &str, key: &SigningKey, for_server: bool, progress: impl Fn(u64) + Send + Sync + 'static) -> Result<reqwest::Response, String> {
+    pub async fn send(&self, http: &reqwest::Client, base: &str, key: &SigningKey, device: &str, for_server: bool, progress: impl Fn(u64) + Send + Sync + 'static) -> Result<reqwest::Response, String> {
         let media = self.media();
         let url = url::Url::parse(&format!("{base}{MEDIA_PATH}{}", media.sha256)).map_err(|_| "invalid_path")?;
         // The server verifies the signature over the hash before it reads the file.
@@ -79,6 +79,7 @@ impl Staged {
             .header("X-Admin-Timestamp", h.timestamp)
             .header("X-Admin-Nonce", h.nonce)
             .header("X-Admin-Signature", h.signature)
+            .header(crate::DEVICE_HEADER, device)
             .header("Accept", "application/json")
             .header("Content-Type", media.mime)
             // The server wants to know the size before the first byte.
@@ -131,7 +132,7 @@ mod tests {
         let seen = Arc::new(Mutex::new(Vec::new()));
         let seen2 = seen.clone();
         let key = SigningKey::from_bytes(&[5u8; 32]);
-        let r = tauri::async_runtime::block_on(staged.send(&reqwest::Client::new(), &base, &key, false, move |n| seen2.lock().unwrap().push(n))).unwrap();
+        let r = tauri::async_runtime::block_on(staged.send(&reqwest::Client::new(), &base, &key, "0123456789abcdef", false, move |n| seen2.lock().unwrap().push(n))).unwrap();
         assert_eq!(r.status(), 200);
         let (head, body) = server.join().unwrap();
         assert!(head.starts_with(&format!("put /v1/admin/notices/media/{} http/1.1", media.sha256)));

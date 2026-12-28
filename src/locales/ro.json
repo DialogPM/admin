@@ -928,5 +928,23 @@
     "noMembers": "Niciun membru.",
     "admin": "Admin",
     "banned": "Blocat"
+  },
+  "push": {
+    "title": "Notificări pe acest dispozitiv",
+    "hint": "Alege despre ce te anunță acest dispozitiv, chiar și când aplicația este închisă. Notificarea spune doar ce fel de eveniment a fost; detaliile se văd aici, după deblocare.",
+    "unsupported": "Notificările sunt disponibile doar pe iPhone și iPad.",
+    "noServer": "Acest server nu poate trimite notificări: este prea vechi sau nu are o cheie push Apple.",
+    "denied": "Notificările sunt oprite pentru Dialog Admin în configurările acestui dispozitiv. Pornește-le mai întâi acolo.",
+    "failed": "Setările de notificări nu au putut fi salvate. Încearcă din nou.",
+    "report": "Raportări noi",
+    "reportHint": "Cineva a raportat un cont.",
+    "signup": "Conturi noi",
+    "signupHint": "Câte conturi s-au creat, cel mult o dată pe oră.",
+    "abuse": "Limite de abuz",
+    "abuseHint": "Cineva a atins o limită la care folosirea obișnuită nu ajunge sau înregistrările cresc brusc. Cel mult o dată pe oră.",
+    "admin_login": "Cheie de admin pe un dispozitiv nou",
+    "admin_loginHint": "O cheie de administrator a fost folosită de pe un dispozitiv nemaivăzut.",
+    "health": "Probleme ale serverului",
+    "healthHint": "Puțin spațiu liber pe disc sau mesaje push ori SMS care eșuează repetat. Aceeași problemă cel mult o dată la 6 ore."
   }
 }

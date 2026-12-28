@@ -923,5 +923,23 @@
     "noMembers": "Aucun membre.",
     "admin": "Admin",
     "banned": "Banni"
+  },
+  "push": {
+    "title": "Notifications",
+    "hint": "Choisissez ce que cet appareil vous signale, même lorsque l'app est fermée. Une notification indique seulement le type d'événement ; les détails s'affichent ici, après le déverrouillage.",
+    "unsupported": "Les notifications sont disponibles uniquement sur iPhone et iPad.",
+    "noServer": "Ce serveur ne peut pas envoyer de notifications : il est trop ancien ou n'a pas de clé push Apple.",
+    "denied": "Les notifications de Dialog Admin sont désactivées dans les réglages de cet appareil. Activez-les d'abord là-bas.",
+    "failed": "Impossible d'enregistrer les réglages des notifications. Réessayez.",
+    "report": "Nouveaux signalements",
+    "reportHint": "Quelqu'un a signalé un compte.",
+    "signup": "Nouveaux comptes",
+    "signupHint": "Combien de comptes ont été créés, au plus une fois par heure.",
+    "abuse": "Limites contre les abus",
+    "abuseHint": "Quelqu'un a atteint une limite que l'usage normal n'atteint pas, ou les inscriptions augmentent brusquement. Au plus une fois par heure.",
+    "admin_login": "Clé d'administration sur un nouvel appareil",
+    "admin_loginHint": "Une clé d'administration a été utilisée depuis un appareil jamais vu.",
+    "health": "Problèmes du serveur",
+    "healthHint": "Peu d'espace disque libre, ou des messages push ou SMS qui échouent à répétition. Le même problème au plus une fois toutes les 6 heures."
   }
 }
