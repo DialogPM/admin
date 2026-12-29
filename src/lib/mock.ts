@@ -17,6 +17,7 @@ import type {
   McpStatus,
   Notice,
   Overview,
+  PublicStory,
   PushRegistration,
   RawResponse,
   Report,
@@ -25,7 +26,7 @@ import type {
   SecurityStats,
   ServerSettings,
   StatsDay, AdminBot, AdminGroup, AdminGroupMember } from "./types";
-import { RELAY_POLICIES } from "./types";
+import { RELAY_POLICIES, STORY_KINDS } from "./types";
 
 const LS = "dialog-admin-mock";
 
@@ -137,6 +138,7 @@ const accounts: MockAccount[] = Array.from({ length: 48 }, (_, i) => {
     reports_by: 0,
     identity_key: "BW1vY2staWRlbnRpdHkta2V5",
     badge: i === 0 ? { label: "Dialog Support", issued_at: NOW - 20 * D } : null,
+    public_stories: i === 0,
   };
 });
 
@@ -201,6 +203,11 @@ const settings: ServerSettings = {
   calls_large_enabled: { value: false, source: "env" },
   default_call_show_caller: { value: true, source: "env" },
   default_call_system_history: { value: true, source: "env" },
+  stories_enabled: { value: true, source: "admin" },
+  phone_confirm_enabled: { value: false, source: "env" },
+  phone_confirm_number: { value: "", source: "env" },
+  phone_confirm_verify_token_configured: true,
+  phone_confirm_app_secret_configured: true,
   sfu_configured: true,
 };
 
@@ -628,6 +635,77 @@ const mockFiles = Array.from({ length: 420 }, (_, i) => {
   };
 });
 
+/** Story posts, newest first: more of them lately, by a dozen accounts. */
+const mockStoryPosts = Array.from({ length: 260 }, (_, i) => {
+  const n = (i * 7919) % 260;
+  const author = accounts[(n * n) % 23];
+  return {
+    account: author,
+    kind: STORY_KINDS[n % 5 < 2 ? 0 : n % 5 < 4 ? 1 : 2],
+    public: author === accounts[0] && n % 3 === 0,
+    at: NOW - Math.floor((i / 260) ** 1.6 * 85 * D) - (n % 24) * 1000,
+  };
+});
+const mockPublicStories: PublicStory[] = [
+  { kind: "photo" as const, text: "Noua versiune are tab-ul Stories. Mulțumim tuturor celor care au testat!", link: null, views: 412, ago: 3 * H, lasts: 48 * H },
+  { kind: "text" as const, text: "Sâmbătă între 02:00 și 03:00 serverul este actualizat.", link: "https://dialog.pm/", views: 1287, ago: 30 * H, lasts: 72 * H },
+  { kind: "text" as const, text: null, link: "https://dialog.pm/ro/blog/", views: 96, ago: 40 * 60_000, lasts: 24 * H },
+].map((x) => ({
+  id: uuid(),
+  account_id: accounts[0].id,
+  number: accounts[0].number,
+  username: accounts[0].username,
+  kind: x.kind,
+  text: x.text,
+  link: x.link,
+  views: x.views,
+  created_at: NOW - x.ago,
+  expires_at: NOW - x.ago + x.lasts,
+  shown: true,
+}));
+
+function stories(method: Method, p: string, num: (k: string, d: number) => number): RawResponse {
+  const m = p.match(/^\/stories\/([^/]+)\/delete$/);
+  if (method === "POST" && m) {
+    const i = mockPublicStories.findIndex((s) => s.id === m[1]);
+    if (i < 0) return err(404, "not_found", "no such story");
+    mockPublicStories.splice(i, 1);
+    return ok(null, 204);
+  }
+  const n = num("days", 30);
+  const first = Math.floor(NOW / D) - n + 1;
+  const posts = mockStoryPosts.filter((x) => x.at >= first * D && accounts.includes(x.account));
+  if (p === "/stories/public") return ok({ items: mockPublicStories.map((s) => ({ ...s, shown: !!accounts.find((a) => a.id === s.account_id)?.public_stories })) });
+  if (p === "/stories/authors") {
+    const items = [...new Set(posts.map((x) => x.account))]
+      .map((a) => {
+        const own = posts.filter((x) => x.account === a);
+        return { account_id: a.id, number: a.number, username: a.username, public_stories: !!a.public_stories, stories: own.length, public: own.filter((x) => x.public).length, last_at: Math.max(...own.map((x) => x.at)) };
+      })
+      .sort((a, b) => b.stories - a.stories || b.last_at - a.last_at);
+    const offset = num("offset", 0);
+    return ok({ total: items.length, items: items.slice(offset, offset + num("limit", 50)) });
+  }
+  if (p !== "/stories") return err(404, "not_found", "no such endpoint");
+  const count = (xs: typeof posts, isPublic: boolean) =>
+    Object.fromEntries(STORY_KINDS.map((k) => [k, xs.filter((x) => x.kind === k && x.public === isPublic).length]));
+  const series = Array.from({ length: n }, (_, i) => {
+    const day = posts.filter((x) => Math.floor(x.at / D) === first + i);
+    return { date: new Date((first + i) * D).toISOString().slice(0, 10), private: count(day, false), public: count(day, true), authors: new Set(day.map((x) => x.account)).size };
+  });
+  return ok({
+    days: n,
+    keep_days: 90,
+    enabled: !!settings.stories_enabled?.value,
+    public_max_ttl_seconds: 7 * 86_400,
+    total: posts.length,
+    authors: new Set(posts.map((x) => x.account)).size,
+    private: count(posts, false),
+    public: count(posts, true),
+    series,
+  });
+}
+
 function attachments(p: string, q: URLSearchParams, num: (k: string, d: number) => number): RawResponse {
   const total = (xs: typeof mockFiles) => ({ files: xs.length, bytes: xs.reduce((n, f) => n + f.size, 0) });
   const stored = mockFiles.filter((f) => f.state === "uploaded");
@@ -806,6 +884,14 @@ function route(method: Method, path: string, body: unknown): RawResponse {
       filter: { active_hours: activeHours || null, created_since: createdSince },
     });
   }
+  m = p.match(/^\/accounts\/([^/]+)\/public-stories\/(allow|disallow)$/);
+  if (method === "POST" && m) {
+    const a = accounts.find((x) => x.id === m![1]);
+    if (!a) return err(404, "not_found", "unknown account");
+    a.public_stories = m[2] === "allow";
+    return ok(null, 204);
+  }
+  if (p === "/stories" || p.startsWith("/stories/")) return stories(method, p, num);
   m = p.match(/^\/accounts\/([^/]+)\/(badge|unbadge)$/);
   if (method === "POST" && m) {
     const a = accounts.find((x) => x.id === m![1]);
@@ -925,7 +1011,9 @@ function route(method: Method, path: string, body: unknown): RawResponse {
         k === "calls_relay_strangers" ||
         k === "calls_large_enabled" ||
         k === "default_call_show_caller" ||
-        k === "default_call_system_history"
+        k === "default_call_system_history" ||
+        k === "stories_enabled" ||
+        k === "phone_confirm_enabled"
       ) {
         if (typeof v !== "boolean") return err(400, "bad_request", `${k} must be a boolean`);
         settings[k] = { value: v, source: "override" };
@@ -933,6 +1021,9 @@ function route(method: Method, path: string, body: unknown): RawResponse {
         const policy = RELAY_POLICIES.find((x) => x === v);
         if (!policy) return err(400, "bad_request", `${k} must be "user", "direct" or "relay"`);
         settings[k] = { value: policy, source: "override" };
+      } else if (k === "phone_confirm_number") {
+        if (typeof v !== "string" || (v !== "" && !/^\+[1-9]\d{6,14}$/.test(v))) return err(400, "bad_request", `${k} must be in E.164 format (+15550000000), or empty`);
+        settings[k] = { value: v, source: v === "" ? "env" : "override" };
       } else if (k in ranges) {
         const [lo, hi] = ranges[k];
         if (typeof v !== "number" || v < lo || v > hi) return err(400, "bad_request", `${k} out of range`);
@@ -954,6 +1045,24 @@ function route(method: Method, path: string, body: unknown): RawResponse {
   if (method === "GET" && p === "/calls/feedback") return ok(callFeedback(num("days", 30)));
   if (method === "GET" && p === "/calls/reports") return ok(callReports(q, num("limit", 50)));
   if (method === "GET" && p === "/transfers") return ok(directTransfers(num("days", 30)));
+  if (method === "GET" && p === "/deletion-reasons") {
+    const n = num("days", 30);
+    const counts = { not_using: 9, contacts_not_here: 14, missing_feature: 6, problems: 4, too_complicated: 2, privacy: 1, second_account: 5, notifications: 3, other: 2 };
+    const reasons = Object.entries(counts).map(([reason, c]) => ({ reason, count: Math.round((c * n) / 30) }));
+    const said = [
+      ["missing_feature", "I need polls in every group", "android", 30],
+      ["other", "Moving to another phone, will be back <b>soon</b>", "ios", 1],
+      ["problems", "الإشعارات تصل متأخرة", "android", 0],
+      ["contacts_not_here", "None of my friends wanted to install one more app. ".repeat(6).trim(), "windows", 365],
+    ] as const;
+    const all = Array.from({ length: Math.round((26 * n) / 30) }, (_, i) => {
+      const [reason, comment, system, age_from_days] = said[i % said.length];
+      return { date: new Date(NOW - Math.floor((i * 30) / 26) * D).toISOString().slice(0, 10), reason, comment, system, age_from_days };
+    });
+    const given = reasons.reduce((a, r) => a + r.count, 0);
+    const at = num("offset", 0);
+    return ok({ days: n, keep_days: 365, deleted: given + 7, no_reason: 7, reasons, comments: { total: all.length, items: all.slice(at, at + num("limit", 50)) } });
+  }
   if (method === "GET" && p === "/retention") return ok(retention(num("weeks", 12)));
   return { status: 404, json: null };
 }

@@ -29,7 +29,8 @@
     "bots": "Bot",
     "attachments": "Allegati",
     "groups": "Gruppi",
-    "ai": "Attività IA"
+    "ai": "Attività IA",
+    "stories": "Storie"
   },
   "gate": {
     "tagline": "Pannello operatore per il tuo server Dialog",
@@ -274,7 +275,29 @@
       "partial": "parziale",
       "partialHint": "La settimana non è ancora completa: {{x}} dei suoi {{y}} account sono abbastanza vecchi da essere contati."
     },
-    "deletedHead": "{{n}}, di cui {{auto}} per inattività"
+    "deletedHead": "{{n}}, di cui {{auto}} per inattività",
+    "why": {
+      "title": "Perché gli account sono stati eliminati",
+      "note": "Cosa rispondono le persone quando eliminano l'account dall'app. Le risposte vengono conservate per 12 mesi, senza l'account.",
+      "reason": "Motivo",
+      "none": "Nessun motivo (app meno recenti)",
+      "comments": "Cosa hanno scritto",
+      "commentsNone": "Nessuno ha scritto nulla in questo periodo.",
+      "date": "Giorno",
+      "age": "Età dell'account (giorni)",
+      "empty": "Nessuno ha eliminato il proprio account in questo periodo.",
+      "reasons": {
+        "not_using": "Non lo uso più",
+        "contacts_not_here": "Le persone con cui parlo non sono qui",
+        "missing_feature": "Manca una funzione che mi serve",
+        "problems": "Ha errori o non funziona bene",
+        "too_complicated": "È difficile da usare",
+        "privacy": "Dubbi sulla privacy o sulla sicurezza",
+        "second_account": "Ho un altro account o ho creato questo per errore",
+        "notifications": "Troppe notifiche, o non funzionano bene",
+        "other": "Un altro motivo"
+      }
+    }
   },
   "mod": {
     "subtitle": "Segnalazioni inviate dagli utenti: il numero segnalato, il motivo e, se hanno scelto di aggiungerli, un commento e gli ultimi messaggi.",
@@ -497,7 +520,11 @@
       "table": "Tabella",
       "cards": "Schede",
       "grid": "Griglia"
-    }
+    },
+    "publicStories": "Storie pubbliche",
+    "publicStoriesHint": "Le storie che questo account pubblica per tutti sono viste da ogni utente del server.",
+    "publicStoriesOn": "L'account ora può pubblicare storie pubbliche",
+    "publicStoriesOff": "L'account non può più pubblicare storie pubbliche"
   },
   "srv": {
     "subtitle": "Impostazioni di runtime. Le modifiche si applicano subito, senza riavvio.",
@@ -523,7 +550,10 @@
       "calls_relay_policy": "Inoltro delle chiamate",
       "calls_large_enabled": "Chiamate di gruppo grandi",
       "default_call_show_caller": "Mostra chi chiama",
-      "default_call_system_history": "Chiamate nella cronologia del telefono"
+      "default_call_system_history": "Chiamate nella cronologia del telefono",
+      "stories_enabled": "Storie",
+      "phone_confirm_enabled": "Conferma dei numeri tramite messaggio",
+      "phone_confirm_number": "Numero di messaggistica"
     },
     "h": {
       "registration_enabled": "Se disattivato, nessuno può creare un nuovo account.",
@@ -543,7 +573,10 @@
       "calls_large_enabled": "Le chiamate di gruppo con molti partecipanti passano da un server multimediale installato a parte (server-sfu). Se disattivato, le chiamate di gruppo funzionano come prima: ogni dispositivo collegato a tutti gli altri.",
       "calls_large_unconfigured": "Su questo server non è configurato alcun server multimediale (CHATAPP_SFU_URL), quindi non può essere attivato.",
       "default_call_show_caller": "La schermata di chiamata e le notifiche di chiamata del telefono mostrano il nome di chi chiama. Disattivato: solo il nome dell'app.",
-      "default_call_system_history": "Le chiamate compaiono nella cronologia chiamate del telefono, da cui si può richiamare."
+      "default_call_system_history": "Le chiamate compaiono nella cronologia chiamate del telefono, da cui si può richiamare.",
+      "stories_enabled": "Gli utenti condividono foto, testi e link con i propri contatti per 24 ore. Se disattivato, la scheda è nascosta nelle app.",
+      "phone_confirm_enabled": "Gli utenti possono confermare il proprio numero di telefono inviando un codice da quel numero.",
+      "phone_confirm_number": "Il numero a cui vengono inviati i codici, in formato internazionale. Vuoto: il valore dell'ambiente del server."
     },
     "relayPolicy": {
       "user": "Sceglie l'utente",
@@ -582,7 +615,14 @@
     "versionMinAboveLatest": "La minima non può superare l'ultima versione",
     "versionNone": "non annunciata",
     "appDefaultsTitle": "Valori predefiniti per le app",
-    "appDefaultsHint": "Un'app li segue finché il suo utente non cambia l'impostazione sul proprio dispositivo. Una modifica raggiunge le app alla loro connessione successiva."
+    "appDefaultsHint": "Un'app li segue finché il suo utente non cambia l'impostazione sul proprio dispositivo. Una modifica raggiunge le app alla loro connessione successiva.",
+    "phoneConfirmTitle": "Conferma del numero di telefono",
+    "phoneConfirmHint": "L'utente invia un codice dal proprio numero al numero di messaggistica e il fornitore di messaggi lo comunica al server. Indirizzo webhook da inserire presso il fornitore:",
+    "phoneConfirmStatus": "Stato",
+    "phoneConfirmReady": "Pronto",
+    "phoneConfirmNoSecrets": "I segreti del fornitore non sono impostati sul server: {{names}}",
+    "phoneConfirmNoNumber": "Nessun numero",
+    "phoneFormat": "Usa il formato internazionale, ad esempio +15550000000"
   },
   "sec": {
     "subtitle": "Contatori dall'avvio del server.",
@@ -1002,5 +1042,36 @@
       "unknown_tool": "Questo strumento non esiste.",
       "too_many_calls": "Troppe chiamate in un minuto."
     }
+  },
+  "stories": {
+    "subtitle": "Quanto sono usate le storie e da chi. Il contenuto delle storie normali e chi le riceve non arrivano mai al server.",
+    "total": "Storie pubblicate",
+    "authors": "Persone che hanno pubblicato",
+    "public": "Per tutti",
+    "private": "Per i contatti",
+    "now": "Storie pubbliche adesso",
+    "nowNone": "Al momento non ci sono storie pubbliche.",
+    "usage": "Utilizzo",
+    "perDay": "Storie al giorno",
+    "authorsPerDay": "Persone che pubblicano al giorno",
+    "kind": "Tipo",
+    "kinds": {
+      "text": "Testo",
+      "photo": "Foto",
+      "link": "Link"
+    },
+    "note": "Il server registra solo quale account ha pubblicato una storia, il tipo e quando, e lo cancella dopo {{days}} giorni.",
+    "off": "Le storie sono disattivate nelle impostazioni del server.",
+    "content": "Storia",
+    "views": "Visualizzazioni",
+    "posted": "Pubblicata",
+    "ends": "Termina",
+    "hidden": "Non mostrata",
+    "delete": "Elimina la storia",
+    "deleteTitle": "Eliminare questa storia pubblica?",
+    "deleteBody": "Scompare per tutti. L'operazione non può essere annullata.",
+    "deleted": "La storia è stata eliminata",
+    "none": "Nessuno ha pubblicato una storia in questo periodo.",
+    "last": "Ultima storia"
   }
 }

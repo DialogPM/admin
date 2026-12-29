@@ -29,7 +29,8 @@
     "bots": "Bots",
     "attachments": "Attachments",
     "groups": "Groups",
-    "ai": "AI activity"
+    "ai": "AI activity",
+    "stories": "Stories"
   },
   "gate": {
     "tagline": "Operator panel for your Dialog server",
@@ -274,7 +275,29 @@
       "partial": "partial",
       "partialHint": "The week is not complete yet: {{x}} of its {{y}} accounts are old enough to count."
     },
-    "deletedHead": "{{n}}, of which {{auto}} for inactivity"
+    "deletedHead": "{{n}}, of which {{auto}} for inactivity",
+    "why": {
+      "title": "Why accounts were deleted",
+      "note": "What people answer when they delete their account in the app. The answers are kept for 12 months, without the account.",
+      "reason": "Reason",
+      "none": "No reason given (older apps)",
+      "comments": "What they wrote",
+      "commentsNone": "Nobody wrote anything in this period.",
+      "date": "Day",
+      "age": "Account age (days)",
+      "empty": "Nobody deleted their account in this period.",
+      "reasons": {
+        "not_using": "I don't use it any more",
+        "contacts_not_here": "The people I talk to aren't here",
+        "missing_feature": "A feature I need is missing",
+        "problems": "It has bugs or doesn't work well",
+        "too_complicated": "It's hard to use",
+        "privacy": "Privacy or security concerns",
+        "second_account": "I have another account, or made this one by mistake",
+        "notifications": "Too many notifications, or they don't work properly",
+        "other": "Another reason"
+      }
+    }
   },
   "mod": {
     "subtitle": "Reports sent by users: the reported number, the reason and, if they chose to add them, a comment and the last messages.",
@@ -497,7 +520,11 @@
       "table": "Table",
       "cards": "Cards",
       "grid": "Grid"
-    }
+    },
+    "publicStories": "Public stories",
+    "publicStoriesHint": "The stories this account posts for everyone are seen by every user of the server.",
+    "publicStoriesOn": "The account can now post public stories",
+    "publicStoriesOff": "The account can no longer post public stories"
   },
   "srv": {
     "subtitle": "Runtime settings. Changes apply immediately, without a restart.",
@@ -523,7 +550,10 @@
       "calls_relay_policy": "Relay for calls",
       "calls_large_enabled": "Large group calls",
       "default_call_show_caller": "Show who is calling",
-      "default_call_system_history": "Calls in the phone's call history"
+      "default_call_system_history": "Calls in the phone's call history",
+      "stories_enabled": "Stories",
+      "phone_confirm_enabled": "Confirm numbers by message",
+      "phone_confirm_number": "Messaging number"
     },
     "h": {
       "registration_enabled": "When off, nobody can create a new account.",
@@ -543,7 +573,10 @@
       "calls_large_enabled": "Group calls with many participants go through a separately installed media server (server-sfu). When off, group calls work as before: each device connected to every other.",
       "calls_large_unconfigured": "No media server is configured on this server (CHATAPP_SFU_URL), so this cannot be turned on.",
       "default_call_show_caller": "The phone's call screen and call notifications show the caller's name. Off: only the app's name.",
-      "default_call_system_history": "Calls appear in the phone's own call history, from where they can be called back."
+      "default_call_system_history": "Calls appear in the phone's own call history, from where they can be called back.",
+      "stories_enabled": "People share photo, text and link posts with their contacts for 24 hours. When off, the tab is hidden in the apps.",
+      "phone_confirm_enabled": "Users can confirm their phone number by sending a code from it.",
+      "phone_confirm_number": "The number the codes are sent to, in international format. Empty: the value from the server's environment."
     },
     "relayPolicy": {
       "user": "User's choice",
@@ -582,7 +615,14 @@
     "versionMinAboveLatest": "The minimum cannot be above the latest version",
     "versionNone": "not announced",
     "appDefaultsTitle": "Defaults for the apps",
-    "appDefaultsHint": "An app follows these until its user changes the setting on their device. A change reaches the apps the next time they connect."
+    "appDefaultsHint": "An app follows these until its user changes the setting on their device. A change reaches the apps the next time they connect.",
+    "phoneConfirmTitle": "Phone number confirmation",
+    "phoneConfirmHint": "The user sends a code from their own number to the messaging number, and the message provider reports it to the server. Webhook address to enter at the provider:",
+    "phoneConfirmStatus": "Status",
+    "phoneConfirmReady": "Ready",
+    "phoneConfirmNoSecrets": "The provider's secrets are not set on the server: {{names}}",
+    "phoneConfirmNoNumber": "No number",
+    "phoneFormat": "Use the international format, like +15550000000"
   },
   "sec": {
     "subtitle": "Counters since the server started.",
@@ -1002,5 +1042,36 @@
       "unknown_tool": "There is no such tool.",
       "too_many_calls": "Too many calls in one minute."
     }
+  },
+  "stories": {
+    "subtitle": "How much stories are used and by whom. What ordinary stories say and who receives them never reaches the server.",
+    "total": "Stories posted",
+    "authors": "People who posted",
+    "public": "For everyone",
+    "private": "For contacts",
+    "now": "Public stories now",
+    "nowNone": "There are no public stories right now.",
+    "usage": "Usage",
+    "perDay": "Stories per day",
+    "authorsPerDay": "People posting per day",
+    "kind": "Kind",
+    "kinds": {
+      "text": "Text",
+      "photo": "Photo",
+      "link": "Link"
+    },
+    "note": "The server only records which account posted a story, its kind and when, and erases this after {{days}} days.",
+    "off": "Stories are turned off in the server settings.",
+    "content": "Story",
+    "views": "Views",
+    "posted": "Posted",
+    "ends": "Ends",
+    "hidden": "Not shown",
+    "delete": "Delete the story",
+    "deleteTitle": "Delete this public story?",
+    "deleteBody": "It disappears for everyone. This cannot be undone.",
+    "deleted": "The story was deleted",
+    "none": "Nobody posted a story in this period.",
+    "last": "Last story"
   }
 }

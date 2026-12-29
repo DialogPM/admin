@@ -53,6 +53,11 @@ export function fmtDay(date: string): string {
   return new Intl.DateTimeFormat(locale(), { day: "numeric", month: "short", timeZone: "UTC" }).format(d);
 }
 
+/** The day of a time that is midnight UTC (ms since the epoch), with its year. */
+export function fmtDate(ms: number): string {
+  return new Intl.DateTimeFormat(locale(), { dateStyle: "medium", timeZone: "UTC" }).format(new Date(ms));
+}
+
 /** Age in ms of an ISO timestamp (null if missing/invalid). */
 export function ageMs(iso: string | null | undefined): number | null {
   if (!iso) return null;

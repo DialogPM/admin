@@ -4,6 +4,7 @@ import { type CSSProperties, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Chart } from "../components/charts";
 import { ApiErrorAlert, Card, Empty, Gauge, Kpi, Loading, PageHeader, StatusChip, type Tone } from "../components/ui";
+import { DeletionReasons } from "./DeletionReasons";
 import { ageMs, countryName, DASH, fmtBytes, fmtDateTime, fmtDay, fmtDuration, fmtNum, fmtRelative } from "../lib/format";
 import { adminCall } from "../lib/api";
 import { notifyError } from "../lib/errors";
@@ -32,9 +33,11 @@ export function Dashboard() {
   const platforms = useAdminQuery<Platforms>(`/v1/admin/platforms?days=${days}`, REFRESH_MS * 4);
   const groups = useAdminQuery<Groups>(`/v1/admin/groups?days=${days}`, REFRESH_MS * 4);
   const retention = useAdminQuery<Retention>("/v1/admin/retention?weeks=12", REFRESH_MS * 20);
+  const [reloads, setReloads] = useState(0);
   const o = ov.data;
 
   const reload = () => {
+    setReloads((n) => n + 1);
     retention.reload();
     ov.reload();
     stats.reload();
@@ -80,6 +83,7 @@ export function Dashboard() {
           {platforms.data && <PlatformsTable p={platforms.data} />}
         </Card>
       )}
+      {o && <DeletionReasons refreshMs={REFRESH_MS * 4} version={reloads} />}
       {/* A server that does not know the endpoint yet answers 404: no card. */}
       {o && groups.error && groups.error.status !== 404 && <ApiErrorAlert error={groups.error} onRetry={groups.reload} />}
       {o && groups.data && (

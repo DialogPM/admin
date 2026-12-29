@@ -29,7 +29,8 @@
     "bots": "Bots",
     "attachments": "Archivos adjuntos",
     "groups": "Grupos",
-    "ai": "Actividad de IA"
+    "ai": "Actividad de IA",
+    "stories": "Historias"
   },
   "gate": {
     "tagline": "Panel de operador para tu servidor Dialog",
@@ -274,7 +275,29 @@
       "partial": "parcial",
       "partialHint": "La semana aún no está completa: {{x}} de sus {{y}} cuentas tienen antigüedad suficiente para contar."
     },
-    "deletedHead": "{{n}}, de ellas {{auto}} por inactividad"
+    "deletedHead": "{{n}}, de ellas {{auto}} por inactividad",
+    "why": {
+      "title": "Por qué se eliminaron las cuentas",
+      "note": "Lo que responde la gente al eliminar su cuenta en la aplicación. Las respuestas se guardan 12 meses, sin la cuenta.",
+      "reason": "Motivo",
+      "none": "Sin motivo (aplicaciones antiguas)",
+      "comments": "Lo que escribieron",
+      "commentsNone": "Nadie escribió nada en este periodo.",
+      "date": "Día",
+      "age": "Antigüedad de la cuenta (días)",
+      "empty": "Nadie eliminó su cuenta en este periodo.",
+      "reasons": {
+        "not_using": "Ya no la uso",
+        "contacts_not_here": "Las personas con las que hablo no están aquí",
+        "missing_feature": "Falta una función que necesito",
+        "problems": "Tiene errores o no funciona bien",
+        "too_complicated": "Es difícil de usar",
+        "privacy": "Dudas sobre la privacidad o la seguridad",
+        "second_account": "Tengo otra cuenta o creé esta por error",
+        "notifications": "Demasiadas notificaciones, o no funcionan bien",
+        "other": "Otro motivo"
+      }
+    }
   },
   "mod": {
     "subtitle": "Reportes enviados por los usuarios: el número reportado, el motivo y, si eligieron añadirlos, un comentario y los últimos mensajes.",
@@ -497,7 +520,11 @@
       "table": "Tabla",
       "cards": "Tarjetas",
       "grid": "Cuadrícula"
-    }
+    },
+    "publicStories": "Historias públicas",
+    "publicStoriesHint": "Las historias que esta cuenta publica para todos las ven todos los usuarios del servidor.",
+    "publicStoriesOn": "La cuenta ya puede publicar historias públicas",
+    "publicStoriesOff": "La cuenta ya no puede publicar historias públicas"
   },
   "srv": {
     "subtitle": "Ajustes en tiempo de ejecución. Los cambios se aplican de inmediato, sin reiniciar.",
@@ -523,7 +550,10 @@
       "calls_relay_policy": "Retransmisión de llamadas",
       "calls_large_enabled": "Llamadas grupales grandes",
       "default_call_show_caller": "Mostrar quién llama",
-      "default_call_system_history": "Llamadas en el historial del teléfono"
+      "default_call_system_history": "Llamadas en el historial del teléfono",
+      "stories_enabled": "Historias",
+      "phone_confirm_enabled": "Confirmar números por mensaje",
+      "phone_confirm_number": "Número de mensajería"
     },
     "h": {
       "registration_enabled": "Si está desactivado, nadie puede crear una cuenta nueva.",
@@ -543,7 +573,10 @@
       "calls_large_enabled": "Las llamadas grupales con muchos participantes pasan por un servidor multimedia instalado aparte (server-sfu). Si está desactivado, las llamadas grupales funcionan como antes: cada dispositivo conectado con todos los demás.",
       "calls_large_unconfigured": "Este servidor no tiene ningún servidor multimedia configurado (CHATAPP_SFU_URL), así que no se puede activar.",
       "default_call_show_caller": "La pantalla de llamada y las notificaciones de llamada del teléfono muestran el nombre de quien llama. Desactivado: solo el nombre de la app.",
-      "default_call_system_history": "Las llamadas aparecen en el historial de llamadas del propio teléfono, desde donde se puede devolver la llamada."
+      "default_call_system_history": "Las llamadas aparecen en el historial de llamadas del propio teléfono, desde donde se puede devolver la llamada.",
+      "stories_enabled": "Los usuarios comparten fotos, textos y enlaces con sus contactos durante 24 horas. Si está desactivado, la pestaña se oculta en las aplicaciones.",
+      "phone_confirm_enabled": "Los usuarios pueden confirmar su número de teléfono enviando un código desde él.",
+      "phone_confirm_number": "El número al que se envían los códigos, en formato internacional. Vacío: el valor del entorno del servidor."
     },
     "relayPolicy": {
       "user": "Elige el usuario",
@@ -582,7 +615,14 @@
     "versionMinAboveLatest": "La mínima no puede ser superior a la última versión",
     "versionNone": "no anunciada",
     "appDefaultsTitle": "Valores predeterminados de las apps",
-    "appDefaultsHint": "Una app los sigue hasta que su usuario cambia el ajuste en su dispositivo. Un cambio llega a las apps la próxima vez que se conectan."
+    "appDefaultsHint": "Una app los sigue hasta que su usuario cambia el ajuste en su dispositivo. Un cambio llega a las apps la próxima vez que se conectan.",
+    "phoneConfirmTitle": "Confirmación del número de teléfono",
+    "phoneConfirmHint": "El usuario envía un código desde su propio número al número de mensajería, y el proveedor de mensajes avisa al servidor. Dirección del webhook que hay que introducir en el proveedor:",
+    "phoneConfirmStatus": "Estado",
+    "phoneConfirmReady": "Listo",
+    "phoneConfirmNoSecrets": "Los secretos del proveedor no están configurados en el servidor: {{names}}",
+    "phoneConfirmNoNumber": "Sin número",
+    "phoneFormat": "Usa el formato internacional, por ejemplo +15550000000"
   },
   "sec": {
     "subtitle": "Contadores desde el arranque del servidor.",
@@ -1002,5 +1042,36 @@
       "unknown_tool": "No existe esa herramienta.",
       "too_many_calls": "Demasiadas llamadas en un minuto."
     }
+  },
+  "stories": {
+    "subtitle": "Cuánto se usan las historias y quién las usa. Lo que dicen las historias normales y quién las recibe nunca llega al servidor.",
+    "total": "Historias publicadas",
+    "authors": "Personas que publicaron",
+    "public": "Para todos",
+    "private": "Para contactos",
+    "now": "Historias públicas ahora",
+    "nowNone": "Ahora mismo no hay historias públicas.",
+    "usage": "Uso",
+    "perDay": "Historias por día",
+    "authorsPerDay": "Personas que publican por día",
+    "kind": "Tipo",
+    "kinds": {
+      "text": "Texto",
+      "photo": "Foto",
+      "link": "Enlace"
+    },
+    "note": "El servidor solo registra qué cuenta publicó una historia, el tipo y cuándo, y lo borra después de {{days}} días.",
+    "off": "Las historias están desactivadas en los ajustes del servidor.",
+    "content": "Historia",
+    "views": "Visualizaciones",
+    "posted": "Publicada",
+    "ends": "Termina",
+    "hidden": "No se muestra",
+    "delete": "Eliminar la historia",
+    "deleteTitle": "¿Eliminar esta historia pública?",
+    "deleteBody": "Desaparece para todos. No se puede deshacer.",
+    "deleted": "Se eliminó la historia",
+    "none": "Nadie publicó una historia en este periodo.",
+    "last": "Última historia"
   }
 }

@@ -29,7 +29,8 @@
     "bots": "Bot",
     "attachments": "Tệp đính kèm",
     "groups": "Nhóm",
-    "ai": "Hoạt động AI"
+    "ai": "Hoạt động AI",
+    "stories": "Tin"
   },
   "gate": {
     "tagline": "Bảng quản trị cho máy chủ Dialog của bạn",
@@ -274,7 +275,29 @@
       "partial": "chưa đủ",
       "partialHint": "Tuần này chưa trọn: {{x}} trong {{y}} tài khoản của tuần đã đủ lâu để được tính."
     },
-    "deletedHead": "{{n}}, trong đó {{auto}} do không hoạt động"
+    "deletedHead": "{{n}}, trong đó {{auto}} do không hoạt động",
+    "why": {
+      "title": "Vì sao tài khoản bị xóa",
+      "note": "Câu trả lời của mọi người khi xóa tài khoản trong ứng dụng. Câu trả lời được giữ 12 tháng, không kèm tài khoản.",
+      "reason": "Lý do",
+      "none": "Không nêu lý do (ứng dụng cũ)",
+      "comments": "Họ đã viết gì",
+      "commentsNone": "Không ai viết gì trong khoảng thời gian này.",
+      "date": "Ngày",
+      "age": "Tuổi tài khoản (ngày)",
+      "empty": "Không ai xóa tài khoản trong khoảng thời gian này.",
+      "reasons": {
+        "not_using": "Tôi không còn dùng nữa",
+        "contacts_not_here": "Những người tôi trò chuyện không có ở đây",
+        "missing_feature": "Thiếu một tính năng tôi cần",
+        "problems": "Có lỗi hoặc hoạt động không tốt",
+        "too_complicated": "Khó sử dụng",
+        "privacy": "Lo ngại về quyền riêng tư hoặc bảo mật",
+        "second_account": "Tôi có tài khoản khác hoặc đã tạo nhầm tài khoản này",
+        "notifications": "Quá nhiều thông báo, hoặc thông báo không hoạt động đúng",
+        "other": "Lý do khác"
+      }
+    }
   },
   "mod": {
     "subtitle": "Báo cáo do người dùng gửi: số bị báo cáo, lý do và, nếu họ chọn thêm, nhận xét cùng những tin nhắn gần nhất.",
@@ -493,7 +516,11 @@
       "table": "Bảng",
       "cards": "Thẻ",
       "grid": "Lưới"
-    }
+    },
+    "publicStories": "Tin công khai",
+    "publicStoriesHint": "Tin mà tài khoản này đăng cho mọi người sẽ được mọi người dùng của máy chủ xem.",
+    "publicStoriesOn": "Tài khoản giờ có thể đăng tin công khai",
+    "publicStoriesOff": "Tài khoản không còn có thể đăng tin công khai"
   },
   "srv": {
     "subtitle": "Cài đặt khi chạy. Thay đổi có hiệu lực ngay, không cần khởi động lại.",
@@ -519,7 +546,10 @@
       "calls_relay_policy": "Chuyển tiếp cuộc gọi",
       "calls_large_enabled": "Cuộc gọi nhóm lớn",
       "default_call_show_caller": "Hiển thị người gọi",
-      "default_call_system_history": "Cuộc gọi trong nhật ký cuộc gọi của điện thoại"
+      "default_call_system_history": "Cuộc gọi trong nhật ký cuộc gọi của điện thoại",
+      "stories_enabled": "Tin",
+      "phone_confirm_enabled": "Xác nhận số bằng tin nhắn",
+      "phone_confirm_number": "Số nhận tin nhắn"
     },
     "h": {
       "registration_enabled": "Khi tắt, không ai có thể tạo tài khoản mới.",
@@ -539,7 +569,10 @@
       "calls_large_enabled": "Cuộc gọi nhóm nhiều người tham gia đi qua một máy chủ phương tiện được cài riêng (server-sfu). Khi tắt, cuộc gọi nhóm hoạt động như trước: mỗi thiết bị kết nối với mọi thiết bị khác.",
       "calls_large_unconfigured": "Máy chủ này chưa cấu hình máy chủ phương tiện (CHATAPP_SFU_URL) nên không thể bật.",
       "default_call_show_caller": "Màn hình cuộc gọi và thông báo cuộc gọi của điện thoại hiển thị tên người gọi. Tắt: chỉ tên ứng dụng.",
-      "default_call_system_history": "Cuộc gọi xuất hiện trong nhật ký cuộc gọi của chính điện thoại, từ đó có thể gọi lại."
+      "default_call_system_history": "Cuộc gọi xuất hiện trong nhật ký cuộc gọi của chính điện thoại, từ đó có thể gọi lại.",
+      "stories_enabled": "Mọi người chia sẻ ảnh, văn bản và liên kết với danh bạ của mình trong 24 giờ. Khi tắt, thẻ này bị ẩn trong ứng dụng.",
+      "phone_confirm_enabled": "Người dùng có thể xác nhận số điện thoại của mình bằng cách gửi một mã từ số đó.",
+      "phone_confirm_number": "Số mà các mã được gửi đến, theo định dạng quốc tế. Để trống: giá trị từ môi trường của máy chủ."
     },
     "relayPolicy": {
       "user": "Người dùng chọn",
@@ -577,7 +610,14 @@
     "versionMinAboveLatest": "Phiên bản tối thiểu không được cao hơn phiên bản mới nhất",
     "versionNone": "chưa thông báo",
     "appDefaultsTitle": "Mặc định cho ứng dụng",
-    "appDefaultsHint": "Ứng dụng làm theo các giá trị này cho đến khi người dùng thay đổi cài đặt trên thiết bị của họ. Thay đổi đến với ứng dụng vào lần kết nối tiếp theo."
+    "appDefaultsHint": "Ứng dụng làm theo các giá trị này cho đến khi người dùng thay đổi cài đặt trên thiết bị của họ. Thay đổi đến với ứng dụng vào lần kết nối tiếp theo.",
+    "phoneConfirmTitle": "Xác nhận số điện thoại",
+    "phoneConfirmHint": "Người dùng gửi một mã từ số của mình đến số nhận tin nhắn, và nhà cung cấp tin nhắn báo cho máy chủ. Địa chỉ webhook cần nhập ở nhà cung cấp:",
+    "phoneConfirmStatus": "Trạng thái",
+    "phoneConfirmReady": "Sẵn sàng",
+    "phoneConfirmNoSecrets": "Các khóa bí mật của nhà cung cấp chưa được đặt trên máy chủ: {{names}}",
+    "phoneConfirmNoNumber": "Chưa có số",
+    "phoneFormat": "Dùng định dạng quốc tế, ví dụ +15550000000"
   },
   "sec": {
     "subtitle": "Bộ đếm từ khi máy chủ khởi động.",
@@ -997,5 +1037,36 @@
       "unknown_tool": "Không có công cụ như vậy.",
       "too_many_calls": "Quá nhiều lệnh gọi trong một phút."
     }
+  },
+  "stories": {
+    "subtitle": "Tin được dùng nhiều đến đâu và bởi ai. Nội dung tin thông thường và người nhận không bao giờ đến máy chủ.",
+    "total": "Tin đã đăng",
+    "authors": "Người đã đăng",
+    "public": "Cho mọi người",
+    "private": "Cho danh bạ",
+    "now": "Tin công khai hiện tại",
+    "nowNone": "Hiện không có tin công khai nào.",
+    "usage": "Mức sử dụng",
+    "perDay": "Tin mỗi ngày",
+    "authorsPerDay": "Người đăng mỗi ngày",
+    "kind": "Loại",
+    "kinds": {
+      "text": "Văn bản",
+      "photo": "Ảnh",
+      "link": "Liên kết"
+    },
+    "note": "Máy chủ chỉ ghi lại tài khoản nào đã đăng tin, loại tin và thời điểm, rồi xóa sau {{days}} ngày.",
+    "off": "Tin đang bị tắt trong cài đặt máy chủ.",
+    "content": "Tin",
+    "views": "Lượt xem",
+    "posted": "Đã đăng",
+    "ends": "Kết thúc",
+    "hidden": "Không hiển thị",
+    "delete": "Xóa tin",
+    "deleteTitle": "Xóa tin công khai này?",
+    "deleteBody": "Tin sẽ biến mất với mọi người. Không thể hoàn tác.",
+    "deleted": "Đã xóa tin",
+    "none": "Không ai đăng tin trong khoảng thời gian này.",
+    "last": "Tin gần nhất"
   }
 }

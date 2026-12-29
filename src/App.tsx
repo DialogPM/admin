@@ -1,6 +1,6 @@
 import { UpdateBanner } from "./components/ui";
 import { Loader, Tooltip, UnstyledButton } from "@mantine/core";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon, type IconName } from "./components/Icon";
 import { AccountDrawer, Accounts } from "./features/Accounts";
@@ -14,12 +14,13 @@ import { Moderation } from "./features/Moderation";
 import { Notices } from "./features/Notices";
 import { Calls, Logs, Security } from "./features/Ops";
 import { ServerSettings } from "./features/ServerSettings";
+import { Stories } from "./features/Stories";
 import { Bots } from "./features/Bots";
 import { Usernames } from "./features/Usernames";
 import { backend, USE_MOCK } from "./lib/api";
 import { useAppearance } from "./lib/appearance";
 import { useAutoLock } from "./lib/autoLock";
-import { useStackedTableLabels } from "./lib/hooks";
+import { useAdminQuery, useStackedTableLabels } from "./lib/hooks";
 import { useNewAccountAlert } from "./lib/newAccounts";
 import { usePush } from "./lib/push";
 import { useSession, type Page } from "./lib/session";
@@ -29,6 +30,7 @@ const NAV: { page: Page; icon: IconName }[] = [
   { page: "moderation", icon: "flag" },
   { page: "accounts", icon: "users" },
   { page: "groups", icon: "group" },
+  { page: "stories", icon: "camera" },
   { page: "attachments", icon: "file" },
   { page: "usernames", icon: "ban" },
   { page: "bots", icon: "bot" },
@@ -39,6 +41,11 @@ const NAV: { page: Page; icon: IconName }[] = [
   { page: "logs", icon: "list" },
   { page: "ai", icon: "plug" },
 ];
+
+/** An item of the menu for something older servers do not have: there once the server answers `path`. */
+function IfServerHas({ path, children }: { path: string; children: ReactNode }) {
+  return useAdminQuery<unknown>(path).data ? children : null;
+}
 
 export function App() {
   const status = useSession((s) => s.status);
@@ -128,7 +135,15 @@ function Shell() {
             <Icon name="x" size={20} />
           </UnstyledButton>
         </div>
-        <nav className="nav">{NAV.filter((n) => n.page !== "ai" || status?.mcp_supported).map((n) => navItem(n.page, n.icon))}</nav>
+        <nav className="nav">{NAV.filter((n) => n.page !== "ai" || status?.mcp_supported).map((n) =>
+          n.page === "stories" ? (
+            <IfServerHas key={`stories ${status?.server_url}`} path="/v1/admin/stories?days=1">
+              {navItem(n.page, n.icon)}
+            </IfServerHas>
+          ) : (
+            navItem(n.page, n.icon)
+          ),
+        )}</nav>
         <div className="nav-bottom">
           {navItem("settings", "gear")}
           <div className="nav-actions">
@@ -152,6 +167,7 @@ function Shell() {
           {page === "dashboard" && <Dashboard />}
           {page === "moderation" && <Moderation />}
           {page === "accounts" && <Accounts />}
+          {page === "stories" && <Stories />}
           {page === "attachments" && <Attachments />}
           {page === "usernames" && <Usernames />}
           {page === "groups" && <Groups />}

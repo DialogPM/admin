@@ -291,6 +291,8 @@ export interface AccountDetail {
   identity_key?: string | null;
   /** The official badge of the account, if it has one. */
   badge?: { label: string; issued_at: number } | null;
+  /** The account may post stories that every user sees; undefined from servers without them. */
+  public_stories?: boolean;
 }
 
 export interface SettingValue<T> {
@@ -331,6 +333,17 @@ export interface ServerSettings {
   default_call_show_caller?: SettingValue<boolean>;
   /** Calls appear in the phone's own call history and can be called back from there. */
   default_call_system_history?: SettingValue<boolean>;
+  /** People share posts with their contacts for 24 hours (off by default); servers before the
+   *  switch omit it. */
+  stories_enabled?: SettingValue<boolean>;
+  /** Users can confirm their phone number by sending a code from it to `phone_confirm_number`
+   *  (E.164, "" = none). */
+  phone_confirm_enabled?: SettingValue<boolean>;
+  phone_confirm_number?: SettingValue<string>;
+  /** Facts, read only: which of the message provider's secrets are set on the server. Servers
+   *  before the number was a setting omit them. */
+  phone_confirm_verify_token_configured?: boolean;
+  phone_confirm_app_secret_configured?: boolean;
   /** Not a setting, a fact: a media server is configured (CHATAPP_SFU_URL). Read only. */
   sfu_configured?: boolean;
 }
@@ -361,6 +374,10 @@ export type SettingsPatch = Partial<{
   calls_large_enabled: boolean;
   default_call_show_caller: boolean;
   default_call_system_history: boolean;
+  stories_enabled: boolean;
+  phone_confirm_enabled: boolean;
+  /** "" goes back to the value of the server's environment. */
+  phone_confirm_number: string;
 }>;
 
 /** Adaptive registration proof-of-work (features.pow_adaptive in /overview). */
@@ -536,6 +553,61 @@ export interface AdminGroup {
   only_admins_edit: boolean;
   disappearing_seconds: number;
   hide_members: boolean;
+}
+
+/** The kinds of a story post; "link": a text story that is only a link. */
+export const STORY_KINDS = ["text", "photo", "link"] as const;
+export type StoryCounts = Record<(typeof STORY_KINDS)[number], number>;
+
+/** `GET /stories`: the stories posted in a period; never what the private ones say. */
+export interface StoryStats {
+  days: number;
+  /** How long the server keeps that an account posted a story. */
+  keep_days: number;
+  /** Stories are on (server setting). */
+  enabled: boolean;
+  public_max_ttl_seconds: number;
+  total: number;
+  /** Distinct accounts that posted. */
+  authors: number;
+  private: StoryCounts;
+  public: StoryCounts;
+  series: { date: string; private: StoryCounts; public: StoryCounts; authors: number }[];
+}
+
+export interface StoryAuthors {
+  total: number;
+  items: {
+    account_id: string;
+    number: string | null;
+    username: string | null;
+    /** It may post public stories now. */
+    public_stories: boolean;
+    stories: number;
+    /** Of those, for everyone. */
+    public: number;
+    last_at: number;
+  }[];
+}
+
+/** A public story there is now. */
+export interface PublicStory {
+  id: string;
+  account_id: string;
+  number: string | null;
+  username: string | null;
+  kind: "text" | "photo";
+  text: string | null;
+  link: string | null;
+  views: number;
+  created_at: number;
+  expires_at: number;
+  /** False: the account may not post them any more, so the apps do not show it. */
+  shown: boolean;
+}
+
+export interface PublicStories {
+  items: PublicStory[];
 }
 
 export interface AdminGroups {
@@ -779,6 +851,18 @@ export interface RetentionCounts {
   retained_7: number;
   eligible_30: number;
   retained_30: number;
+}
+
+/** `GET /v1/admin/deletion-reasons`: why people deleted their accounts, naming none of them. */
+export interface DeletionReasons {
+  days: number;
+  keep_days: number;
+  /** Accounts their owner deleted in the period. */
+  deleted: number;
+  no_reason: number;
+  reasons: { reason: string; count: number }[];
+  /** What people wrote, the newest day first; `date` is a UTC day. */
+  comments: { total: number; items: { date: string; reason: string; comment: string; system: string; age_from_days: number }[] };
 }
 
 /** `GET /v1/admin/retention`: by week of registration (Monday to Sunday, UTC), newest first. */

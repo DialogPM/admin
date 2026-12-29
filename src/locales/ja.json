@@ -29,7 +29,8 @@
     "bots": "ボット",
     "attachments": "添付ファイル",
     "groups": "グループ",
-    "ai": "AIの操作履歴"
+    "ai": "AIの操作履歴",
+    "stories": "ストーリーズ"
   },
   "gate": {
     "tagline": "Dialog サーバーの運用パネル",
@@ -274,7 +275,29 @@
       "partial": "途中",
       "partialHint": "この週はまだ終わっていません。{{y}} アカウントのうち {{x}} アカウントが集計できる期間に達しています。"
     },
-    "deletedHead": "{{n}}（うち {{auto}} 件は未使用のため）"
+    "deletedHead": "{{n}}（うち {{auto}} 件は未使用のため）",
+    "why": {
+      "title": "アカウントが削除された理由",
+      "note": "アプリでアカウントを削除するときの回答です。回答はアカウントと切り離して12か月間保存されます。",
+      "reason": "理由",
+      "none": "理由なし（古いアプリ）",
+      "comments": "書かれた内容",
+      "commentsNone": "この期間に書き込みはありません。",
+      "date": "日",
+      "age": "アカウントの経過日数",
+      "empty": "この期間にアカウントを削除した人はいません。",
+      "reasons": {
+        "not_using": "もう使っていない",
+        "contacts_not_here": "話したい相手がここにいない",
+        "missing_feature": "必要な機能がない",
+        "problems": "不具合がある、またはうまく動かない",
+        "too_complicated": "使いにくい",
+        "privacy": "プライバシーやセキュリティが心配",
+        "second_account": "別のアカウントがある、または間違えて作成した",
+        "notifications": "通知が多すぎる、または正しく動かない",
+        "other": "その他の理由"
+      }
+    }
   },
   "mod": {
     "subtitle": "ユーザーから送られた報告：報告された番号、理由、そして報告者が追加を選んだ場合はコメントと最新のメッセージ。",
@@ -493,7 +516,11 @@
       "table": "テーブル",
       "cards": "カード",
       "grid": "グリッド"
-    }
+    },
+    "publicStories": "公開ストーリー",
+    "publicStoriesHint": "このアカウントが全員向けに投稿したストーリーは、サーバーのすべてのユーザーに表示されます。",
+    "publicStoriesOn": "このアカウントは公開ストーリーを投稿できるようになりました",
+    "publicStoriesOff": "このアカウントは公開ストーリーを投稿できなくなりました"
   },
   "srv": {
     "subtitle": "実行時の設定です。変更は再起動なしで即座に反映されます。",
@@ -519,7 +546,10 @@
       "calls_relay_policy": "通話の中継",
       "calls_large_enabled": "大人数のグループ通話",
       "default_call_show_caller": "発信者を表示",
-      "default_call_system_history": "電話の通話履歴に表示"
+      "default_call_system_history": "電話の通話履歴に表示",
+      "stories_enabled": "ストーリーズ",
+      "phone_confirm_enabled": "メッセージで番号を確認",
+      "phone_confirm_number": "メッセージ用番号"
     },
     "h": {
       "registration_enabled": "オフにすると、誰も新しいアカウントを作成できません。",
@@ -539,7 +569,10 @@
       "calls_large_enabled": "参加者の多いグループ通話は、別途インストールするメディアサーバー (server-sfu) を経由します。オフの場合、グループ通話はこれまでどおり、各デバイスが互いに直接つながります。",
       "calls_large_unconfigured": "このサーバーにはメディアサーバーが設定されていないため (CHATAPP_SFU_URL)、オンにできません。",
       "default_call_show_caller": "電話の着信画面と通話通知に発信者の名前を表示します。オフにすると、アプリ名のみを表示します。",
-      "default_call_system_history": "通話が電話本体の通話履歴に表示され、そこから折り返し発信できます。"
+      "default_call_system_history": "通話が電話本体の通話履歴に表示され、そこから折り返し発信できます。",
+      "stories_enabled": "写真、テキスト、リンクを連絡先と24時間共有できます。オフの場合、アプリではタブが表示されません。",
+      "phone_confirm_enabled": "ユーザーは自分の電話番号からコードを送信して、その番号を確認できます。",
+      "phone_confirm_number": "コードの送信先の番号（国際形式）。空欄の場合はサーバーの環境変数の値を使います。"
     },
     "relayPolicy": {
       "user": "ユーザーが選択",
@@ -577,7 +610,14 @@
     "versionMinAboveLatest": "最低バージョンを最新バージョンより上にはできません",
     "versionNone": "未告知",
     "appDefaultsTitle": "アプリの既定値",
-    "appDefaultsHint": "アプリは、ユーザーが自分の端末で設定を変更するまでこの値に従います。変更は、アプリが次に接続したときに反映されます。"
+    "appDefaultsHint": "アプリは、ユーザーが自分の端末で設定を変更するまでこの値に従います。変更は、アプリが次に接続したときに反映されます。",
+    "phoneConfirmTitle": "電話番号の確認",
+    "phoneConfirmHint": "ユーザーが自分の番号からメッセージ用番号にコードを送信すると、メッセージプロバイダーがサーバーに通知します。プロバイダーに登録する Webhook アドレス：",
+    "phoneConfirmStatus": "状態",
+    "phoneConfirmReady": "準備完了",
+    "phoneConfirmNoSecrets": "プロバイダーのシークレットがサーバーに設定されていません：{{names}}",
+    "phoneConfirmNoNumber": "番号がありません",
+    "phoneFormat": "国際形式で入力してください（例：+15550000000）"
   },
   "sec": {
     "subtitle": "サーバー起動以降のカウンター。",
@@ -997,5 +1037,36 @@
       "unknown_tool": "そのようなツールはありません。",
       "too_many_calls": "1分間の呼び出しが多すぎます。"
     }
+  },
+  "stories": {
+    "subtitle": "ストーリーがどれだけ、誰に使われているか。通常のストーリーの内容と受信者がサーバーに届くことはありません。",
+    "total": "投稿されたストーリー",
+    "authors": "投稿した人",
+    "public": "全員向け",
+    "private": "連絡先向け",
+    "now": "現在の公開ストーリー",
+    "nowNone": "現在、公開ストーリーはありません。",
+    "usage": "利用状況",
+    "perDay": "1日あたりのストーリー",
+    "authorsPerDay": "1日あたりの投稿者",
+    "kind": "種類",
+    "kinds": {
+      "text": "テキスト",
+      "photo": "写真",
+      "link": "リンク"
+    },
+    "note": "サーバーが記録するのは、どのアカウントがどの種類のストーリーをいつ投稿したかだけで、{{days}}日後に消去します。",
+    "off": "ストーリーはサーバー設定でオフになっています。",
+    "content": "ストーリー",
+    "views": "閲覧数",
+    "posted": "投稿",
+    "ends": "終了",
+    "hidden": "非表示",
+    "delete": "ストーリーを削除",
+    "deleteTitle": "この公開ストーリーを削除しますか？",
+    "deleteBody": "全員の画面から消えます。元に戻すことはできません。",
+    "deleted": "ストーリーを削除しました",
+    "none": "この期間にストーリーを投稿した人はいません。",
+    "last": "最後のストーリー"
   }
 }

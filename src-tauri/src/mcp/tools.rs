@@ -129,6 +129,9 @@ fn settings_schema() -> Value {
     add("calls_relay_strangers", on("Calls with people who are not contacts go through the relay only."));
     add("calls_relay_policy", one_of(&["user", "direct", "relay"], "user: each user's own setting; direct: direct path first for everyone; relay: relay only for everyone."));
     add("calls_large_enabled", on("Large group calls go through the media server, if one is configured."));
+    add("stories_enabled", on("People can share photo, text and link posts with their contacts for 24 hours. Off: the apps hide the Stories tab."));
+    // Not phone_confirm_number: whoever owns the number receives what users send to confirm theirs.
+    add("phone_confirm_enabled", on("Users can confirm their phone number by sending a code from it to the operator's number, if that number and the message provider's secrets are set on the server."));
     add("default_call_show_caller", on("Default of the apps: the phone's call screen shows who is calling."));
     add("default_call_system_history", on("Default of the apps: calls appear in the phone's own call history."));
     json!({ "type": "object", "properties": p, "additionalProperties": false, "minProperties": 1, "description": "Only the settings to change. null goes back to the value of the server's configuration." })
@@ -151,6 +154,12 @@ fn build() -> Vec<Tool> {
     vec![
         read("get_overview", "The state of the server now: accounts, devices, messages waiting, storage, processor, memory, disk, backup, version.", "/v1/admin/overview", vec![]),
         read("get_stats", "Totals per day: registrations, active accounts, messages, calls and more.", "/v1/admin/stats", vec![days()]),
+        read(
+            "get_deletion_reasons",
+            "Why people deleted their accounts: how often each reason was given, how many gave none, and what they wrote, the newest day first (no account is named).",
+            "/v1/admin/deletion-reasons",
+            vec![days(), limit(100), offset()],
+        ),
         read("get_countries", "Accounts and activity by country.", "/v1/admin/countries", vec![days()]),
         read("get_platforms", "Devices and activity by system and app version.", "/v1/admin/platforms", vec![days()]),
         read("get_retention", "How many new accounts still use the service 7 and 30 days later, by week.", "/v1/admin/retention", vec![("weeks", false, int(1, 52, "How many weeks (default 12)."))]),
@@ -167,6 +176,19 @@ fn build() -> Vec<Tool> {
             ],
         ),
         read("get_group", "One group and its members.", "/v1/admin/groups/{id}", vec![("id", true, uuid("The group id."))]),
+        read(
+            "get_story_stats",
+            "Stories posted per day by kind, private and public, and how many accounts posted (never what private stories say or who received them).",
+            "/v1/admin/stories",
+            vec![("days", false, int(1, 90, "How many days back (default 30)."))],
+        ),
+        read(
+            "list_story_authors",
+            "The accounts that posted stories, with how many and when last.",
+            "/v1/admin/stories/authors",
+            vec![("days", false, int(1, 90, "How many days back (default 30).")), limit(100), offset()],
+        ),
+        read("list_public_stories", "The public stories there are now, of the accounts allowed to post for everyone, with their views.", "/v1/admin/stories/public", vec![]),
         read("get_attachment_summary", "The space taken by uploaded files.", "/v1/admin/attachments/summary", vec![days()]),
         read("list_attachment_accounts", "The accounts whose files take the most space.", "/v1/admin/attachments/accounts", vec![limit(100), offset()]),
         read(
@@ -196,7 +218,7 @@ fn build() -> Vec<Tool> {
                 offset(),
             ],
         ),
-        read("get_account", "One account: username, aliases, devices, ban, reports, official badge.", "/v1/admin/accounts/{id}", vec![account()]),
+        read("get_account", "One account: username, aliases, devices, ban, reports, official badge, whether it may post public stories.", "/v1/admin/accounts/{id}", vec![account()]),
         read(
             "list_reports",
             "Abuse reports, the latest first.",
@@ -244,7 +266,7 @@ fn build() -> Vec<Tool> {
         ),
         Tool {
             name: "change_server_settings",
-            description: "Changes settings of the server, at once and for everyone. Answers with all the settings after the change.",
+            description: "Changes settings of the server, at once and for everyone. Answers with all the settings after the change. The number that phone confirmation codes are sent to (phone_confirm_number) can be read but is changed only in the admin app.",
             action: Settings,
             arguments: vec![("settings", true, settings_schema())],
             destructive: true,
@@ -510,7 +532,7 @@ mod tests {
                 Action::Read(p) | Action::Post(p) => p,
                 _ => continue,
             };
-            for never in ["/accounts/{id}/delete", "/logout", "/username/remove", "badge", "/bots/{id}/delete", "/queue/", "/push", "/media"] {
+            for never in ["/accounts/{id}/delete", "/logout", "/username/remove", "badge", "/public-stories", "/stories/{id}", "/bots/{id}/delete", "/queue/", "/push", "/media"] {
                 assert!(!path.contains(never) || path == "/v1/admin/badges", "{} {path}", t.name);
             }
         }
@@ -525,6 +547,10 @@ mod tests {
         for bad in [json!({ "days": 0 }), json!({ "days": "7" }), json!({ "days": 366 }), json!({ "x": 1 }), json!([]), json!({ "days": null })] {
             assert!(ok("get_stats", bad.clone()).is_err(), "{bad}");
         }
+        assert!(ok("get_deletion_reasons", json!({ "days": 90, "limit": 100, "offset": 20 })).is_ok());
+        for bad in [json!({ "days": 366 }), json!({ "limit": 101 }), json!({ "offset": -1 }), json!({ "account": ID })] {
+            assert!(ok("get_deletion_reasons", bad.clone()).is_err(), "{bad}");
+        }
         assert!(ok("get_account", json!({ "id": ID })).is_ok());
         for bad in ["../../x", "", "0b6c8a52-3c1e-4f0e-9a43-2d4f7d1e8b1/", "0b6c8a52/3c1e-4f0e-9a43-2d4f7d1e8b11"] {
             assert!(ok("get_account", json!({ "id": bad })).is_err(), "{bad}");
@@ -533,8 +559,8 @@ mod tests {
         assert!(ok("get_report", json!({ "id": -1 })).is_err());
         assert!(ok("list_reports", json!({ "status": "open" })).is_ok() && ok("list_reports", json!({ "status": "x" })).is_err());
         let set = |s: Value| ok("change_server_settings", json!({ "settings": s }));
-        assert!(set(json!({ "pow_bits": 22, "registration_enabled": null, "calls_relay_policy": null, "client_min_ios": "" })).is_ok());
-        for bad in [json!({}), json!({ "pow_bits": 29 }), json!({ "sfu_configured": true }), json!({ "registration_enabled": 1 }), json!({ "calls_relay_policy": "x" })] {
+        assert!(set(json!({ "pow_bits": 22, "registration_enabled": null, "calls_relay_policy": null, "client_min_ios": "", "phone_confirm_enabled": false })).is_ok());
+        for bad in [json!({}), json!({ "pow_bits": 29 }), json!({ "sfu_configured": true }), json!({ "registration_enabled": 1 }), json!({ "calls_relay_policy": "x" }), json!({ "phone_confirm_number": "+15550000000" }), json!({ "phone_confirm_number": null })] {
             assert!(set(bad.clone()).is_err(), "{bad}");
         }
         assert!(ok("block_username", json!({ "pattern": "x", "release": true })).is_err(), "taking names away is not offered");

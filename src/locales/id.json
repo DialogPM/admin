@@ -29,7 +29,8 @@
     "bots": "Bot",
     "attachments": "Lampiran",
     "groups": "Grup",
-    "ai": "Aktivitas AI"
+    "ai": "Aktivitas AI",
+    "stories": "Cerita"
   },
   "gate": {
     "tagline": "Panel operator untuk server Dialog Anda",
@@ -274,7 +275,29 @@
       "partial": "sebagian",
       "partialHint": "Minggu ini belum lengkap: {{x}} dari {{y}} akunnya sudah cukup lama untuk dihitung."
     },
-    "deletedHead": "{{n}}, {{auto}} di antaranya karena tidak aktif"
+    "deletedHead": "{{n}}, {{auto}} di antaranya karena tidak aktif",
+    "why": {
+      "title": "Mengapa akun dihapus",
+      "note": "Jawaban orang saat menghapus akunnya di aplikasi. Jawaban disimpan selama 12 bulan, tanpa akunnya.",
+      "reason": "Alasan",
+      "none": "Tanpa alasan (aplikasi lama)",
+      "comments": "Yang mereka tulis",
+      "commentsNone": "Tidak ada yang menulis apa pun dalam periode ini.",
+      "date": "Hari",
+      "age": "Usia akun (hari)",
+      "empty": "Tidak ada yang menghapus akunnya dalam periode ini.",
+      "reasons": {
+        "not_using": "Saya tidak menggunakannya lagi",
+        "contacts_not_here": "Orang-orang yang saya ajak bicara tidak ada di sini",
+        "missing_feature": "Fitur yang saya perlukan tidak ada",
+        "problems": "Ada bug atau tidak berfungsi dengan baik",
+        "too_complicated": "Sulit digunakan",
+        "privacy": "Kekhawatiran tentang privasi atau keamanan",
+        "second_account": "Saya punya akun lain, atau akun ini dibuat tidak sengaja",
+        "notifications": "Terlalu banyak notifikasi, atau notifikasi tidak berfungsi dengan benar",
+        "other": "Alasan lain"
+      }
+    }
   },
   "mod": {
     "subtitle": "Laporan dari pengguna: nomor yang dilaporkan, alasannya, dan, jika mereka memilih menambahkannya, komentar serta pesan terakhir.",
@@ -493,7 +516,11 @@
       "table": "Tabel",
       "cards": "Kartu",
       "grid": "Kisi"
-    }
+    },
+    "publicStories": "Cerita publik",
+    "publicStoriesHint": "Cerita yang diposting akun ini untuk semua orang dilihat oleh setiap pengguna server.",
+    "publicStoriesOn": "Akun ini kini dapat memposting cerita publik",
+    "publicStoriesOff": "Akun ini tidak lagi dapat memposting cerita publik"
   },
   "srv": {
     "subtitle": "Pengaturan runtime. Perubahan langsung berlaku, tanpa mulai ulang.",
@@ -519,7 +546,10 @@
       "calls_relay_policy": "Relai untuk panggilan",
       "calls_large_enabled": "Panggilan grup besar",
       "default_call_show_caller": "Tampilkan siapa yang menelepon",
-      "default_call_system_history": "Panggilan di riwayat panggilan ponsel"
+      "default_call_system_history": "Panggilan di riwayat panggilan ponsel",
+      "stories_enabled": "Cerita",
+      "phone_confirm_enabled": "Konfirmasi nomor lewat pesan",
+      "phone_confirm_number": "Nomor perpesanan"
     },
     "h": {
       "registration_enabled": "Jika mati, tidak ada yang bisa membuat akun baru.",
@@ -539,7 +569,10 @@
       "calls_large_enabled": "Panggilan grup dengan banyak peserta melewati server media yang dipasang terpisah (server-sfu). Jika mati, panggilan grup bekerja seperti sebelumnya: setiap perangkat terhubung ke semua perangkat lain.",
       "calls_large_unconfigured": "Tidak ada server media yang dikonfigurasi di server ini (CHATAPP_SFU_URL), jadi ini tidak bisa dinyalakan.",
       "default_call_show_caller": "Layar panggilan dan notifikasi panggilan di ponsel menampilkan nama penelepon. Nonaktif: hanya nama aplikasi.",
-      "default_call_system_history": "Panggilan muncul di riwayat panggilan ponsel sendiri, tempat panggilan bisa dibalas."
+      "default_call_system_history": "Panggilan muncul di riwayat panggilan ponsel sendiri, tempat panggilan bisa dibalas.",
+      "stories_enabled": "Pengguna membagikan foto, teks, dan tautan kepada kontaknya selama 24 jam. Jika mati, tab ini disembunyikan di aplikasi.",
+      "phone_confirm_enabled": "Pengguna dapat mengonfirmasi nomor teleponnya dengan mengirim kode dari nomor itu.",
+      "phone_confirm_number": "Nomor tujuan pengiriman kode, dalam format internasional. Kosong: nilai dari environment server."
     },
     "relayPolicy": {
       "user": "Pilihan pengguna",
@@ -577,7 +610,14 @@
     "versionMinAboveLatest": "Versi minimum tidak boleh di atas versi terbaru",
     "versionNone": "belum diumumkan",
     "appDefaultsTitle": "Bawaan untuk aplikasi",
-    "appDefaultsHint": "Aplikasi mengikuti nilai ini sampai penggunanya mengubah pengaturan di perangkatnya. Perubahan sampai ke aplikasi saat aplikasi terhubung berikutnya."
+    "appDefaultsHint": "Aplikasi mengikuti nilai ini sampai penggunanya mengubah pengaturan di perangkatnya. Perubahan sampai ke aplikasi saat aplikasi terhubung berikutnya.",
+    "phoneConfirmTitle": "Konfirmasi nomor telepon",
+    "phoneConfirmHint": "Pengguna mengirim kode dari nomornya sendiri ke nomor perpesanan, lalu penyedia pesan memberi tahu server. Alamat webhook untuk dimasukkan di penyedia:",
+    "phoneConfirmStatus": "Status",
+    "phoneConfirmReady": "Siap",
+    "phoneConfirmNoSecrets": "Secret penyedia belum diatur di server: {{names}}",
+    "phoneConfirmNoNumber": "Tidak ada nomor",
+    "phoneFormat": "Gunakan format internasional, misalnya +15550000000"
   },
   "sec": {
     "subtitle": "Penghitung sejak server dimulai.",
@@ -997,5 +1037,36 @@
       "unknown_tool": "Alat itu tidak ada.",
       "too_many_calls": "Terlalu banyak panggilan dalam satu menit."
     }
+  },
+  "stories": {
+    "subtitle": "Seberapa banyak cerita digunakan dan oleh siapa. Isi cerita biasa dan penerimanya tidak pernah sampai ke server.",
+    "total": "Cerita diposting",
+    "authors": "Orang yang memposting",
+    "public": "Untuk semua orang",
+    "private": "Untuk kontak",
+    "now": "Cerita publik saat ini",
+    "nowNone": "Saat ini tidak ada cerita publik.",
+    "usage": "Penggunaan",
+    "perDay": "Cerita per hari",
+    "authorsPerDay": "Orang yang memposting per hari",
+    "kind": "Jenis",
+    "kinds": {
+      "text": "Teks",
+      "photo": "Foto",
+      "link": "Tautan"
+    },
+    "note": "Server hanya mencatat akun mana yang memposting cerita, jenisnya, dan waktunya, lalu menghapusnya setelah {{days}} hari.",
+    "off": "Cerita dimatikan di pengaturan server.",
+    "content": "Cerita",
+    "views": "Dilihat",
+    "posted": "Diposting",
+    "ends": "Berakhir",
+    "hidden": "Tidak ditampilkan",
+    "delete": "Hapus cerita",
+    "deleteTitle": "Hapus cerita publik ini?",
+    "deleteBody": "Cerita ini hilang bagi semua orang. Tindakan ini tidak dapat dibatalkan.",
+    "deleted": "Cerita telah dihapus",
+    "none": "Tidak ada yang memposting cerita dalam periode ini.",
+    "last": "Cerita terakhir"
   }
 }

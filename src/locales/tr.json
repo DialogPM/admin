@@ -29,7 +29,8 @@
     "bots": "Botlar",
     "attachments": "Ekler",
     "groups": "Gruplar",
-    "ai": "Yapay zekâ etkinliği"
+    "ai": "Yapay zekâ etkinliği",
+    "stories": "Hikâyeler"
   },
   "gate": {
     "tagline": "Dialog sunucunuz için operatör paneli",
@@ -274,7 +275,29 @@
       "partial": "kısmi",
       "partialHint": "Hafta henüz tamamlanmadı: {{y}} hesabından {{x}} tanesi sayılacak kadar eski."
     },
-    "deletedHead": "{{n}}, bunların {{auto}} tanesi etkinlik olmadığı için"
+    "deletedHead": "{{n}}, bunların {{auto}} tanesi etkinlik olmadığı için",
+    "why": {
+      "title": "Hesaplar neden silindi",
+      "note": "İnsanların uygulamada hesaplarını silerken verdikleri yanıtlar. Yanıtlar, hesap olmadan 12 ay saklanır.",
+      "reason": "Neden",
+      "none": "Neden belirtilmedi (eski uygulamalar)",
+      "comments": "Ne yazdılar",
+      "commentsNone": "Bu dönemde kimse bir şey yazmadı.",
+      "date": "Gün",
+      "age": "Hesabın yaşı (gün)",
+      "empty": "Bu dönemde kimse hesabını silmedi.",
+      "reasons": {
+        "not_using": "Artık kullanmıyorum",
+        "contacts_not_here": "Konuştuğum kişiler burada değil",
+        "missing_feature": "İhtiyacım olan bir özellik yok",
+        "problems": "Hatalar var veya iyi çalışmıyor",
+        "too_complicated": "Kullanması zor",
+        "privacy": "Gizlilik veya güvenlik endişeleri",
+        "second_account": "Başka bir hesabım var veya bunu yanlışlıkla oluşturdum",
+        "notifications": "Çok fazla bildirim geliyor veya bildirimler düzgün çalışmıyor",
+        "other": "Başka bir neden"
+      }
+    }
   },
   "mod": {
     "subtitle": "Kullanıcıların gönderdiği şikâyetler: şikâyet edilen numara, neden ve eklemeyi seçtilerse bir yorum ile son mesajlar.",
@@ -497,7 +520,11 @@
       "table": "Tablo",
       "cards": "Kartlar",
       "grid": "Izgara"
-    }
+    },
+    "publicStories": "Herkese açık hikâyeler",
+    "publicStoriesHint": "Bu hesabın herkes için paylaştığı hikâyeleri sunucunun tüm kullanıcıları görür.",
+    "publicStoriesOn": "Hesap artık herkese açık hikâye paylaşabilir",
+    "publicStoriesOff": "Hesap artık herkese açık hikâye paylaşamaz"
   },
   "srv": {
     "subtitle": "Çalışma zamanı ayarları. Değişiklikler yeniden başlatma olmadan hemen uygulanır.",
@@ -523,7 +550,10 @@
       "calls_relay_policy": "Aramalar için aktarıcı",
       "calls_large_enabled": "Büyük grup aramaları",
       "default_call_show_caller": "Arayanı göster",
-      "default_call_system_history": "Aramalar telefonun arama geçmişinde"
+      "default_call_system_history": "Aramalar telefonun arama geçmişinde",
+      "stories_enabled": "Hikâyeler",
+      "phone_confirm_enabled": "Numaraları mesajla doğrulama",
+      "phone_confirm_number": "Mesajlaşma numarası"
     },
     "h": {
       "registration_enabled": "Kapalıyken kimse yeni hesap oluşturamaz.",
@@ -543,7 +573,10 @@
       "calls_large_enabled": "Çok katılımcılı grup aramaları ayrıca kurulan bir medya sunucusundan (server-sfu) geçer. Kapalıyken grup aramaları eskisi gibi çalışır: her cihaz diğer tüm cihazlara bağlanır.",
       "calls_large_unconfigured": "Bu sunucuda yapılandırılmış bir medya sunucusu yok (CHATAPP_SFU_URL), bu yüzden açılamaz.",
       "default_call_show_caller": "Telefonun arama ekranı ve arama bildirimleri arayanın adını gösterir. Kapalı: yalnızca uygulamanın adı.",
-      "default_call_system_history": "Aramalar telefonun kendi arama geçmişinde görünür ve oradan geri aranabilir."
+      "default_call_system_history": "Aramalar telefonun kendi arama geçmişinde görünür ve oradan geri aranabilir.",
+      "stories_enabled": "Kullanıcılar fotoğraf, metin ve bağlantıları 24 saat boyunca kişileriyle paylaşır. Kapalıyken sekme uygulamalarda gizlenir.",
+      "phone_confirm_enabled": "Kullanıcılar, telefon numaralarından bir kod göndererek numaralarını doğrulayabilir.",
+      "phone_confirm_number": "Kodların gönderildiği numara, uluslararası biçimde. Boş: sunucu ortamındaki değer."
     },
     "relayPolicy": {
       "user": "Kullanıcı seçer",
@@ -582,7 +615,14 @@
     "versionMinAboveLatest": "En düşük sürüm en son sürümden yüksek olamaz",
     "versionNone": "duyurulmadı",
     "appDefaultsTitle": "Uygulamalar için varsayılanlar",
-    "appDefaultsHint": "Bir uygulama, kullanıcısı cihazında ayarı değiştirene kadar bunları izler. Bir değişiklik, uygulamalar bir sonraki bağlandığında onlara ulaşır."
+    "appDefaultsHint": "Bir uygulama, kullanıcısı cihazında ayarı değiştirene kadar bunları izler. Bir değişiklik, uygulamalar bir sonraki bağlandığında onlara ulaşır.",
+    "phoneConfirmTitle": "Telefon numarası doğrulama",
+    "phoneConfirmHint": "Kullanıcı kendi numarasından mesajlaşma numarasına bir kod gönderir, mesaj sağlayıcısı da bunu sunucuya bildirir. Sağlayıcıya girilecek webhook adresi:",
+    "phoneConfirmStatus": "Durum",
+    "phoneConfirmReady": "Hazır",
+    "phoneConfirmNoSecrets": "Sağlayıcının gizli anahtarları sunucuda ayarlanmamış: {{names}}",
+    "phoneConfirmNoNumber": "Numara yok",
+    "phoneFormat": "Uluslararası biçimi kullanın, örneğin +15550000000"
   },
   "sec": {
     "subtitle": "Sunucu başladığından beri sayaçlar.",
@@ -1002,5 +1042,36 @@
       "unknown_tool": "Böyle bir araç yok.",
       "too_many_calls": "Bir dakikada çok fazla çağrı."
     }
+  },
+  "stories": {
+    "subtitle": "Hikâyelerin ne kadar ve kimler tarafından kullanıldığı. Normal hikâyelerin içeriği ve kimlerin aldığı sunucuya asla ulaşmaz.",
+    "total": "Paylaşılan hikâyeler",
+    "authors": "Paylaşım yapan kişiler",
+    "public": "Herkes için",
+    "private": "Kişiler için",
+    "now": "Şu anki herkese açık hikâyeler",
+    "nowNone": "Şu anda herkese açık hikâye yok.",
+    "usage": "Kullanım",
+    "perDay": "Günlük hikâye",
+    "authorsPerDay": "Günlük paylaşım yapan kişi",
+    "kind": "Tür",
+    "kinds": {
+      "text": "Metin",
+      "photo": "Fotoğraf",
+      "link": "Bağlantı"
+    },
+    "note": "Sunucu yalnızca hangi hesabın hikâye paylaştığını, türünü ve zamanını kaydeder; bunu {{days}} gün sonra siler.",
+    "off": "Hikâyeler sunucu ayarlarında kapalı.",
+    "content": "Hikâye",
+    "views": "Görüntülenme",
+    "posted": "Paylaşıldı",
+    "ends": "Bitiş",
+    "hidden": "Gösterilmiyor",
+    "delete": "Hikâyeyi sil",
+    "deleteTitle": "Bu herkese açık hikâye silinsin mi?",
+    "deleteBody": "Herkes için kaybolur. Bu işlem geri alınamaz.",
+    "deleted": "Hikâye silindi",
+    "none": "Bu dönemde kimse hikâye paylaşmadı.",
+    "last": "Son hikâye"
   }
 }

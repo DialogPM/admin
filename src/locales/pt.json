@@ -29,7 +29,8 @@
     "bots": "Bots",
     "attachments": "Anexos",
     "groups": "Grupos",
-    "ai": "Atividade de IA"
+    "ai": "Atividade de IA",
+    "stories": "Stories"
   },
   "gate": {
     "tagline": "Painel do operador do seu servidor Dialog",
@@ -274,7 +275,29 @@
       "partial": "parcial",
       "partialHint": "A semana ainda não está completa: {{x}} das suas {{y}} contas já têm idade suficiente para contar."
     },
-    "deletedHead": "{{n}}, das quais {{auto}} por inatividade"
+    "deletedHead": "{{n}}, das quais {{auto}} por inatividade",
+    "why": {
+      "title": "Por que as contas foram eliminadas",
+      "note": "O que as pessoas respondem ao eliminar a conta na aplicação. As respostas são guardadas durante 12 meses, sem a conta.",
+      "reason": "Motivo",
+      "none": "Sem motivo (aplicações antigas)",
+      "comments": "O que escreveram",
+      "commentsNone": "Ninguém escreveu nada neste período.",
+      "date": "Dia",
+      "age": "Idade da conta (dias)",
+      "empty": "Ninguém eliminou a conta neste período.",
+      "reasons": {
+        "not_using": "Não uso mais",
+        "contacts_not_here": "As pessoas com quem converso não estão aqui",
+        "missing_feature": "Falta um recurso de que preciso",
+        "problems": "Tem erros ou não funciona bem",
+        "too_complicated": "É difícil de usar",
+        "privacy": "Preocupações com privacidade ou segurança",
+        "second_account": "Tenho outra conta ou criei esta por engano",
+        "notifications": "Notificações demais, ou elas não funcionam bem",
+        "other": "Outro motivo"
+      }
+    }
   },
   "mod": {
     "subtitle": "Denúncias enviadas pelos usuários: o número denunciado, o motivo e, se escolheram adicioná-los, um comentário e as últimas mensagens.",
@@ -497,7 +520,11 @@
       "table": "Tabela",
       "cards": "Cartões",
       "grid": "Grade"
-    }
+    },
+    "publicStories": "Stories públicos",
+    "publicStoriesHint": "Os stories que esta conta publica para todos são vistos por todos os utilizadores do servidor.",
+    "publicStoriesOn": "A conta já pode publicar stories públicos",
+    "publicStoriesOff": "A conta já não pode publicar stories públicos"
   },
   "srv": {
     "subtitle": "Configurações em tempo de execução. As alterações valem na hora, sem reiniciar.",
@@ -523,7 +550,10 @@
       "calls_relay_policy": "Retransmissão das chamadas",
       "calls_large_enabled": "Chamadas de grupo grandes",
       "default_call_show_caller": "Mostrar quem está a ligar",
-      "default_call_system_history": "Chamadas no histórico do telefone"
+      "default_call_system_history": "Chamadas no histórico do telefone",
+      "stories_enabled": "Stories",
+      "phone_confirm_enabled": "Confirmar números por mensagem",
+      "phone_confirm_number": "Número de mensagens"
     },
     "h": {
       "registration_enabled": "Desativado, ninguém pode criar uma conta nova.",
@@ -543,7 +573,10 @@
       "calls_large_enabled": "As chamadas de grupo com muitos participantes passam por um servidor multimédia instalado à parte (server-sfu). Quando desligado, as chamadas de grupo funcionam como antes: cada dispositivo ligado a todos os outros.",
       "calls_large_unconfigured": "Não há nenhum servidor multimédia configurado neste servidor (CHATAPP_SFU_URL), por isso não pode ser ligado.",
       "default_call_show_caller": "O ecrã de chamada e as notificações de chamada do telefone mostram o nome de quem liga. Desligado: apenas o nome da app.",
-      "default_call_system_history": "As chamadas aparecem no histórico de chamadas do próprio telefone, de onde se pode ligar de volta."
+      "default_call_system_history": "As chamadas aparecem no histórico de chamadas do próprio telefone, de onde se pode ligar de volta.",
+      "stories_enabled": "As pessoas partilham fotos, textos e links com os seus contactos durante 24 horas. Quando desligado, o separador fica oculto nas aplicações.",
+      "phone_confirm_enabled": "Os utilizadores podem confirmar o seu número de telefone enviando um código a partir dele.",
+      "phone_confirm_number": "O número para o qual os códigos são enviados, em formato internacional. Vazio: o valor do ambiente do servidor."
     },
     "relayPolicy": {
       "user": "Escolha do utilizador",
@@ -582,7 +615,14 @@
     "versionMinAboveLatest": "A mínima não pode ser maior que a versão mais recente",
     "versionNone": "não anunciada",
     "appDefaultsTitle": "Padrões para as apps",
-    "appDefaultsHint": "Uma app segue estes valores até que o seu utilizador altere a definição no seu dispositivo. Uma alteração chega às apps na próxima vez que se ligarem."
+    "appDefaultsHint": "Uma app segue estes valores até que o seu utilizador altere a definição no seu dispositivo. Uma alteração chega às apps na próxima vez que se ligarem.",
+    "phoneConfirmTitle": "Confirmação do número de telefone",
+    "phoneConfirmHint": "O utilizador envia um código do seu próprio número para o número de mensagens, e o fornecedor de mensagens comunica-o ao servidor. Endereço do webhook a introduzir no fornecedor:",
+    "phoneConfirmStatus": "Estado",
+    "phoneConfirmReady": "Pronto",
+    "phoneConfirmNoSecrets": "Os segredos do fornecedor não estão definidos no servidor: {{names}}",
+    "phoneConfirmNoNumber": "Sem número",
+    "phoneFormat": "Use o formato internacional, por exemplo +15550000000"
   },
   "sec": {
     "subtitle": "Contadores desde que o servidor foi iniciado.",
@@ -1002,5 +1042,36 @@
       "unknown_tool": "Essa ferramenta não existe.",
       "too_many_calls": "Chamadas demais em um minuto."
     }
+  },
+  "stories": {
+    "subtitle": "Quanto são usados os stories e por quem. O que dizem os stories normais e quem os recebe nunca chega ao servidor.",
+    "total": "Stories publicados",
+    "authors": "Pessoas que publicaram",
+    "public": "Para todos",
+    "private": "Para contactos",
+    "now": "Stories públicos agora",
+    "nowNone": "Neste momento não há stories públicos.",
+    "usage": "Utilização",
+    "perDay": "Stories por dia",
+    "authorsPerDay": "Pessoas a publicar por dia",
+    "kind": "Tipo",
+    "kinds": {
+      "text": "Texto",
+      "photo": "Foto",
+      "link": "Link"
+    },
+    "note": "O servidor regista apenas que conta publicou um story, o tipo e quando, e apaga isso após {{days}} dias.",
+    "off": "Os stories estão desligados nas definições do servidor.",
+    "content": "Story",
+    "views": "Visualizações",
+    "posted": "Publicado",
+    "ends": "Termina",
+    "hidden": "Não mostrado",
+    "delete": "Eliminar o story",
+    "deleteTitle": "Eliminar este story público?",
+    "deleteBody": "Desaparece para todos. Não pode ser anulado.",
+    "deleted": "O story foi eliminado",
+    "none": "Ninguém publicou um story neste período.",
+    "last": "Último story"
   }
 }

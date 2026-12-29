@@ -29,7 +29,8 @@
     "bots": "Boți",
     "attachments": "Atașamente",
     "groups": "Grupuri",
-    "ai": "Activitate AI"
+    "ai": "Activitate AI",
+    "stories": "Stories"
   },
   "gate": {
     "tagline": "Panou de administrare pentru serverul Dialog",
@@ -274,7 +275,29 @@
       "partial": "parțial",
       "partialHint": "Săptămâna nu e încă încheiată: {{x}} din cele {{y}} conturi ale ei sunt destul de vechi ca să fie numărate."
     },
-    "deletedHead": "{{n}}, din care {{auto}} pentru inactivitate"
+    "deletedHead": "{{n}}, din care {{auto}} pentru inactivitate",
+    "why": {
+      "title": "De ce au fost șterse conturile",
+      "note": "Ce răspund oamenii când își șterg contul din aplicație. Răspunsurile se păstrează 12 luni, fără cont.",
+      "reason": "Motiv",
+      "none": "Fără motiv (aplicații mai vechi)",
+      "comments": "Ce au scris",
+      "commentsNone": "Nimeni nu a scris nimic în această perioadă.",
+      "date": "Ziua",
+      "age": "Vechimea contului (zile)",
+      "empty": "Nimeni nu și-a șters contul în această perioadă.",
+      "reasons": {
+        "not_using": "Nu îl mai folosesc",
+        "contacts_not_here": "Oamenii cu care vorbesc nu sunt aici",
+        "missing_feature": "Lipsește o funcție de care am nevoie",
+        "problems": "Are erori sau nu merge bine",
+        "too_complicated": "E greu de folosit",
+        "privacy": "Motive de confidențialitate sau securitate",
+        "second_account": "Am alt cont sau l-am creat din greșeală",
+        "notifications": "Prea multe notificări sau nu funcționează corect",
+        "other": "Alt motiv"
+      }
+    }
   },
   "mod": {
     "subtitle": "Raportări trimise de utilizatori: numărul raportat, motivul și, dacă au ales să le adauge, un comentariu și ultimele mesaje.",
@@ -501,7 +524,11 @@
       "table": "Tabel",
       "cards": "Carduri",
       "grid": "Grilă"
-    }
+    },
+    "publicStories": "Story-uri publice",
+    "publicStoriesHint": "Story-urile pe care contul le publică pentru toată lumea sunt văzute de toți utilizatorii serverului.",
+    "publicStoriesOn": "Contul poate publica acum story-uri publice",
+    "publicStoriesOff": "Contul nu mai poate publica story-uri publice"
   },
   "srv": {
     "subtitle": "Setări aplicate din mers. Modificările au efect imediat, fără repornire.",
@@ -527,7 +554,10 @@
       "calls_relay_policy": "Releul la apeluri",
       "calls_large_enabled": "Apeluri de grup mari",
       "default_call_show_caller": "Arată cine sună",
-      "default_call_system_history": "Apelurile în istoricul telefonului"
+      "default_call_system_history": "Apelurile în istoricul telefonului",
+      "stories_enabled": "Stories",
+      "phone_confirm_enabled": "Confirmarea numerelor prin mesaj",
+      "phone_confirm_number": "Numărul de mesagerie"
     },
     "h": {
       "registration_enabled": "Când e oprit, nimeni nu poate crea un cont nou.",
@@ -547,7 +577,10 @@
       "calls_large_enabled": "Apelurile de grup cu mulți participanți trec printr-un server media instalat separat (server-sfu). Când e dezactivat, apelurile de grup funcționează ca până acum: fiecare dispozitiv conectat cu fiecare.",
       "calls_large_unconfigured": "Pe acest server nu este configurat niciun server media (CHATAPP_SFU_URL), deci opțiunea nu poate fi activată.",
       "default_call_show_caller": "Ecranul de apel și notificările de apel ale telefonului arată numele celui care sună. Dezactivat: doar numele aplicației.",
-      "default_call_system_history": "Apelurile apar în istoricul de apeluri al telefonului, de unde se poate suna înapoi."
+      "default_call_system_history": "Apelurile apar în istoricul de apeluri al telefonului, de unde se poate suna înapoi.",
+      "stories_enabled": "Oamenii distribuie poze, texte și linkuri contactelor lor, timp de 24 de ore. Când e dezactivat, fila este ascunsă în aplicații.",
+      "phone_confirm_enabled": "Utilizatorii își pot confirma numărul de telefon trimițând un cod de pe el.",
+      "phone_confirm_number": "Numărul la care se trimit codurile, în format internațional. Gol: valoarea din mediul serverului."
     },
     "relayPolicy": {
       "user": "Alege utilizatorul",
@@ -587,7 +620,14 @@
     "versionMinAboveLatest": "Versiunea minimă nu poate fi peste ultima versiune",
     "versionNone": "neanunțată",
     "appDefaultsTitle": "Valori implicite pentru aplicații",
-    "appDefaultsHint": "O aplicație le urmează până când utilizatorul schimbă setarea pe dispozitivul său. O modificare ajunge la aplicații la următoarea conectare."
+    "appDefaultsHint": "O aplicație le urmează până când utilizatorul schimbă setarea pe dispozitivul său. O modificare ajunge la aplicații la următoarea conectare.",
+    "phoneConfirmTitle": "Confirmarea numărului de telefon",
+    "phoneConfirmHint": "Utilizatorul trimite un cod de pe numărul său la numărul de mesagerie, iar furnizorul de mesaje anunță serverul. Adresa webhook de introdus la furnizor:",
+    "phoneConfirmStatus": "Stare",
+    "phoneConfirmReady": "Gata de folosire",
+    "phoneConfirmNoSecrets": "Secretele furnizorului nu sunt setate pe server: {{names}}",
+    "phoneConfirmNoNumber": "Niciun număr",
+    "phoneFormat": "Folosește formatul internațional, de exemplu +15550000000"
   },
   "sec": {
     "subtitle": "Contoare de la pornirea serverului.",
@@ -1007,5 +1047,36 @@
       "unknown_tool": "Nu există un astfel de instrument.",
       "too_many_calls": "Prea multe apeluri într-un minut."
     }
+  },
+  "stories": {
+    "subtitle": "Cât de folosite sunt story-urile și de către cine. Ce scrie în story-urile obișnuite și cine le primește nu ajunge niciodată la server.",
+    "total": "Story-uri publicate",
+    "authors": "Persoane care au publicat",
+    "public": "Pentru toată lumea",
+    "private": "Pentru contacte",
+    "now": "Story-uri publice acum",
+    "nowNone": "Acum nu există niciun story public.",
+    "usage": "Utilizare",
+    "perDay": "Story-uri pe zi",
+    "authorsPerDay": "Persoane care publică pe zi",
+    "kind": "Tip",
+    "kinds": {
+      "text": "Text",
+      "photo": "Poză",
+      "link": "Link"
+    },
+    "note": "Serverul reține doar ce cont a publicat un story, tipul și momentul, și șterge datele după {{days}} de zile.",
+    "off": "Story-urile sunt dezactivate în setările serverului.",
+    "content": "Story",
+    "views": "Vizualizări",
+    "posted": "Publicat",
+    "ends": "Se termină",
+    "hidden": "Nu se afișează",
+    "delete": "Șterge story-ul",
+    "deleteTitle": "Ștergi acest story public?",
+    "deleteBody": "Dispare pentru toată lumea. Nu se poate anula.",
+    "deleted": "Story-ul a fost șters",
+    "none": "Nimeni nu a publicat un story în această perioadă.",
+    "last": "Ultimul story"
   }
 }

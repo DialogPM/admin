@@ -29,7 +29,8 @@
     "bots": "Bots",
     "attachments": "Anhänge",
     "groups": "Gruppen",
-    "ai": "KI-Aktivität"
+    "ai": "KI-Aktivität",
+    "stories": "Storys"
   },
   "gate": {
     "tagline": "Betreiberkonsole für Ihren Dialog-Server",
@@ -274,7 +275,29 @@
       "partial": "unvollständig",
       "partialHint": "Die Woche ist noch nicht vollständig: {{x}} ihrer {{y}} Konten sind alt genug, um zu zählen."
     },
-    "deletedHead": "{{n}}, davon {{auto}} wegen Inaktivität"
+    "deletedHead": "{{n}}, davon {{auto}} wegen Inaktivität",
+    "why": {
+      "title": "Warum Konten gelöscht wurden",
+      "note": "Was die Leute antworten, wenn sie ihr Konto in der App löschen. Die Antworten werden 12 Monate ohne das Konto aufbewahrt.",
+      "reason": "Grund",
+      "none": "Kein Grund angegeben (ältere Apps)",
+      "comments": "Was sie geschrieben haben",
+      "commentsNone": "In diesem Zeitraum hat niemand etwas geschrieben.",
+      "date": "Tag",
+      "age": "Alter des Kontos (Tage)",
+      "empty": "In diesem Zeitraum hat niemand sein Konto gelöscht.",
+      "reasons": {
+        "not_using": "Ich nutze es nicht mehr",
+        "contacts_not_here": "Die Leute, mit denen ich schreibe, sind nicht hier",
+        "missing_feature": "Mir fehlt eine Funktion",
+        "problems": "Es hat Fehler oder funktioniert nicht gut",
+        "too_complicated": "Die Bedienung ist schwierig",
+        "privacy": "Bedenken wegen Datenschutz oder Sicherheit",
+        "second_account": "Ich habe ein anderes Konto oder habe dieses aus Versehen erstellt",
+        "notifications": "Zu viele Benachrichtigungen, oder sie funktionieren nicht richtig",
+        "other": "Ein anderer Grund"
+      }
+    }
   },
   "mod": {
     "subtitle": "Meldungen von Nutzern: die gemeldete Nummer, der Grund und, falls sie das wollten, ein Kommentar und die letzten Nachrichten.",
@@ -497,7 +520,11 @@
       "table": "Tabelle",
       "cards": "Karten",
       "grid": "Raster"
-    }
+    },
+    "publicStories": "Öffentliche Storys",
+    "publicStoriesHint": "Die Storys, die dieses Konto für alle veröffentlicht, sieht jeder Nutzer des Servers.",
+    "publicStoriesOn": "Das Konto kann jetzt öffentliche Storys veröffentlichen",
+    "publicStoriesOff": "Das Konto kann keine öffentlichen Storys mehr veröffentlichen"
   },
   "srv": {
     "subtitle": "Laufzeiteinstellungen. Änderungen gelten sofort, ohne Neustart.",
@@ -523,7 +550,10 @@
       "calls_relay_policy": "Relay für Anrufe",
       "calls_large_enabled": "Große Gruppenanrufe",
       "default_call_show_caller": "Anrufer anzeigen",
-      "default_call_system_history": "Anrufe in der Anrufliste des Telefons"
+      "default_call_system_history": "Anrufe in der Anrufliste des Telefons",
+      "stories_enabled": "Storys",
+      "phone_confirm_enabled": "Nummern per Nachricht bestätigen",
+      "phone_confirm_number": "Nachrichtennummer"
     },
     "h": {
       "registration_enabled": "Wenn aus, kann niemand ein neues Konto erstellen.",
@@ -543,7 +573,10 @@
       "calls_large_enabled": "Gruppenanrufe mit vielen Teilnehmern laufen über einen separat installierten Medienserver (server-sfu). Wenn aus, funktionieren Gruppenanrufe wie bisher: jedes Gerät ist mit jedem verbunden.",
       "calls_large_unconfigured": "Auf diesem Server ist kein Medienserver konfiguriert (CHATAPP_SFU_URL), daher lässt sich dies nicht einschalten.",
       "default_call_show_caller": "Anrufbildschirm und Anrufbenachrichtigungen des Telefons zeigen den Namen des Anrufers. Aus: nur den Namen der App.",
-      "default_call_system_history": "Anrufe erscheinen in der eigenen Anrufliste des Telefons und können von dort zurückgerufen werden."
+      "default_call_system_history": "Anrufe erscheinen in der eigenen Anrufliste des Telefons und können von dort zurückgerufen werden.",
+      "stories_enabled": "Nutzer teilen Fotos, Texte und Links 24 Stunden lang mit ihren Kontakten. Wenn aus, ist der Tab in den Apps ausgeblendet.",
+      "phone_confirm_enabled": "Nutzer können ihre Telefonnummer bestätigen, indem sie von ihr aus einen Code senden.",
+      "phone_confirm_number": "Die Nummer, an die die Codes gesendet werden, im internationalen Format. Leer: der Wert aus der Serverumgebung."
     },
     "relayPolicy": {
       "user": "Nutzer entscheidet",
@@ -582,7 +615,14 @@
     "versionMinAboveLatest": "Die Mindestversion darf nicht über der neuesten Version liegen",
     "versionNone": "nicht angekündigt",
     "appDefaultsTitle": "Standardwerte für die Apps",
-    "appDefaultsHint": "Eine App folgt diesen Werten, bis ihr Nutzer die Einstellung auf seinem Gerät ändert. Eine Änderung erreicht die Apps bei der nächsten Verbindung."
+    "appDefaultsHint": "Eine App folgt diesen Werten, bis ihr Nutzer die Einstellung auf seinem Gerät ändert. Eine Änderung erreicht die Apps bei der nächsten Verbindung.",
+    "phoneConfirmTitle": "Bestätigung der Telefonnummer",
+    "phoneConfirmHint": "Der Nutzer sendet einen Code von der eigenen Nummer an die Nachrichtennummer, und der Nachrichtenanbieter meldet ihn dem Server. Webhook-Adresse zum Eintragen beim Anbieter:",
+    "phoneConfirmStatus": "Status",
+    "phoneConfirmReady": "Bereit",
+    "phoneConfirmNoSecrets": "Die Geheimnisse des Anbieters sind auf dem Server nicht gesetzt: {{names}}",
+    "phoneConfirmNoNumber": "Keine Nummer",
+    "phoneFormat": "Internationales Format verwenden, z. B. +15550000000"
   },
   "sec": {
     "subtitle": "Zähler seit dem Start des Servers.",
@@ -1002,5 +1042,36 @@
       "unknown_tool": "Ein solches Werkzeug gibt es nicht.",
       "too_many_calls": "Zu viele Aufrufe in einer Minute."
     }
+  },
+  "stories": {
+    "subtitle": "Wie viel Storys genutzt werden und von wem. Was in gewöhnlichen Storys steht und wer sie erhält, erreicht den Server nie.",
+    "total": "Veröffentlichte Storys",
+    "authors": "Personen mit Storys",
+    "public": "Für alle",
+    "private": "Für Kontakte",
+    "now": "Öffentliche Storys jetzt",
+    "nowNone": "Zurzeit gibt es keine öffentlichen Storys.",
+    "usage": "Nutzung",
+    "perDay": "Storys pro Tag",
+    "authorsPerDay": "Personen mit Storys pro Tag",
+    "kind": "Art",
+    "kinds": {
+      "text": "Text",
+      "photo": "Foto",
+      "link": "Link"
+    },
+    "note": "Der Server hält nur fest, welches Konto wann eine Story welcher Art veröffentlicht hat, und löscht das nach {{days}} Tagen.",
+    "off": "Storys sind in den Servereinstellungen ausgeschaltet.",
+    "content": "Story",
+    "views": "Aufrufe",
+    "posted": "Veröffentlicht",
+    "ends": "Endet",
+    "hidden": "Nicht angezeigt",
+    "delete": "Story löschen",
+    "deleteTitle": "Diese öffentliche Story löschen?",
+    "deleteBody": "Sie verschwindet bei allen. Das lässt sich nicht rückgängig machen.",
+    "deleted": "Die Story wurde gelöscht",
+    "none": "In diesem Zeitraum hat niemand eine Story veröffentlicht.",
+    "last": "Letzte Story"
   }
 }

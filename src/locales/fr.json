@@ -29,7 +29,8 @@
     "bots": "Bots",
     "attachments": "Pièces jointes",
     "groups": "Groupes",
-    "ai": "Activité de l'IA"
+    "ai": "Activité de l'IA",
+    "stories": "Stories"
   },
   "gate": {
     "tagline": "Panneau d'opérateur pour votre serveur Dialog",
@@ -274,7 +275,29 @@
       "partial": "partiel",
       "partialHint": "La semaine n'est pas encore complète : {{x}} de ses {{y}} comptes sont assez anciens pour être comptés."
     },
-    "deletedHead": "{{n}}, dont {{auto}} pour inactivité"
+    "deletedHead": "{{n}}, dont {{auto}} pour inactivité",
+    "why": {
+      "title": "Pourquoi les comptes ont été supprimés",
+      "note": "Ce que les gens répondent en supprimant leur compte dans l'application. Les réponses sont conservées 12 mois, sans le compte.",
+      "reason": "Raison",
+      "none": "Aucune raison donnée (anciennes applications)",
+      "comments": "Ce qu'ils ont écrit",
+      "commentsNone": "Personne n'a rien écrit pendant cette période.",
+      "date": "Jour",
+      "age": "Ancienneté du compte (jours)",
+      "empty": "Personne n'a supprimé son compte pendant cette période.",
+      "reasons": {
+        "not_using": "Je ne l'utilise plus",
+        "contacts_not_here": "Les personnes à qui je parle ne sont pas ici",
+        "missing_feature": "Il manque une fonction dont j'ai besoin",
+        "problems": "Il y a des bugs ou cela ne marche pas bien",
+        "too_complicated": "C'est difficile à utiliser",
+        "privacy": "Des inquiétudes sur la confidentialité ou la sécurité",
+        "second_account": "J'ai un autre compte, ou j'ai créé celui-ci par erreur",
+        "notifications": "Trop de notifications, ou elles ne marchent pas bien",
+        "other": "Une autre raison"
+      }
+    }
   },
   "mod": {
     "subtitle": "Signalements envoyés par les utilisateurs : le numéro signalé, le motif et, s'ils ont choisi de les ajouter, un commentaire et les derniers messages.",
@@ -497,7 +520,11 @@
       "table": "Tableau",
       "cards": "Cartes",
       "grid": "Grille"
-    }
+    },
+    "publicStories": "Stories publiques",
+    "publicStoriesHint": "Les stories que ce compte publie pour tout le monde sont vues par tous les utilisateurs du serveur.",
+    "publicStoriesOn": "Le compte peut maintenant publier des stories publiques",
+    "publicStoriesOff": "Le compte ne peut plus publier de stories publiques"
   },
   "srv": {
     "subtitle": "Paramètres d'exécution. Les modifications s'appliquent immédiatement, sans redémarrage.",
@@ -523,7 +550,10 @@
       "calls_relay_policy": "Relais pour les appels",
       "calls_large_enabled": "Grands appels de groupe",
       "default_call_show_caller": "Afficher qui appelle",
-      "default_call_system_history": "Appels dans l'historique du téléphone"
+      "default_call_system_history": "Appels dans l'historique du téléphone",
+      "stories_enabled": "Stories",
+      "phone_confirm_enabled": "Confirmer les numéros par message",
+      "phone_confirm_number": "Numéro de messagerie"
     },
     "h": {
       "registration_enabled": "Désactivé, personne ne peut créer de nouveau compte.",
@@ -543,7 +573,10 @@
       "calls_large_enabled": "Les appels de groupe à nombreux participants passent par un serveur média installé séparément (server-sfu). Désactivé, les appels de groupe fonctionnent comme avant : chaque appareil connecté à tous les autres.",
       "calls_large_unconfigured": "Aucun serveur média n'est configuré sur ce serveur (CHATAPP_SFU_URL) : cette option ne peut pas être activée.",
       "default_call_show_caller": "L'écran d'appel et les notifications d'appel du téléphone affichent le nom de l'appelant. Désactivé : seulement le nom de l'application.",
-      "default_call_system_history": "Les appels apparaissent dans l'historique des appels du téléphone, d'où l'on peut rappeler."
+      "default_call_system_history": "Les appels apparaissent dans l'historique des appels du téléphone, d'où l'on peut rappeler.",
+      "stories_enabled": "Les utilisateurs partagent des photos, des textes et des liens avec leurs contacts pendant 24 heures. Désactivé, l'onglet est masqué dans les applications.",
+      "phone_confirm_enabled": "Les utilisateurs peuvent confirmer leur numéro de téléphone en envoyant un code depuis celui-ci.",
+      "phone_confirm_number": "Le numéro auquel les codes sont envoyés, au format international. Vide : la valeur de l'environnement du serveur."
     },
     "relayPolicy": {
       "user": "Choix de l'utilisateur",
@@ -582,7 +615,14 @@
     "versionMinAboveLatest": "La version minimale ne peut pas dépasser la dernière version",
     "versionNone": "non annoncée",
     "appDefaultsTitle": "Valeurs par défaut des applications",
-    "appDefaultsHint": "Une application les suit jusqu'à ce que son utilisateur modifie le réglage sur son appareil. Un changement parvient aux applications à leur prochaine connexion."
+    "appDefaultsHint": "Une application les suit jusqu'à ce que son utilisateur modifie le réglage sur son appareil. Un changement parvient aux applications à leur prochaine connexion.",
+    "phoneConfirmTitle": "Confirmation du numéro de téléphone",
+    "phoneConfirmHint": "L'utilisateur envoie un code depuis son propre numéro au numéro de messagerie, et le fournisseur de messages le signale au serveur. Adresse du webhook à saisir chez le fournisseur :",
+    "phoneConfirmStatus": "État",
+    "phoneConfirmReady": "Prêt",
+    "phoneConfirmNoSecrets": "Les secrets du fournisseur ne sont pas définis sur le serveur : {{names}}",
+    "phoneConfirmNoNumber": "Aucun numéro",
+    "phoneFormat": "Utilisez le format international, par exemple +15550000000"
   },
   "sec": {
     "subtitle": "Compteurs depuis le démarrage du serveur.",
@@ -1002,5 +1042,36 @@
       "unknown_tool": "Cet outil n'existe pas.",
       "too_many_calls": "Trop d'appels en une minute."
     }
+  },
+  "stories": {
+    "subtitle": "À quel point les stories sont utilisées et par qui. Le contenu des stories ordinaires et leurs destinataires ne parviennent jamais au serveur.",
+    "total": "Stories publiées",
+    "authors": "Personnes ayant publié",
+    "public": "Pour tout le monde",
+    "private": "Pour les contacts",
+    "now": "Stories publiques en ce moment",
+    "nowNone": "Il n'y a aucune story publique en ce moment.",
+    "usage": "Utilisation",
+    "perDay": "Stories par jour",
+    "authorsPerDay": "Personnes publiant par jour",
+    "kind": "Type",
+    "kinds": {
+      "text": "Texte",
+      "photo": "Photo",
+      "link": "Lien"
+    },
+    "note": "Le serveur enregistre seulement quel compte a publié une story, son type et quand, et l'efface après {{days}} jours.",
+    "off": "Les stories sont désactivées dans les réglages du serveur.",
+    "content": "Story",
+    "views": "Vues",
+    "posted": "Publiée",
+    "ends": "Se termine",
+    "hidden": "Non affichée",
+    "delete": "Supprimer la story",
+    "deleteTitle": "Supprimer cette story publique ?",
+    "deleteBody": "Elle disparaît pour tout le monde. Cette action est irréversible.",
+    "deleted": "La story a été supprimée",
+    "none": "Personne n'a publié de story pendant cette période.",
+    "last": "Dernière story"
   }
 }

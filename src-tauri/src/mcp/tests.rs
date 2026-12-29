@@ -321,6 +321,10 @@ fn reading_only_and_reading_and_changing() {
         let reading = names(listed);
         let (failed, r) = f.tool("get_overview", json!({})).await;
         assert!(!failed && r["data"]["accounts"]["total"] == 91);
+        assert!(reading.contains(&"get_deletion_reasons".to_string()));
+        f.tool("get_deletion_reasons", json!({ "days": 7, "offset": 20 })).await;
+        let asked = f.asked();
+        assert_eq!((asked.len(), asked[1].0.as_str(), asked[1].1.as_str()), (2, "GET", "/v1/admin/deletion-reasons?days=7&offset=20"));
 
         for t in tools::all().iter().filter(|t| t.changes()) {
             assert!(!reading.contains(&t.name.to_string()));
@@ -328,7 +332,7 @@ fn reading_only_and_reading_and_changing() {
             assert!(failed && r["error"] == "not_allowed", "{}", t.name);
             assert_eq!((f.log()[0].outcome, f.log()[0].tool.as_str()), (Outcome::Refused, t.name));
         }
-        assert_eq!(f.asked().len(), 1, "nothing but the overview reached the server");
+        assert!(f.asked().is_empty(), "nothing of these reached the server");
 
         let port = settings_of(f.app.admin()).port;
         set(&f.app, true, port, false, Level::Change).await.unwrap();

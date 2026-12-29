@@ -29,7 +29,8 @@
     "bots": "机器人",
     "attachments": "附件",
     "groups": "群组",
-    "ai": "AI 活动"
+    "ai": "AI 活动",
+    "stories": "动态"
   },
   "gate": {
     "tagline": "Dialog 服务器的运维面板",
@@ -274,7 +275,29 @@
       "partial": "部分",
       "partialHint": "本周尚未结束：其 {{y}} 个账户中有 {{x}} 个已满足计数时长。"
     },
-    "deletedHead": "{{n}}，其中 {{auto}} 个因不活跃"
+    "deletedHead": "{{n}}，其中 {{auto}} 个因不活跃",
+    "why": {
+      "title": "账号为何被删除",
+      "note": "用户在应用中删除账号时给出的回答。回答保留 12 个月，不含账号信息。",
+      "reason": "原因",
+      "none": "未给出原因（旧版应用）",
+      "comments": "他们写了什么",
+      "commentsNone": "这段时间没有人写任何内容。",
+      "date": "日期",
+      "age": "账号使用天数",
+      "empty": "这段时间没有人删除账号。",
+      "reasons": {
+        "not_using": "我不再使用了",
+        "contacts_not_here": "和我聊天的人不在这里",
+        "missing_feature": "缺少我需要的功能",
+        "problems": "有错误或不好用",
+        "too_complicated": "使用起来太难",
+        "privacy": "对隐私或安全有顾虑",
+        "second_account": "我有另一个账户，或误建了这个账户",
+        "notifications": "通知太多，或通知不正常",
+        "other": "其他原因"
+      }
+    }
   },
   "mod": {
     "subtitle": "用户提交的举报：被举报的号码、原因，以及举报者选择附上的备注和最近的消息。",
@@ -493,7 +516,11 @@
       "table": "表格",
       "cards": "卡片",
       "grid": "网格"
-    }
+    },
+    "publicStories": "公开动态",
+    "publicStoriesHint": "此账户面向所有人发布的动态，服务器的每位用户都能看到。",
+    "publicStoriesOn": "该账户现在可以发布公开动态",
+    "publicStoriesOff": "该账户不能再发布公开动态"
   },
   "srv": {
     "subtitle": "运行时设置。更改立即生效，无需重启。",
@@ -519,7 +546,10 @@
       "calls_relay_policy": "通话中继",
       "calls_large_enabled": "大型群组通话",
       "default_call_show_caller": "显示来电者",
-      "default_call_system_history": "通话显示在手机通话记录中"
+      "default_call_system_history": "通话显示在手机通话记录中",
+      "stories_enabled": "动态",
+      "phone_confirm_enabled": "通过消息确认号码",
+      "phone_confirm_number": "消息号码"
     },
     "h": {
       "registration_enabled": "关闭后，任何人都无法创建新账户。",
@@ -539,7 +569,10 @@
       "calls_large_enabled": "参与人数较多的群组通话通过单独安装的媒体服务器 (server-sfu) 进行。关闭时，群组通话与以前一样：每台设备与其他所有设备相连。",
       "calls_large_unconfigured": "此服务器未配置媒体服务器 (CHATAPP_SFU_URL)，因此无法开启。",
       "default_call_show_caller": "手机的来电界面和来电通知显示来电者的名字。关闭时只显示应用名称。",
-      "default_call_system_history": "通话会出现在手机自带的通话记录中，可从那里回拨。"
+      "default_call_system_history": "通话会出现在手机自带的通话记录中，可从那里回拨。",
+      "stories_enabled": "用户可与联系人分享照片、文字和链接，24 小时内可见。关闭时，应用中会隐藏该标签页。",
+      "phone_confirm_enabled": "用户可以从自己的手机号码发送验证码来确认该号码。",
+      "phone_confirm_number": "接收验证码的号码，使用国际格式。留空：使用服务器环境变量中的值。"
     },
     "relayPolicy": {
       "user": "由用户选择",
@@ -577,7 +610,14 @@
     "versionMinAboveLatest": "最低版本不能高于最新版本",
     "versionNone": "未公布",
     "appDefaultsTitle": "应用的默认设置",
-    "appDefaultsHint": "在用户于自己的设备上更改该设置之前，应用都遵循这些默认值。更改会在应用下次连接时生效。"
+    "appDefaultsHint": "在用户于自己的设备上更改该设置之前，应用都遵循这些默认值。更改会在应用下次连接时生效。",
+    "phoneConfirmTitle": "手机号码确认",
+    "phoneConfirmHint": "用户从自己的号码向消息号码发送验证码，消息服务商会通知服务器。需要在服务商处填写的 Webhook 地址：",
+    "phoneConfirmStatus": "状态",
+    "phoneConfirmReady": "就绪",
+    "phoneConfirmNoSecrets": "服务器上未设置服务商的密钥：{{names}}",
+    "phoneConfirmNoNumber": "没有号码",
+    "phoneFormat": "请使用国际格式，例如 +15550000000"
   },
   "sec": {
     "subtitle": "自服务器启动以来的计数。",
@@ -997,5 +1037,36 @@
       "unknown_tool": "没有这样的工具。",
       "too_many_calls": "一分钟内调用次数过多。"
     }
+  },
+  "stories": {
+    "subtitle": "动态的使用情况以及使用者。普通动态的内容和接收者绝不会到达服务器。",
+    "total": "已发布的动态",
+    "authors": "发布过的用户",
+    "public": "面向所有人",
+    "private": "面向联系人",
+    "now": "当前公开动态",
+    "nowNone": "目前没有公开动态。",
+    "usage": "使用情况",
+    "perDay": "每日动态数",
+    "authorsPerDay": "每日发布人数",
+    "kind": "类型",
+    "kinds": {
+      "text": "文字",
+      "photo": "照片",
+      "link": "链接"
+    },
+    "note": "服务器仅记录哪个账户发布了动态、类型和时间，并在 {{days}} 天后清除。",
+    "off": "动态已在服务器设置中关闭。",
+    "content": "动态",
+    "views": "浏览量",
+    "posted": "发布时间",
+    "ends": "结束时间",
+    "hidden": "未显示",
+    "delete": "删除动态",
+    "deleteTitle": "删除这条公开动态？",
+    "deleteBody": "它将对所有人消失，且无法撤销。",
+    "deleted": "动态已删除",
+    "none": "此期间没有人发布动态。",
+    "last": "最近一条动态"
   }
 }

@@ -12,10 +12,12 @@ masks anything that looks like one). It exposes only operational and moderation 
 counts, settings, reports, and per-account moderation details (number, username, devices'
 platform and timestamps; device names are encrypted and never returned), and what the files
 an account uploaded take up (kind, size and times; never a name, a type, a recipient or the
-id under which a file is fetched).
+id under which a file is fetched). Of the stories people post for their contacts it says that an
+account posted one, its kind and when; never what it says or who received it. Public stories are
+public, and shown.
 
 Code, in the server: `server-rs/src/admin/` (`auth.rs` signatures, `mod.rs` handlers, `moderation.rs`
-ban/unban/logout, `attachments.rs` stored files, `logbuf.rs` log ring), `src/metrics.rs` (counters), `src/settings.rs`
+ban/unban/logout, `attachments.rs` stored files, `stories.rs` stories, `logbuf.rs` log ring), `src/metrics.rs` (counters), `src/settings.rs`
 (runtime settings). Smoke test: `server-rs/tools/admin_smoke.py`.
 
 ## Enabling
@@ -248,6 +250,28 @@ request / shutdown); no large table is scanned. `envelopes_sent` counts accepted
 `registrations`, `new_devices` and `attachments_uploaded` from existing rows (devices and
 attachments only as far as they still exist).
 
+### GET /v1/admin/deletion-reasons?days=30&limit=50&offset=0
+
+Why people deleted their accounts: what they answered in the app (`DELETE /v1/account`,
+docs/API.md). `days` 1..365 (default 30), `limit` 1..100 (default 50).
+
+```json
+{"days": 30, "keep_days": 365, "deleted": 12, "no_reason": 4,
+ "reasons": [{"reason": "not_using", "count": 3}, {"reason": "contacts_not_here", "count": 4}, …],
+ "comments": {"total": 2, "items": [
+   {"date": "2026-12-29", "reason": "missing_feature", "comment": "polls", "system": "android", "age_from_days": 30}]}}
+```
+
+* `deleted`: accounts their owner deleted in the period (the sum of `accounts_deleted_self` above).
+  `no_reason`: those without an answer that was understood, mostly from older apps.
+* `reasons`: every reason, always in the same order, zeros included.
+* `comments`: the answers with something written, the newest day first; within a day the order is
+  random. `total` counts them over the period. The text is what a stranger typed: show it as plain
+  text.
+* `system`: as in `GET /v1/admin/platforms`. `age_from_days`: how old the account was, as the first
+  day of a range: 0, 1, 7, 30, 90 or 365 (open).
+* No account is named, and none is kept with an answer. Answers are deleted after 12 months.
+
 ### GET /v1/admin/countries?days=30
 
 `days` 1..365 (default 30). Where the accounts connect from, as daily totals.
@@ -470,6 +494,45 @@ Sorting by size or by date over all files reads the whole table (it has no index
 or on `created_at` alone); the table holds only the last `ttl_days` days of message files and
 the avatars, so this stays small. The `account` filter uses the owner index.
 
+### Stories
+
+What people post for their contacts is end-to-end encrypted; the apps only tell the server that the
+account posted a story and of which kind (docs/API.md, "Story reports"). The server adds the day, not the
+time. That is kept 90
+days, and goes with the account when it is deleted. Apps from before this, and servers with stories off,
+report nothing, so the numbers begin when both are updated. A server without these endpoints
+answers 404; the panel then has no Stories page.
+
+**GET /v1/admin/stories?days=30** (1..90) →
+
+```json
+{"days": 30, "keep_days": 90, "enabled": true, "public_max_ttl_seconds": 604800,
+ "total": 41, "authors": 12,
+ "private": {"text": 20, "photo": 15, "link": 3}, "public": {"text": 2, "photo": 1, "link": 0},
+ "series": [{"date": "2026-12-29", "private": {"text": 1, "photo": 2, "link": 0},
+             "public": {"text": 0, "photo": 0, "link": 0}, "authors": 3}]}
+```
+
+`authors`: distinct accounts, of the period and of each day (UTC; every day is there). `link`: a text
+story that is only a link. `enabled`: the setting `stories_enabled`.
+
+**GET /v1/admin/stories/authors?days=30&limit=50&offset=0** (`limit` 1..100) →
+`{"total", "items": [{"account_id", "number", "username", "public_stories", "stories", "public", "last_at"}]}`,
+those with the most stories first. `stories`: all in the period, `public` of them for everyone;
+`public_stories`: the account may post those now. `last_at`: the day of the last one (its midnight UTC, ms).
+
+**GET /v1/admin/stories/public** →
+`{"items": [{"id", "account_id", "number", "username", "kind", "text", "link", "views", "created_at", "expires_at", "shown"}]}`,
+the public stories that have not ended, newest first. `views`: how many accounts saw it; which ones is
+not shown to anyone. `shown` is false when the account is no longer allowed or is banned: the apps do not get it.
+
+**POST /v1/admin/stories/{id}/delete** → **204** (`404` when there is none). Deletes a public story and
+its photo; it disappears from the connected apps at once and from the others when they connect.
+
+**POST /v1/admin/accounts/{id}/public-stories/allow** and **…/disallow** → **204** (`404` for an unknown
+account). No body. Lets the account post public stories, or stops it; its current ones are then
+not shown any more.
+
 ### GET /v1/admin/reports?status=open&limit=50&offset=0
 
 `status`: `open` (default), `resolved` or `all`; `limit` 1..500 (default 50); `offset` ≥ 0.
@@ -567,6 +630,9 @@ A value outside the bounds is 400.
   the filters ignores the two parameters, lists everything and returns no `filter`: that is
   how a client tells.
 
+* `public_stories`: whether the account may post stories every user sees (below, "Stories");
+  absent from older servers.
+
 ### GET /v1/admin/accounts/{id}
 
 ```json
@@ -577,7 +643,7 @@ A value outside the bounds is 400.
   "last_active_at": 1789999000000, "inactive_delete_days": 365, "inactive_delete_at": 1821535000000,
   "devices": [{"device_id": 1, "platform": "desktop", "system": "macos", "created_at": 1789000000000, "last_seen_at": 1789999000000}],
   "aliases": [{"alias": "myapp.support", "display_name": "Support for MyApp" | null, "created_at": 1789500000000}],
-  "reports_against": 0, "reports_by": 1
+  "reports_against": 0, "reports_by": 1, "public_stories": false
 }
 ```
 
@@ -766,7 +832,12 @@ free, and the people who had started it are told (204).
   "calls_large_enabled":  {"value": false, "source": "env"},
   "default_call_show_caller":    {"value": true, "source": "env"},
   "default_call_system_history": {"value": true, "source": "env"},
-  "sfu_configured": false
+  "stories_enabled": {"value": false, "source": "env"},
+  "phone_confirm_enabled": {"value": false, "source": "env"},
+  "phone_confirm_number": {"value": "", "source": "env"},
+  "sfu_configured": false,
+  "phone_confirm_verify_token_configured": false,
+  "phone_confirm_app_secret_configured": false
 }
 ```
 
@@ -787,6 +858,9 @@ removes an override (back to the env value). Validation (400 on any error, nothi
 | `client_min_desktop`, `client_min_android`, `client_min_ios` | string | `major.minor.patch` or `""`: apps older than this must update |
 | `calls_relay_strangers` | boolean | default `false`. When on, the apps send calls with people who are not the user's contacts through the TURN relay only: a stranger does not learn the user's IP address, at the cost of the relay's bandwidth (`calls_relay_strangers` of `/v1/info`; apps pick it up the next time they connect) |
 | `calls_large_enabled` | boolean | default `false` (`CHATAPP_CALLS_LARGE_ENABLED`). When on and a media server is configured (`CHATAPP_SFU_URL`, docs/SFU.md), large group calls go through it: `/v1/info` says `sfu_enabled: true` and `POST /v1/calls/sfu` issues tokens. When off, or without a media server, group calls stay peer to peer and the token endpoint answers 404 |
+| `stories_enabled` | boolean | default `false` (`CHATAPP_STORIES_ENABLED`). People share photo, text and link posts with their contacts for 24 hours (docs/API.md, "Stories"). When off, the apps show no Stories tab, none can be posted, and the server refuses the photo of a new one; stories already sent are still delivered until they end (`stories_enabled` of `/v1/info`; an app asks again on connecting and while connected, when its last answer is 15 minutes old) |
+| `phone_confirm_enabled` | boolean | default `false` (`CHATAPP_PHONE_CONFIRM_ENABLED`). Phone numbers can be confirmed by a code the user sends from them (docs/API.md, "Confirmation by inbound message"). Has no effect until there is a number (`phone_confirm_number`) and the message provider's two secrets are set on the server |
+| `phone_confirm_number` | string | E.164 (`+15550000000`): the operator's messaging number, to which users send the code. `""` is the same as `null`: back to the env value (`CHATAPP_PHONE_CONFIRM_NUMBER`), which may be none (`""` in the answer). Shown by the apps (`phone_confirm_number` of `/v1/info`, `our_number` of `POST /v1/account/phone/confirm`) |
 | `default_call_show_caller` | boolean | default `true`. Default for the apps: the phone's call screen and call notifications show who is calling; off, only the app's name (`defaults.call_show_caller` of `/v1/info`) |
 | `default_call_system_history` | boolean | default `true`. Default for the apps: calls appear in the phone's own call history and can be called back from there (`defaults.call_system_history` of `/v1/info`) |
 
@@ -795,7 +869,11 @@ the device; a change reaches the apps the next time they connect.
 
 `sfu_configured` is not a setting but a read-only fact in both answers (it cannot be sent in
 `PUT`): whether the server has a media server configured at all. Without one
-`calls_large_enabled` has no effect.
+`calls_large_enabled` has no effect. `phone_confirm_verify_token_configured` and
+`phone_confirm_app_secret_configured` are read-only too: whether
+`CHATAPP_PHONE_CONFIRM_VERIFY_TOKEN` and `CHATAPP_PHONE_CONFIRM_APP_SECRET` are set in the
+server's environment. Their values are never in an answer. The provider calls
+`https://<server>/v1/phone-confirm/webhook`.
 
 `GET /v1/info` reflects the current values.
 
@@ -1063,8 +1141,9 @@ while an assistant is working.
 "Read only" is the default. `tools/list` names only what the chosen level allows, so a client has to
 connect again after the level is raised. A lower level holds at once.
 
-- **Read only**: `get_overview`, `get_stats`, `get_countries`, `get_platforms`, `get_retention`,
-  `get_group_stats`, `list_groups`, `get_group`, `get_attachment_summary`, `list_attachment_accounts`,
+- **Read only**: `get_overview`, `get_stats`, `get_deletion_reasons`, `get_countries`, `get_platforms`, `get_retention`,
+  `get_group_stats`, `list_groups`, `get_group`, `get_story_stats`, `list_story_authors`,
+  `list_public_stories`, `get_attachment_summary`, `list_attachment_accounts`,
   `list_attachments`, `get_transfers`, `list_accounts`, `get_account`, `list_reports`, `get_report`,
   `list_notices`, `list_badges`, `list_blocked_usernames`, `preview_username_block`, `list_bots`,
   `get_server_settings`, `get_security_counters`, `get_server_logs`, `get_call_status`,
@@ -1077,7 +1156,8 @@ closed report is not opened again from here, and a shorter `message_ttl_days` or
 makes the server delete messages or unlink devices for good.
 
 At no level: deleting accounts, signing them out, taking a username away, deleting bots, emptying a queue,
-the official mark, videos of notices, and anything about the app itself: the key, the lock, the server's
+the official mark, the right to post public stories and deleting one, videos of notices, the number that
+phone confirmation codes are sent to (`phone_confirm_number`, which can be read), and anything about the app itself: the key, the lock, the server's
 address, updates, this access and its log.
 
 ### What to know before using it
@@ -1158,6 +1238,11 @@ Migration `0020_operator_statements.sql` adds `operator_badges` and `operator_no
 Migration `0035_report_details.sql` adds `spam_reports.comment/messages`.
 Migration `0037_operator_notice_seen.sql` adds `operator_notice_seen`.
 Migration `0042_admin_push.sql` adds `admin_push_devices`, `admin_devices` and `admin_push_marks`.
+Migration `0044_public_stories.sql` adds `accounts.public_stories`, `public_stories`,
+`public_story_views` and `story_posts`.
+Migration `0045_story_days_phone_moved.sql` adds `accounts.phone_moved_at` and cuts the times in `story_posts`
+to the day.
+Migration `0046_deletion_reasons.sql` adds `deletion_reasons`.
 
 ## Testing
 

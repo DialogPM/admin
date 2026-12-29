@@ -3,7 +3,7 @@ import { create } from "zustand";
 import { backend } from "./api";
 import type { AdminStatus } from "./types";
 
-export type Page = "dashboard" | "moderation" | "accounts" | "groups" | "attachments" | "usernames" | "bots" | "notices" | "server" | "security" | "calls" | "logs" | "ai" | "settings";
+export type Page = "dashboard" | "moderation" | "accounts" | "groups" | "stories" | "attachments" | "usernames" | "bots" | "notices" | "server" | "security" | "calls" | "logs" | "ai" | "settings";
 
 interface Session {
   status: AdminStatus | null;

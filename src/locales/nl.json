@@ -29,7 +29,8 @@
     "bots": "Bots",
     "attachments": "Bijlagen",
     "groups": "Groepen",
-    "ai": "AI-activiteit"
+    "ai": "AI-activiteit",
+    "stories": "Verhalen"
   },
   "gate": {
     "tagline": "Beheerpaneel voor je Dialog-server",
@@ -274,7 +275,29 @@
       "partial": "onvolledig",
       "partialHint": "De week is nog niet compleet: {{x}} van de {{y}} accounts zijn oud genoeg om mee te tellen."
     },
-    "deletedHead": "{{n}}, waarvan {{auto}} wegens inactiviteit"
+    "deletedHead": "{{n}}, waarvan {{auto}} wegens inactiviteit",
+    "why": {
+      "title": "Waarom accounts zijn verwijderd",
+      "note": "Wat mensen antwoorden als ze hun account in de app verwijderen. De antwoorden worden 12 maanden bewaard, zonder het account.",
+      "reason": "Reden",
+      "none": "Geen reden opgegeven (oudere apps)",
+      "comments": "Wat ze schreven",
+      "commentsNone": "Niemand heeft in deze periode iets geschreven.",
+      "date": "Dag",
+      "age": "Leeftijd van het account (dagen)",
+      "empty": "Niemand heeft in deze periode zijn account verwijderd.",
+      "reasons": {
+        "not_using": "Ik gebruik het niet meer",
+        "contacts_not_here": "De mensen met wie ik praat zitten hier niet",
+        "missing_feature": "Een functie die ik nodig heb ontbreekt",
+        "problems": "Er zitten fouten in of het werkt niet goed",
+        "too_complicated": "Het is lastig te gebruiken",
+        "privacy": "Zorgen over privacy of beveiliging",
+        "second_account": "Ik heb een ander account of heb dit per ongeluk gemaakt",
+        "notifications": "Te veel meldingen, of ze werken niet goed",
+        "other": "Een andere reden"
+      }
+    }
   },
   "mod": {
     "subtitle": "Meldingen van gebruikers: het gemelde nummer, de reden en, als ze die wilden toevoegen, een opmerking en de laatste berichten.",
@@ -497,7 +520,11 @@
       "table": "Tabel",
       "cards": "Kaarten",
       "grid": "Raster"
-    }
+    },
+    "publicStories": "Openbare verhalen",
+    "publicStoriesHint": "De verhalen die dit account voor iedereen plaatst, zijn te zien voor elke gebruiker van de server.",
+    "publicStoriesOn": "Het account kan nu openbare verhalen plaatsen",
+    "publicStoriesOff": "Het account kan geen openbare verhalen meer plaatsen"
   },
   "srv": {
     "subtitle": "Runtime-instellingen. Wijzigingen gelden direct, zonder herstart.",
@@ -523,7 +550,10 @@
       "calls_relay_policy": "Relay voor gesprekken",
       "calls_large_enabled": "Grote groepsgesprekken",
       "default_call_show_caller": "Tonen wie er belt",
-      "default_call_system_history": "Gesprekken in de oproepgeschiedenis"
+      "default_call_system_history": "Gesprekken in de oproepgeschiedenis",
+      "stories_enabled": "Verhalen",
+      "phone_confirm_enabled": "Nummers bevestigen per bericht",
+      "phone_confirm_number": "Berichtennummer"
     },
     "h": {
       "registration_enabled": "Als dit uit staat, kan niemand een nieuw account aanmaken.",
@@ -543,7 +573,10 @@
       "calls_large_enabled": "Groepsgesprekken met veel deelnemers lopen via een apart geïnstalleerde mediaserver (server-sfu). Indien uit, werken groepsgesprekken zoals voorheen: elk apparaat verbonden met elk ander.",
       "calls_large_unconfigured": "Op deze server is geen mediaserver geconfigureerd (CHATAPP_SFU_URL), dus dit kan niet worden ingeschakeld.",
       "default_call_show_caller": "Het belscherm en de belmeldingen van de telefoon tonen de naam van de beller. Uit: alleen de naam van de app.",
-      "default_call_system_history": "Gesprekken verschijnen in de eigen oproepgeschiedenis van de telefoon, van waaruit kan worden teruggebeld."
+      "default_call_system_history": "Gesprekken verschijnen in de eigen oproepgeschiedenis van de telefoon, van waaruit kan worden teruggebeld.",
+      "stories_enabled": "Gebruikers delen foto's, teksten en links 24 uur lang met hun contacten. Indien uit, is het tabblad verborgen in de apps.",
+      "phone_confirm_enabled": "Gebruikers kunnen hun telefoonnummer bevestigen door er een code vanaf te sturen.",
+      "phone_confirm_number": "Het nummer waarnaar de codes worden gestuurd, in internationale notatie. Leeg: de waarde uit de serveromgeving."
     },
     "relayPolicy": {
       "user": "Keuze van gebruiker",
@@ -582,7 +615,14 @@
     "versionMinAboveLatest": "De minimumversie mag niet hoger zijn dan de nieuwste versie",
     "versionNone": "niet aangekondigd",
     "appDefaultsTitle": "Standaardwaarden voor de apps",
-    "appDefaultsHint": "Een app volgt deze tot de gebruiker de instelling op het eigen apparaat wijzigt. Een wijziging bereikt de apps de volgende keer dat ze verbinding maken."
+    "appDefaultsHint": "Een app volgt deze tot de gebruiker de instelling op het eigen apparaat wijzigt. Een wijziging bereikt de apps de volgende keer dat ze verbinding maken.",
+    "phoneConfirmTitle": "Bevestiging van het telefoonnummer",
+    "phoneConfirmHint": "De gebruiker stuurt een code vanaf het eigen nummer naar het berichtennummer, en de berichtenprovider meldt dit aan de server. Webhookadres om bij de provider in te vullen:",
+    "phoneConfirmStatus": "Status",
+    "phoneConfirmReady": "Gereed",
+    "phoneConfirmNoSecrets": "De geheimen van de provider zijn niet ingesteld op de server: {{names}}",
+    "phoneConfirmNoNumber": "Geen nummer",
+    "phoneFormat": "Gebruik de internationale notatie, bijvoorbeeld +15550000000"
   },
   "sec": {
     "subtitle": "Tellers sinds de start van de server.",
@@ -1002,5 +1042,36 @@
       "unknown_tool": "Dit hulpmiddel bestaat niet.",
       "too_many_calls": "Te veel aanroepen in één minuut."
     }
+  },
+  "stories": {
+    "subtitle": "Hoeveel verhalen worden gebruikt en door wie. Wat er in gewone verhalen staat en wie ze ontvangt, bereikt de server nooit.",
+    "total": "Geplaatste verhalen",
+    "authors": "Mensen die iets plaatsten",
+    "public": "Voor iedereen",
+    "private": "Voor contacten",
+    "now": "Openbare verhalen nu",
+    "nowNone": "Er zijn nu geen openbare verhalen.",
+    "usage": "Gebruik",
+    "perDay": "Verhalen per dag",
+    "authorsPerDay": "Plaatsers per dag",
+    "kind": "Soort",
+    "kinds": {
+      "text": "Tekst",
+      "photo": "Foto",
+      "link": "Link"
+    },
+    "note": "De server legt alleen vast welk account een verhaal plaatste, de soort en wanneer, en wist dit na {{days}} dagen.",
+    "off": "Verhalen zijn uitgeschakeld in de serverinstellingen.",
+    "content": "Verhaal",
+    "views": "Weergaven",
+    "posted": "Geplaatst",
+    "ends": "Eindigt",
+    "hidden": "Niet getoond",
+    "delete": "Verhaal verwijderen",
+    "deleteTitle": "Dit openbare verhaal verwijderen?",
+    "deleteBody": "Het verdwijnt bij iedereen. Dit kan niet ongedaan worden gemaakt.",
+    "deleted": "Het verhaal is verwijderd",
+    "none": "Niemand plaatste een verhaal in deze periode.",
+    "last": "Laatste verhaal"
   }
 }

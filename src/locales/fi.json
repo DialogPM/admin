@@ -29,7 +29,8 @@
     "bots": "Botit",
     "attachments": "Liitteet",
     "groups": "Ryhmät",
-    "ai": "Tekoälyn toiminta"
+    "ai": "Tekoälyn toiminta",
+    "stories": "Tarinat"
   },
   "gate": {
     "tagline": "Dialog-palvelimesi ylläpitopaneeli",
@@ -274,7 +275,29 @@
       "partial": "osittainen",
       "partialHint": "Viikko ei ole vielä täysi: {{x}} sen {{y}} tilistä on tarpeeksi vanhoja laskettaviksi."
     },
-    "deletedHead": "{{n}}, joista {{auto}} käyttämättömyyden vuoksi"
+    "deletedHead": "{{n}}, joista {{auto}} käyttämättömyyden vuoksi",
+    "why": {
+      "title": "Miksi tilejä on poistettu",
+      "note": "Mitä ihmiset vastaavat, kun he poistavat tilinsä sovelluksessa. Vastaukset säilytetään 12 kuukautta ilman tiliä.",
+      "reason": "Syy",
+      "none": "Syytä ei annettu (vanhemmat sovellukset)",
+      "comments": "Mitä he kirjoittivat",
+      "commentsNone": "Kukaan ei kirjoittanut mitään tällä ajanjaksolla.",
+      "date": "Päivä",
+      "age": "Tilin ikä (päivää)",
+      "empty": "Kukaan ei poistanut tiliään tällä ajanjaksolla.",
+      "reasons": {
+        "not_using": "En käytä sitä enää",
+        "contacts_not_here": "Ihmiset, joiden kanssa juttelen, eivät ole täällä",
+        "missing_feature": "Tarvitsemani ominaisuus puuttuu",
+        "problems": "Siinä on virheitä tai se ei toimi hyvin",
+        "too_complicated": "Sitä on vaikea käyttää",
+        "privacy": "Huoli yksityisyydestä tai tietoturvasta",
+        "second_account": "Minulla on toinen tili tai loin tämän vahingossa",
+        "notifications": "Liikaa ilmoituksia, tai ne eivät toimi kunnolla",
+        "other": "Muu syy"
+      }
+    }
   },
   "mod": {
     "subtitle": "Käyttäjien lähettämät ilmoitukset: ilmoitettu numero, syy ja, jos he halusivat lisätä ne, kommentti ja viimeisimmät viestit.",
@@ -497,7 +520,11 @@
       "table": "Taulukko",
       "cards": "Kortit",
       "grid": "Ruudukko"
-    }
+    },
+    "publicStories": "Julkiset tarinat",
+    "publicStoriesHint": "Tarinat, jotka tämä tili julkaisee kaikille, näkyvät jokaiselle palvelimen käyttäjälle.",
+    "publicStoriesOn": "Tili voi nyt julkaista julkisia tarinoita",
+    "publicStoriesOff": "Tili ei voi enää julkaista julkisia tarinoita"
   },
   "srv": {
     "subtitle": "Ajonaikaiset asetukset. Muutokset tulevat voimaan heti, ilman uudelleenkäynnistystä.",
@@ -523,7 +550,10 @@
       "calls_relay_policy": "Puhelujen välitys",
       "calls_large_enabled": "Suuret ryhmäpuhelut",
       "default_call_show_caller": "Näytä, kuka soittaa",
-      "default_call_system_history": "Puhelut puhelimen puhelulokissa"
+      "default_call_system_history": "Puhelut puhelimen puhelulokissa",
+      "stories_enabled": "Tarinat",
+      "phone_confirm_enabled": "Numeroiden vahvistus viestillä",
+      "phone_confirm_number": "Viestinumero"
     },
     "h": {
       "registration_enabled": "Kun pois päältä, kukaan ei voi luoda uutta tiliä.",
@@ -543,7 +573,10 @@
       "calls_large_enabled": "Monen osallistujan ryhmäpuhelut kulkevat erikseen asennetun mediapalvelimen (server-sfu) kautta. Kun asetus on pois päältä, ryhmäpuhelut toimivat kuten ennenkin: jokainen laite on yhteydessä jokaiseen muuhun.",
       "calls_large_unconfigured": "Tälle palvelimelle ei ole määritetty mediapalvelinta (CHATAPP_SFU_URL), joten asetusta ei voi ottaa käyttöön.",
       "default_call_show_caller": "Puhelimen puhelunäkymä ja puheluilmoitukset näyttävät soittajan nimen. Pois: vain sovelluksen nimen.",
-      "default_call_system_history": "Puhelut näkyvät puhelimen omassa puhelulokissa, josta voi soittaa takaisin."
+      "default_call_system_history": "Puhelut näkyvät puhelimen omassa puhelulokissa, josta voi soittaa takaisin.",
+      "stories_enabled": "Käyttäjät jakavat kuvia, tekstejä ja linkkejä yhteystiedoilleen 24 tunnin ajan. Kun asetus on pois päältä, välilehti on piilotettu sovelluksissa.",
+      "phone_confirm_enabled": "Käyttäjät voivat vahvistaa puhelinnumeronsa lähettämällä siitä koodin.",
+      "phone_confirm_number": "Numero, johon koodit lähetetään, kansainvälisessä muodossa. Tyhjä: palvelimen ympäristön arvo."
     },
     "relayPolicy": {
       "user": "Käyttäjä valitsee",
@@ -582,7 +615,14 @@
     "versionMinAboveLatest": "Vähimmäisversio ei voi olla uusinta versiota suurempi",
     "versionNone": "ei ilmoitettu",
     "appDefaultsTitle": "Sovellusten oletukset",
-    "appDefaultsHint": "Sovellus noudattaa näitä, kunnes sen käyttäjä muuttaa asetusta laitteellaan. Muutos tavoittaa sovellukset, kun ne seuraavan kerran muodostavat yhteyden."
+    "appDefaultsHint": "Sovellus noudattaa näitä, kunnes sen käyttäjä muuttaa asetusta laitteellaan. Muutos tavoittaa sovellukset, kun ne seuraavan kerran muodostavat yhteyden.",
+    "phoneConfirmTitle": "Puhelinnumeron vahvistus",
+    "phoneConfirmHint": "Käyttäjä lähettää koodin omasta numerostaan viestinumeroon, ja viestipalvelun tarjoaja ilmoittaa siitä palvelimelle. Tarjoajalle annettava webhook-osoite:",
+    "phoneConfirmStatus": "Tila",
+    "phoneConfirmReady": "Valmis",
+    "phoneConfirmNoSecrets": "Tarjoajan salaisuuksia ei ole asetettu palvelimelle: {{names}}",
+    "phoneConfirmNoNumber": "Ei numeroa",
+    "phoneFormat": "Käytä kansainvälistä muotoa, esimerkiksi +15550000000"
   },
   "sec": {
     "subtitle": "Laskurit palvelimen käynnistyksestä lähtien.",
@@ -1002,5 +1042,36 @@
       "unknown_tool": "Tällaista työkalua ei ole.",
       "too_many_calls": "Liian monta kutsua minuutissa."
     }
+  },
+  "stories": {
+    "subtitle": "Kuinka paljon tarinoita käytetään ja kuka niitä käyttää. Tavallisten tarinoiden sisältö ja vastaanottajat eivät koskaan päädy palvelimelle.",
+    "total": "Julkaistut tarinat",
+    "authors": "Julkaisseet henkilöt",
+    "public": "Kaikille",
+    "private": "Yhteystiedoille",
+    "now": "Julkiset tarinat nyt",
+    "nowNone": "Julkisia tarinoita ei ole juuri nyt.",
+    "usage": "Käyttö",
+    "perDay": "Tarinat päivässä",
+    "authorsPerDay": "Julkaisijat päivässä",
+    "kind": "Laji",
+    "kinds": {
+      "text": "Teksti",
+      "photo": "Kuva",
+      "link": "Linkki"
+    },
+    "note": "Palvelin tallentaa vain, mikä tili julkaisi tarinan, sen lajin ja ajan, ja poistaa tiedot {{days}} päivän kuluttua.",
+    "off": "Tarinat on poistettu käytöstä palvelimen asetuksissa.",
+    "content": "Tarina",
+    "views": "Katselut",
+    "posted": "Julkaistu",
+    "ends": "Päättyy",
+    "hidden": "Ei näytetä",
+    "delete": "Poista tarina",
+    "deleteTitle": "Poistetaanko tämä julkinen tarina?",
+    "deleteBody": "Se katoaa kaikilta. Tätä ei voi kumota.",
+    "deleted": "Tarina poistettiin",
+    "none": "Kukaan ei julkaissut tarinaa tällä jaksolla.",
+    "last": "Viimeisin tarina"
   }
 }

@@ -1,4 +1,4 @@
-import { Alert, Anchor, Button, Checkbox, Drawer, Group, Modal, Pagination, SegmentedControl, Stack, Table, Text, TextInput, Textarea } from "@mantine/core";
+import { Alert, Anchor, Button, Checkbox, Drawer, Group, Modal, Pagination, SegmentedControl, Stack, Switch, Table, Text, TextInput, Textarea } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
@@ -450,6 +450,20 @@ function AccountView({ id }: { id: string }) {
             ))}
           </div>
         </div>
+      )}
+
+      {a.public_stories !== undefined && (
+        <Switch
+          checked={a.public_stories}
+          disabled={busy}
+          onChange={(e) => {
+            const on = e.currentTarget.checked;
+            void act(`public-stories/${on ? "allow" : "disallow"}`, undefined, t(on ? "acc.publicStoriesOn" : "acc.publicStoriesOff"));
+          }}
+          label={t("acc.publicStories")}
+          description={t("acc.publicStoriesHint")}
+          data-public-stories
+        />
       )}
 
       <Group gap="sm">

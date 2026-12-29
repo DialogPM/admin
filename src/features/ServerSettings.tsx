@@ -4,7 +4,7 @@ import { notifications } from "@mantine/notifications";
 import { Fragment, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "../components/Icon";
-import { ApiErrorAlert, Card, Loading, PageHeader } from "../components/ui";
+import { ApiErrorAlert, Card, Copyable, Loading, PageHeader } from "../components/ui";
 import { adminCall } from "../lib/api";
 import { useAdminQuery } from "../lib/hooks";
 import { useSession } from "../lib/session";
@@ -35,7 +35,22 @@ interface Form {
   calls_large_enabled: boolean;
   default_call_show_caller: boolean;
   default_call_system_history: boolean;
+  stories_enabled: boolean;
+  phone_confirm_enabled: boolean;
+  phone_confirm_number: string;
 }
+
+/** E.164, as the server checks it. */
+const PHONE_RE = /^\+[1-9]\d{6,14}$/;
+
+/** A number without the spaces and punctuation it is often written or pasted with. */
+const phoneNumber = (v: string) => v.replace(/[\s().-]/g, "");
+
+/** The message provider's secrets: the fact in the settings, and the variable that sets it. */
+const PHONE_SECRETS = [
+  ["phone_confirm_verify_token_configured", "CHATAPP_PHONE_CONFIRM_VERIFY_TOKEN"],
+  ["phone_confirm_app_secret_configured", "CHATAPP_PHONE_CONFIRM_APP_SECRET"],
+] as const;
 
 /** Defaults of per-device settings of the apps (`defaults` of /v1/info). */
 const DEFAULT_KEYS = ["default_call_show_caller", "default_call_system_history"] as const;
@@ -111,6 +126,9 @@ function fromSettings(s: Settings): Form {
     // On unless the operator turns them off.
     default_call_show_caller: s.default_call_show_caller?.value ?? true,
     default_call_system_history: s.default_call_system_history?.value ?? true,
+    stories_enabled: s.stories_enabled?.value ?? false,
+    phone_confirm_enabled: s.phone_confirm_enabled?.value ?? false,
+    phone_confirm_number: s.phone_confirm_number?.value ?? "",
   };
 }
 
@@ -138,6 +156,7 @@ export function ServerSettings() {
 function SettingsForm({ settings }: { settings: Settings }) {
   const { t } = useTranslation();
   const bump = useSession((s) => s.bump);
+  const serverUrl = useSession((s) => s.status?.server_url ?? "");
   const [form, setForm] = useState<Form>(() => fromSettings(settings));
   const [busy, setBusy] = useState(false);
   const initial = fromSettings(settings);
@@ -162,8 +181,13 @@ function SettingsForm({ settings }: { settings: Settings }) {
   for (const k of DEFAULT_KEYS) {
     if (form[k] !== initial[k]) patch[k] = form[k];
   }
+  if (form.stories_enabled !== initial.stories_enabled) patch.stories_enabled = form.stories_enabled;
+  if (form.phone_confirm_enabled !== initial.phone_confirm_enabled) patch.phone_confirm_enabled = form.phone_confirm_enabled;
+  const phone = phoneNumber(form.phone_confirm_number);
+  if (phone !== initial.phone_confirm_number) patch.phone_confirm_number = phone;
+  const phoneError = phone !== "" && !PHONE_RE.test(phone);
   const changed = Object.keys(patch);
-  const hasErrors = (Object.keys(RANGES) as NumKey[]).some((k) => invalid(form, k)) || VERSION_KEYS.some((k) => versionError(form, k) !== null);
+  const hasErrors = (Object.keys(RANGES) as NumKey[]).some((k) => invalid(form, k)) || VERSION_KEYS.some((k) => versionError(form, k) !== null) || phoneError;
   const versionsSupported = settings.client_latest_desktop !== undefined;
   // A server that does not know the setting would refuse the whole change: not shown there.
   const loginReplacesSupported = settings.login_replaces_idle_device_hours !== undefined;
@@ -171,8 +195,19 @@ function SettingsForm({ settings }: { settings: Settings }) {
   const relayPolicySupported = settings.calls_relay_policy !== undefined;
   const largeCallsSupported = settings.calls_large_enabled !== undefined;
   const appDefaultsSupported = settings.default_call_show_caller !== undefined;
+  const storiesSupported = settings.stories_enabled !== undefined;
+  const phoneConfirmSupported = settings.phone_confirm_app_secret_configured !== undefined;
+  const missingSecrets = PHONE_SECRETS.filter(([k]) => !settings[k]).map(([, name]) => name);
+  const phoneReady = missingSecrets.length === 0 && initial.phone_confirm_number !== "";
   // Without a media server the setting does nothing: it can be turned off, not on.
   const noMediaServer = settings.sfu_configured === false;
+
+  /** A changed value, as the confirmation lists it. */
+  const shown = (k: string): string => {
+    if (k === "attachment_max_bytes") return `${form.attachment_max_mb} MB`;
+    if (k === "calls_relay_policy") return t(`srv.relayPolicy.${form.calls_relay_policy}`);
+    return String(patch[k as keyof SettingsPatch]) || t(k === "phone_confirm_number" ? "srv.sourceHint.env" : "srv.versionNone");
+  };
 
   const save = async () => {
     setBusy(true);
@@ -198,8 +233,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
           <ul className="bullets">
             {changed.map((k) => (
               <li key={k}>
-                <b>{t(`srv.f.${k}`)}</b>:{" "}
-                {k === "attachment_max_bytes" ? `${form.attachment_max_mb} MB` : k === "calls_relay_policy" ? t(`srv.relayPolicy.${form.calls_relay_policy}`) : String(patch[k as keyof SettingsPatch]) || t("srv.versionNone")}
+                <b>{t(`srv.f.${k}`)}</b>: <bdi>{shown(k)}</bdi>
               </li>
             ))}
           </ul>
@@ -209,7 +243,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
       onConfirm: () => void save(),
     });
 
-  const num = (k: NumKey, field: Exclude<keyof Settings, "sfu_configured">, suffix?: string, step = 1) => {
+  const num = (k: NumKey, field: Exclude<keyof Settings, "sfu_configured" | (typeof PHONE_SECRETS)[number][0]>, suffix?: string, step = 1) => {
     const [lo, hi] = RANGES[k];
     return (
       <Row label={t(`srv.f.${field}`)} hint={t(`srv.h.${field}`)} source={settings[field]?.source ?? "default"}>
@@ -342,6 +376,19 @@ function SettingsForm({ settings }: { settings: Settings }) {
               />
             </Row>
           )}
+          {storiesSupported && (
+            <Row label={t("srv.f.stories_enabled")} hint={t("srv.h.stories_enabled")} source={settings.stories_enabled?.source ?? "default"}>
+              <Switch
+                size="md"
+                checked={form.stories_enabled}
+                onChange={(e) => {
+                  const v = e.currentTarget.checked;
+                  setForm((f) => ({ ...f, stories_enabled: v }));
+                }}
+                aria-label={t("srv.f.stories_enabled")}
+              />
+            </Row>
+          )}
         </div>
         {appDefaultsSupported && (
           <>
@@ -361,6 +408,61 @@ function SettingsForm({ settings }: { settings: Settings }) {
                   />
                 </Row>
               ))}
+            </div>
+          </>
+        )}
+        {phoneConfirmSupported && (
+          <>
+            <div className="form-section-title">{t("srv.phoneConfirmTitle")}</div>
+            <div className="form-section-hint">
+              {t("srv.phoneConfirmHint")}
+              <div dir="ltr">
+                <Copyable value={`${serverUrl.replace(/\/+$/, "")}/v1/phone-confirm/webhook`} />
+              </div>
+            </div>
+            <div className="form-rows">
+              <Row label={t("srv.f.phone_confirm_enabled")} hint={t("srv.h.phone_confirm_enabled")} source={settings.phone_confirm_enabled?.source ?? "default"}>
+                <Switch
+                  size="md"
+                  checked={form.phone_confirm_enabled}
+                  // Without the secrets it does nothing: it can be turned off, not on.
+                  disabled={missingSecrets.length > 0 && !form.phone_confirm_enabled}
+                  onChange={(e) => {
+                    const v = e.currentTarget.checked;
+                    setForm((f) => ({ ...f, phone_confirm_enabled: v }));
+                  }}
+                  aria-label={t("srv.f.phone_confirm_enabled")}
+                />
+              </Row>
+              <Row label={t("srv.f.phone_confirm_number")} hint={t("srv.h.phone_confirm_number")} source={settings.phone_confirm_number?.source ?? "default"}>
+                <TextInput
+                  w={180}
+                  type="tel"
+                  dir="ltr"
+                  placeholder="+15550000000"
+                  value={form.phone_confirm_number}
+                  onChange={(e) => {
+                    const v = e.currentTarget.value;
+                    setForm((f) => ({ ...f, phone_confirm_number: v }));
+                  }}
+                  error={phoneError ? t("srv.phoneFormat") : undefined}
+                  aria-label={t("srv.f.phone_confirm_number")}
+                />
+              </Row>
+              {/* What the server has now, not what is typed above. */}
+              <div className="form-row">
+                <div className="form-row-text">
+                  <div className="form-row-label">{t("srv.phoneConfirmStatus")}</div>
+                  {missingSecrets.length > 0 && <div className="form-row-hint">{t("srv.phoneConfirmNoSecrets", { names: missingSecrets.join(", ") })}</div>}
+                  {!initial.phone_confirm_number && <div className="form-row-hint">{t("srv.phoneConfirmNoNumber")}</div>}
+                  {phoneReady && <div className="form-row-hint">{t("srv.phoneConfirmReady")}</div>}
+                </div>
+                <div className="form-row-ctl">
+                  <span className={`pill tone-${phoneReady ? "ok" : "warn"}`}>
+                    <Icon name={phoneReady ? "check" : "alert"} size={14} />
+                  </span>
+                </div>
+              </div>
             </div>
           </>
         )}

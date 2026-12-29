@@ -29,7 +29,8 @@
     "bots": "봇",
     "attachments": "첨부 파일",
     "groups": "그룹",
-    "ai": "AI 활동"
+    "ai": "AI 활동",
+    "stories": "스토리"
   },
   "gate": {
     "tagline": "Dialog 서버 운영 패널",
@@ -274,7 +275,29 @@
       "partial": "일부",
       "partialHint": "이번 주는 아직 끝나지 않았습니다. 계정 {{y}}개 중 {{x}}개가 집계할 만큼 지났습니다."
     },
-    "deletedHead": "{{n}}개, 그중 {{auto}}개는 미사용으로 삭제"
+    "deletedHead": "{{n}}개, 그중 {{auto}}개는 미사용으로 삭제",
+    "why": {
+      "title": "계정이 삭제된 이유",
+      "note": "앱에서 계정을 삭제할 때 남긴 답변입니다. 답변은 계정 없이 12개월 동안 보관됩니다.",
+      "reason": "이유",
+      "none": "이유 없음(이전 버전 앱)",
+      "comments": "작성한 내용",
+      "commentsNone": "이 기간에 작성된 내용이 없습니다.",
+      "date": "날짜",
+      "age": "계정 사용 기간(일)",
+      "empty": "이 기간에 계정을 삭제한 사람이 없습니다.",
+      "reasons": {
+        "not_using": "더 이상 사용하지 않아요",
+        "contacts_not_here": "대화하는 사람들이 여기에 없어요",
+        "missing_feature": "필요한 기능이 없어요",
+        "problems": "오류가 있거나 잘 작동하지 않아요",
+        "too_complicated": "사용하기 어려워요",
+        "privacy": "개인정보 보호나 보안이 걱정돼요",
+        "second_account": "다른 계정이 있거나 실수로 만들었어요",
+        "notifications": "알림이 너무 많거나 제대로 작동하지 않아요",
+        "other": "다른 이유"
+      }
+    }
   },
   "mod": {
     "subtitle": "사용자가 보낸 신고: 신고된 번호와 사유, 그리고 신고자가 추가하기로 선택한 의견과 최근 메시지.",
@@ -493,7 +516,11 @@
       "table": "표",
       "cards": "카드",
       "grid": "격자"
-    }
+    },
+    "publicStories": "공개 스토리",
+    "publicStoriesHint": "이 계정이 모두를 위해 게시한 스토리는 서버의 모든 사용자에게 표시됩니다.",
+    "publicStoriesOn": "이제 이 계정은 공개 스토리를 게시할 수 있습니다",
+    "publicStoriesOff": "이 계정은 더 이상 공개 스토리를 게시할 수 없습니다"
   },
   "srv": {
     "subtitle": "런타임 설정. 변경 사항은 다시 시작하지 않아도 즉시 적용됩니다.",
@@ -519,7 +546,10 @@
       "calls_relay_policy": "통화 중계 방식",
       "calls_large_enabled": "대규모 그룹 통화",
       "default_call_show_caller": "발신자 표시",
-      "default_call_system_history": "휴대폰 통화 기록에 표시"
+      "default_call_system_history": "휴대폰 통화 기록에 표시",
+      "stories_enabled": "스토리",
+      "phone_confirm_enabled": "메시지로 번호 확인",
+      "phone_confirm_number": "메시지 수신 번호"
     },
     "h": {
       "registration_enabled": "끄면 아무도 새 계정을 만들 수 없습니다.",
@@ -539,7 +569,10 @@
       "calls_large_enabled": "참가자가 많은 그룹 통화는 별도로 설치하는 미디어 서버(server-sfu)를 거칩니다. 끄면 그룹 통화는 이전처럼 각 기기가 서로 직접 연결됩니다.",
       "calls_large_unconfigured": "이 서버에는 미디어 서버가 설정되어 있지 않아(CHATAPP_SFU_URL) 켤 수 없습니다.",
       "default_call_show_caller": "휴대폰의 통화 화면과 통화 알림에 발신자 이름을 표시합니다. 끄면 앱 이름만 표시합니다.",
-      "default_call_system_history": "통화가 휴대폰 자체 통화 기록에 표시되며, 거기서 다시 전화할 수 있습니다."
+      "default_call_system_history": "통화가 휴대폰 자체 통화 기록에 표시되며, 거기서 다시 전화할 수 있습니다.",
+      "stories_enabled": "사용자가 사진, 텍스트, 링크를 연락처와 24시간 동안 공유합니다. 끄면 앱에서 탭이 숨겨집니다.",
+      "phone_confirm_enabled": "사용자는 자신의 전화번호에서 코드를 보내 그 번호를 확인할 수 있습니다.",
+      "phone_confirm_number": "코드를 받는 번호이며 국제 형식으로 입력합니다. 비워 두면 서버 환경 변수의 값을 사용합니다."
     },
     "relayPolicy": {
       "user": "사용자 선택",
@@ -577,7 +610,14 @@
     "versionMinAboveLatest": "최소 버전은 최신 버전보다 높을 수 없습니다",
     "versionNone": "알리지 않음",
     "appDefaultsTitle": "앱 기본값",
-    "appDefaultsHint": "앱은 사용자가 자기 기기에서 설정을 바꿀 때까지 이 값을 따릅니다. 변경 사항은 앱이 다음에 연결할 때 전달됩니다."
+    "appDefaultsHint": "앱은 사용자가 자기 기기에서 설정을 바꿀 때까지 이 값을 따릅니다. 변경 사항은 앱이 다음에 연결할 때 전달됩니다.",
+    "phoneConfirmTitle": "전화번호 확인",
+    "phoneConfirmHint": "사용자가 자신의 번호에서 메시지 수신 번호로 코드를 보내면 메시지 제공업체가 서버에 알립니다. 제공업체에 입력할 웹훅 주소:",
+    "phoneConfirmStatus": "상태",
+    "phoneConfirmReady": "준비됨",
+    "phoneConfirmNoSecrets": "제공업체의 비밀 키가 서버에 설정되지 않았습니다: {{names}}",
+    "phoneConfirmNoNumber": "번호 없음",
+    "phoneFormat": "국제 형식을 사용하세요. 예: +15550000000"
   },
   "sec": {
     "subtitle": "서버 시작 이후의 카운터.",
@@ -997,5 +1037,36 @@
       "unknown_tool": "그런 도구는 없습니다.",
       "too_many_calls": "1분 동안 호출이 너무 많습니다."
     }
+  },
+  "stories": {
+    "subtitle": "스토리가 얼마나, 누구에 의해 사용되는지 보여 줍니다. 일반 스토리의 내용과 받는 사람은 서버에 전달되지 않습니다.",
+    "total": "게시된 스토리",
+    "authors": "게시한 사람",
+    "public": "모두에게",
+    "private": "연락처에게",
+    "now": "현재 공개 스토리",
+    "nowNone": "지금은 공개 스토리가 없습니다.",
+    "usage": "사용량",
+    "perDay": "일별 스토리",
+    "authorsPerDay": "일별 게시자",
+    "kind": "종류",
+    "kinds": {
+      "text": "텍스트",
+      "photo": "사진",
+      "link": "링크"
+    },
+    "note": "서버는 어떤 계정이 어떤 종류의 스토리를 언제 게시했는지만 기록하며 {{days}}일 후 삭제합니다.",
+    "off": "서버 설정에서 스토리가 꺼져 있습니다.",
+    "content": "스토리",
+    "views": "조회수",
+    "posted": "게시됨",
+    "ends": "종료",
+    "hidden": "표시 안 됨",
+    "delete": "스토리 삭제",
+    "deleteTitle": "이 공개 스토리를 삭제할까요?",
+    "deleteBody": "모두에게서 사라집니다. 되돌릴 수 없습니다.",
+    "deleted": "스토리가 삭제되었습니다",
+    "none": "이 기간에 스토리를 게시한 사람이 없습니다.",
+    "last": "마지막 스토리"
   }
 }

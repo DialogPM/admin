@@ -29,7 +29,8 @@
     "bots": "Boty",
     "attachments": "Załączniki",
     "groups": "Grupy",
-    "ai": "Aktywność AI"
+    "ai": "Aktywność AI",
+    "stories": "Relacje"
   },
   "gate": {
     "tagline": "Panel operatora Twojego serwera Dialog",
@@ -274,7 +275,29 @@
       "partial": "niepełny",
       "partialHint": "Tydzień nie jest jeszcze pełny: {{x}} z jego {{y}} kont jest wystarczająco starych, by je liczyć."
     },
-    "deletedHead": "{{n}}, w tym {{auto}} z powodu braku aktywności"
+    "deletedHead": "{{n}}, w tym {{auto}} z powodu braku aktywności",
+    "why": {
+      "title": "Dlaczego usunięto konta",
+      "note": "Co ludzie odpowiadają, gdy usuwają konto w aplikacji. Odpowiedzi są przechowywane przez 12 miesięcy, bez konta.",
+      "reason": "Powód",
+      "none": "Nie podano powodu (starsze aplikacje)",
+      "comments": "Co napisali",
+      "commentsNone": "Nikt nic nie napisał w tym okresie.",
+      "date": "Dzień",
+      "age": "Wiek konta (dni)",
+      "empty": "Nikt nie usunął konta w tym okresie.",
+      "reasons": {
+        "not_using": "Już z tego nie korzystam",
+        "contacts_not_here": "Nie ma tu osób, z którymi rozmawiam",
+        "missing_feature": "Brakuje funkcji, której potrzebuję",
+        "problems": "Są błędy albo coś nie działa dobrze",
+        "too_complicated": "Trudno się z tego korzysta",
+        "privacy": "Obawy o prywatność lub bezpieczeństwo",
+        "second_account": "Mam inne konto albo to powstało przez pomyłkę",
+        "notifications": "Za dużo powiadomień albo nie działają prawidłowo",
+        "other": "Inny powód"
+      }
+    }
   },
   "mod": {
     "subtitle": "Zgłoszenia od użytkowników: zgłoszony numer, powód oraz, jeśli zdecydowali się je dodać, komentarz i ostatnie wiadomości.",
@@ -505,7 +528,11 @@
       "table": "Tabela",
       "cards": "Karty",
       "grid": "Siatka"
-    }
+    },
+    "publicStories": "Relacje publiczne",
+    "publicStoriesHint": "Relacje, które to konto publikuje dla wszystkich, widzi każdy użytkownik serwera.",
+    "publicStoriesOn": "Konto może teraz publikować relacje publiczne",
+    "publicStoriesOff": "Konto nie może już publikować relacji publicznych"
   },
   "srv": {
     "subtitle": "Ustawienia w czasie działania. Zmiany obowiązują od razu, bez restartu.",
@@ -531,7 +558,10 @@
       "calls_relay_policy": "Przekaźnik dla połączeń",
       "calls_large_enabled": "Duże połączenia grupowe",
       "default_call_show_caller": "Pokazuj, kto dzwoni",
-      "default_call_system_history": "Połączenia w historii telefonu"
+      "default_call_system_history": "Połączenia w historii telefonu",
+      "stories_enabled": "Relacje",
+      "phone_confirm_enabled": "Potwierdzanie numerów wiadomością",
+      "phone_confirm_number": "Numer do wiadomości"
     },
     "h": {
       "registration_enabled": "Gdy wyłączone, nikt nie może utworzyć nowego konta.",
@@ -551,7 +581,10 @@
       "calls_large_enabled": "Połączenia grupowe z wieloma uczestnikami przechodzą przez osobno instalowany serwer multimediów (server-sfu). Gdy wyłączone, połączenia grupowe działają jak dotąd: każde urządzenie połączone z każdym.",
       "calls_large_unconfigured": "Na tym serwerze nie skonfigurowano serwera multimediów (CHATAPP_SFU_URL), więc nie można tego włączyć.",
       "default_call_show_caller": "Ekran połączenia i powiadomienia o połączeniach w telefonie pokazują nazwę dzwoniącego. Wyłączone: tylko nazwę aplikacji.",
-      "default_call_system_history": "Połączenia pojawiają się we własnej historii połączeń telefonu, skąd można oddzwonić."
+      "default_call_system_history": "Połączenia pojawiają się we własnej historii połączeń telefonu, skąd można oddzwonić.",
+      "stories_enabled": "Użytkownicy udostępniają swoim kontaktom zdjęcia, teksty i linki na 24 godziny. Gdy wyłączone, karta jest ukryta w aplikacjach.",
+      "phone_confirm_enabled": "Użytkownicy mogą potwierdzić swój numer telefonu, wysyłając z niego kod.",
+      "phone_confirm_number": "Numer, na który wysyłane są kody, w formacie międzynarodowym. Puste: wartość ze środowiska serwera."
     },
     "relayPolicy": {
       "user": "Wybór użytkownika",
@@ -592,7 +625,14 @@
     "versionMinAboveLatest": "Wersja minimalna nie może być wyższa niż najnowsza",
     "versionNone": "nieogłoszona",
     "appDefaultsTitle": "Domyślne ustawienia aplikacji",
-    "appDefaultsHint": "Aplikacja stosuje je, dopóki użytkownik nie zmieni ustawienia na swoim urządzeniu. Zmiana dociera do aplikacji przy ich następnym połączeniu."
+    "appDefaultsHint": "Aplikacja stosuje je, dopóki użytkownik nie zmieni ustawienia na swoim urządzeniu. Zmiana dociera do aplikacji przy ich następnym połączeniu.",
+    "phoneConfirmTitle": "Potwierdzanie numeru telefonu",
+    "phoneConfirmHint": "Użytkownik wysyła kod ze swojego numeru na numer do wiadomości, a dostawca wiadomości powiadamia serwer. Adres webhooka do wpisania u dostawcy:",
+    "phoneConfirmStatus": "Stan",
+    "phoneConfirmReady": "Gotowe",
+    "phoneConfirmNoSecrets": "Sekrety dostawcy nie są ustawione na serwerze: {{names}}",
+    "phoneConfirmNoNumber": "Brak numeru",
+    "phoneFormat": "Użyj formatu międzynarodowego, np. +15550000000"
   },
   "sec": {
     "subtitle": "Liczniki od uruchomienia serwera.",
@@ -1012,5 +1052,36 @@
       "unknown_tool": "Nie ma takiego narzędzia.",
       "too_many_calls": "Zbyt wiele wywołań w ciągu minuty."
     }
+  },
+  "stories": {
+    "subtitle": "Jak często i przez kogo używane są relacje. Treść zwykłych relacji i ich odbiorcy nigdy nie trafiają na serwer.",
+    "total": "Opublikowane relacje",
+    "authors": "Osoby publikujące",
+    "public": "Dla wszystkich",
+    "private": "Dla kontaktów",
+    "now": "Relacje publiczne teraz",
+    "nowNone": "Obecnie nie ma relacji publicznych.",
+    "usage": "Użycie",
+    "perDay": "Relacje dziennie",
+    "authorsPerDay": "Osoby publikujące dziennie",
+    "kind": "Rodzaj",
+    "kinds": {
+      "text": "Tekst",
+      "photo": "Zdjęcie",
+      "link": "Link"
+    },
+    "note": "Serwer zapisuje tylko, które konto opublikowało relację, jej rodzaj i czas, i usuwa te dane po {{days}} dniach.",
+    "off": "Relacje są wyłączone w ustawieniach serwera.",
+    "content": "Relacja",
+    "views": "Wyświetlenia",
+    "posted": "Opublikowano",
+    "ends": "Kończy się",
+    "hidden": "Niepokazywana",
+    "delete": "Usuń relację",
+    "deleteTitle": "Usunąć tę publiczną relację?",
+    "deleteBody": "Zniknie u wszystkich. Tego nie można cofnąć.",
+    "deleted": "Relacja została usunięta",
+    "none": "Nikt nie opublikował relacji w tym okresie.",
+    "last": "Ostatnia relacja"
   }
 }
