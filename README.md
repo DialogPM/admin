@@ -98,6 +98,10 @@ signed before a phone installs it: put a `keystore.properties` with `keyAlias`, 
 computer: sealed with your password, in the app's private storage, and left out of backups.
 The Android app does not update itself.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md); a first pull request asks you to sign the [CLA](CLA.md).
+
 ## License
 
 AGPL-3.0-only, see [LICENSE](LICENSE). Offered as it is; requests are welcome as issues and
