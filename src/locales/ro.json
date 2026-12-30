@@ -261,6 +261,8 @@
     "botPeak": "cel mult {{n}} pe zi",
     "aliases": "Aliasuri",
     "aliasesHint": "la {{n}} conturi",
+    "withPhone": "Număr de telefon confirmat",
+    "withPhoneHint": "{{n}} pot fi găsite după număr",
     "ret": {
       "title": "Păstrarea conturilor noi",
       "note": "Se numără după data la care a fost creat fiecare cont și după ultima lui conectare; nu se înregistrează nimic nou.",
@@ -429,6 +431,7 @@
     "none": "Niciun cont găsit",
     "number": "Număr",
     "username": "Utilizator",
+    "phone": "Telefon",
     "id": "ID",
     "created": "Creat",
     "devices": "Dispozitive",
@@ -477,7 +480,7 @@
     "nameRemoveBlock": "Blochează și acest nume",
     "nameRemoveBlockHint": "Nimeni nu îl mai poate lua, cu sau fără număr după el. Îl poți debloca din pagina „Nume blocate”.",
     "nameRemoved": "Nume de utilizator scos",
-    "hint": "Scrie cel puțin 4 caractere: număr de cont, username sau începutul ID-ului.",
+    "hint": "Scrie cel puțin 4 caractere: număr de cont, username sau începutul ID-ului. Numărul de telefon se scrie întreg, cu +.",
     "total": "{{count}} conturi în total",
     "badgeHas": "Cont oficial: „{{label}}”",
     "badgeGrant": "Marchează ca oficial",
@@ -511,7 +514,8 @@
       "all": "Toate",
       "active24": "Activi în 24 h",
       "active48": "Activi în 48 h",
-      "today": "Înregistrați astăzi"
+      "today": "Înregistrați astăzi",
+      "phone": "Cu număr de telefon"
     },
     "totalFiltered_one": "{{count}} cont se potrivește filtrului",
     "totalFiltered_few": "{{count}} conturi se potrivesc filtrului",

@@ -113,6 +113,8 @@ const accounts: MockAccount[] = Array.from({ length: 48 }, (_, i) => {
     ban_reason: banned ? "Spam raportat de mai mulți utilizatori" : null,
     login_approval: rnd() > 0.6,
     totp_enabled: rnd() > 0.7,
+    // Numbers of the ranges kept for fiction.
+    phone: i % 4 === 2 ? (i % 8 === 2 ? `+1555555${String(100 + i).padStart(4, "0")}` : `+447700900${100 + i}`) : null,
     discoverable: rnd() > 0.3,
     last_active_at: iso(3 * D),
     inactive_delete_days: i % 7 === 3 ? 0 : 365,
@@ -290,7 +292,7 @@ function overview(): Overview {
   const banned = accounts.filter((a) => a.banned_at).length;
   return {
     server: { version: "0.9.4", commit: "a1c9e3f", started_at: iso(6 * D + 3 * H), uptime_s: Math.round((6 * D + 3 * H) / 1000), name: "dialogapp" },
-    accounts: { total: 1284 + registeredNow, new_24h: 17 + registeredNow, new_7d: 96, banned, aliases: accounts.reduce((n, a) => n + (a.aliases?.length ?? 0), 0), with_aliases: accounts.filter((a) => a.aliases?.length).length },
+    accounts: { total: 1284 + registeredNow, new_24h: 17 + registeredNow, new_7d: 96, banned, aliases: accounts.reduce((n, a) => n + (a.aliases?.length ?? 0), 0), with_aliases: accounts.filter((a) => a.aliases?.length).length, with_phone: accounts.filter((a) => a.phone).length, with_phone_discoverable: accounts.filter((a) => a.phone && a.discoverable).length },
     devices: { total: 2311, active_1h: 327, active_24h: 842, active_7d: 1630, online_now: 213 },
     messages: { queued_envelopes: 3712, queued_bytes: 41_200_000, oldest_queued_at: iso(11 * D) },
     storage: { attachments_count: 48_211, attachments_bytes: 23_600_000_000, vault_bytes: 1_250_000_000 },
@@ -544,6 +546,8 @@ function summary(a: MockAccount): AccountSummary {
     devices: a.devices.length,
     platforms: SYSTEM_ORDER.filter((g) => a.devices.some((d) => d.system === g)),
     aliases: a.aliases?.length ?? 0,
+    phone: a.phone,
+    discoverable: !!a.discoverable,
     last_seen_at: seen.length ? new Date(Math.max(...seen)).toISOString() : null,
   };
 }
@@ -872,8 +876,11 @@ function route(method: Method, path: string, body: unknown): RawResponse {
     const query = (q.get("query") ?? "").trim().toLowerCase().replace(/^@/, "");
     const activeHours = num("active_hours", 0);
     const createdSince = q.has("created_since") ? num("created_since", 0) : null;
+    const withPhone = q.get("with_phone") === "1";
+    const phone = query.replace(/[\s().-]/g, "");
     const list = accounts
-      .filter((a) => !query || a.id.startsWith(query) || (a.number ?? "").includes(query) || (a.username ?? "").toLowerCase().includes(query))
+      .filter((a) => !query || a.id.startsWith(query) || (a.number ?? "").includes(query) || (a.username ?? "").toLowerCase().includes(query) || a.phone === phone)
+      .filter((a) => !withPhone || a.phone)
       .filter((a) => !activeHours || a.devices.some((d) => Date.parse(d.last_seen_at ?? "") >= Date.now() - activeHours * H))
       .filter((a) => createdSince === null || Date.parse(a.created_at ?? "") >= createdSince)
       .sort((x, y) => Date.parse(y.created_at ?? "") - Date.parse(x.created_at ?? ""));
@@ -881,7 +888,7 @@ function route(method: Method, path: string, body: unknown): RawResponse {
     return ok({
       total: list.length,
       items: list.slice(offset, offset + num("limit", 20)).map(summary),
-      filter: { active_hours: activeHours || null, created_since: createdSince },
+      filter: { active_hours: activeHours || null, created_since: createdSince, with_phone: withPhone || null },
     });
   }
   m = p.match(/^\/accounts\/([^/]+)\/public-stories\/(allow|disallow)$/);

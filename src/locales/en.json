@@ -261,6 +261,8 @@
     "botPeak": "at most {{n}} a day",
     "aliases": "Aliases",
     "aliasesHint": "on {{n}} accounts",
+    "withPhone": "Phone number confirmed",
+    "withPhoneHint": "{{n}} discoverable by number",
     "ret": {
       "title": "Retention of new accounts",
       "note": "Counted from when each account was created and when it last connected; nothing new is recorded.",
@@ -427,6 +429,7 @@
     "none": "No accounts found",
     "number": "Number",
     "username": "Username",
+    "phone": "Phone",
     "id": "ID",
     "created": "Created",
     "devices": "Devices",
@@ -475,7 +478,7 @@
     "nameRemoveBlock": "Also block this name",
     "nameRemoveBlockHint": "Nobody can take it again, with or without a number after it. You can unblock it under Usernames.",
     "nameRemoved": "Username removed",
-    "hint": "Type at least 4 characters: account number, username or the start of the ID.",
+    "hint": "Type at least 4 characters: account number, username or the start of the ID. For a phone number, type all of it, with the +.",
     "total": "{{count}} accounts in total",
     "badgeHas": "Official account: “{{label}}”",
     "badgeGrant": "Mark as official",
@@ -508,7 +511,8 @@
       "all": "All",
       "active24": "Active in 24 h",
       "active48": "Active in 48 h",
-      "today": "Registered today"
+      "today": "Registered today",
+      "phone": "With a phone number"
     },
     "totalFiltered_one": "{{count}} account matches the filter",
     "totalFiltered_other": "{{count}} accounts match the filter",

@@ -3,12 +3,16 @@
 //! Not here, on purpose, whatever the level: deleting accounts, bots or waiting messages, signing
 //! an account out, taking a username away from the people who have it, the badge of official
 //! accounts, and everything about this app itself (key, lock, server address, updates,
-//! notifications, this access and its log).
+//! notifications, this access and its log). Nor the phone numbers of accounts ([`ACCOUNTS`]).
 
 use serde_json::{json, Map, Value};
 
 use super::Level;
 use crate::AdminState;
+
+/// The accounts: their verified phone numbers are taken out of the answers and cannot be searched
+/// for. They are shown in the app's window only.
+const ACCOUNTS: &str = "/v1/admin/accounts";
 
 /// What a tool does with its arguments. Those named in the path (`{id}`) go there.
 enum Action {
@@ -152,7 +156,7 @@ fn build() -> Vec<Tool> {
     let account = || ("id", true, uuid("The account id."));
     const NOTE: &str = "At most 500 characters.";
     vec![
-        read("get_overview", "The state of the server now: accounts, devices, messages waiting, storage, processor, memory, disk, backup, version.", "/v1/admin/overview", vec![]),
+        read("get_overview", "The state of the server now: accounts (also how many have a verified phone number, and how many of those can be found by it), devices, messages waiting, storage, processor, memory, disk, backup, version.", "/v1/admin/overview", vec![]),
         read("get_stats", "Totals per day: registrations, active accounts, messages, calls and more.", "/v1/admin/stats", vec![days()]),
         read(
             "get_deletion_reasons",
@@ -208,7 +212,7 @@ fn build() -> Vec<Tool> {
         read("get_transfers", "Totals of the files sent directly between devices.", "/v1/admin/transfers", vec![days()]),
         read(
             "list_accounts",
-            "Accounts, newest first, or those that match a query.",
+            "Accounts, newest first, or those that match a query. Phone numbers are left out.",
             "/v1/admin/accounts",
             vec![
                 ("query", false, text(64, "An exact account number or username, or the start of an account id (4 or more characters).")),
@@ -218,7 +222,7 @@ fn build() -> Vec<Tool> {
                 offset(),
             ],
         ),
-        read("get_account", "One account: username, aliases, devices, ban, reports, official badge, whether it may post public stories.", "/v1/admin/accounts/{id}", vec![account()]),
+        read("get_account", "One account: username, aliases, devices, ban, reports, official badge, whether it may post public stories. Its phone number is left out.", "/v1/admin/accounts/{id}", vec![account()]),
         read(
             "list_reports",
             "Abuse reports, the latest first.",
@@ -422,6 +426,23 @@ fn with_query(path: String, query: &Map<String, Value>) -> String {
     format!("{path}?{}", q.finish().replace('+', "%20"))
 }
 
+/// The server takes a query with a "+" for a phone number; nothing else it looks for has one.
+fn names_a_phone(query: &Map<String, Value>) -> bool {
+    query.get("query").and_then(Value::as_str).is_some_and(|q| q.contains('+'))
+}
+
+/// Takes the phone numbers out of an answer about accounts, wherever they are in it.
+fn without_phones(v: &mut Value) {
+    match v {
+        Value::Object(o) => {
+            o.remove("phone");
+            o.values_mut().for_each(without_phones);
+        }
+        Value::Array(a) => a.iter_mut().for_each(without_phones),
+        _ => {}
+    }
+}
+
 // ------------------------------------------------------------------------------- calling
 
 /// Why a call failed: a short code, the words for the assistant, and whether the server may have
@@ -464,8 +485,16 @@ pub async fn settings(state: &AdminState) -> Result<Value, Failure> {
 pub async fn run(state: &AdminState, tool: &Tool, arguments: &Map<String, Value>) -> Result<Value, Failure> {
     match tool.action {
         Action::Read(path) => {
+            let accounts = path.starts_with(ACCOUNTS);
             let (path, query) = fill(path, arguments);
-            request(state, "GET", &with_query(path, &query), None).await
+            if accounts && names_a_phone(&query) {
+                return Err(Failure { code: "invalid_arguments".into(), message: "Accounts cannot be searched by phone number here, only in the admin app.".into(), maybe_done: false });
+            }
+            let mut answer = request(state, "GET", &with_query(path, &query), None).await?;
+            if accounts {
+                without_phones(&mut answer);
+            }
+            Ok(answer)
         }
         Action::Post(path) => {
             let (path, body) = fill(path, arguments);

@@ -92,6 +92,16 @@ export function fmtDuration(seconds: number | null | undefined): string {
   return `${m}m`;
 }
 
+/** Country calling codes of one or two digits; every other one has three. */
+const CALLING_CODE = /^\+(1|7|2[07]|3[0-469]|4[013-9]|5[1-8]|6[0-6]|8[1246]|9[0-58]|\d{3})(\d+)$/;
+
+/** An E.164 number with spaces: "+40 722 123 456". */
+export function fmtPhone(phone: string): string {
+  const m = CALLING_CODE.exec(phone);
+  // By threes; one digit is never left alone at the end.
+  return m ? `+${m[1]} ${m[2].replace(/(\d{3})(?=\d{2})/g, "$1 ")}` : phone;
+}
+
 export function shortId(id: string | null | undefined): string {
   if (!id) return DASH;
   return id.length > 10 ? `${id.slice(0, 8)}…` : id;

@@ -261,6 +261,8 @@
     "botPeak": "au plus {{n}} par jour",
     "aliases": "Alias",
     "aliasesHint": "sur {{n}} comptes",
+    "withPhone": "Téléphone confirmé",
+    "withPhoneHint": "{{n}} trouvables par numéro",
     "ret": {
       "title": "Rétention des nouveaux comptes",
       "note": "Calculé à partir de la date de création de chaque compte et de sa dernière connexion ; rien de nouveau n'est enregistré.",
@@ -427,6 +429,7 @@
     "none": "Aucun compte trouvé",
     "number": "Numéro",
     "username": "Nom d'utilisateur",
+    "phone": "Téléphone",
     "id": "ID",
     "created": "Créé",
     "devices": "Appareils",
@@ -475,7 +478,7 @@
     "nameRemoveBlock": "Bloquer aussi ce nom",
     "nameRemoveBlockHint": "Personne ne pourra le reprendre, avec ou sans numéro à la suite. Vous pouvez le débloquer dans Noms d'utilisateur.",
     "nameRemoved": "Nom d'utilisateur retiré",
-    "hint": "Saisissez au moins 4 caractères : numéro de compte, nom d'utilisateur ou début de l'identifiant.",
+    "hint": "Saisissez au moins 4 caractères : numéro de compte, nom d'utilisateur ou début de l'identifiant. Un numéro de téléphone se saisit en entier, avec le +.",
     "total": "{{count}} comptes au total",
     "badgeHas": "Compte officiel : « {{label}} »",
     "badgeGrant": "Marquer comme officiel",
@@ -508,7 +511,8 @@
       "all": "Tous",
       "active24": "Actifs en 24 h",
       "active48": "Actifs en 48 h",
-      "today": "Inscrits aujourd'hui"
+      "today": "Inscrits aujourd'hui",
+      "phone": "Avec un numéro de téléphone"
     },
     "totalFiltered_one": "{{count}} compte correspond au filtre",
     "totalFiltered_other": "{{count}} comptes correspondent au filtre",

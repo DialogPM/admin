@@ -105,8 +105,9 @@ export interface RawResponse {
 
 export interface Overview {
   server: { version: string | null; commit: string | null; started_at: string | null; uptime_s: N; name: string | null };
-  /** `aliases`: aliases that exist; `with_aliases`: accounts with at least one (absent on an older server). */
-  accounts: { total: N; new_24h: N; new_7d: N; banned: N; aliases?: N; with_aliases?: N };
+  /** `aliases`: aliases that exist; `with_aliases`: accounts with at least one (absent on an older server).
+   *  `with_phone`: accounts with a verified phone number; `with_phone_discoverable`: those of them that can be found by it (also absent on an older one). */
+  accounts: { total: N; new_24h: N; new_7d: N; banned: N; aliases?: N; with_aliases?: N; with_phone?: N; with_phone_discoverable?: N };
   devices: { total: N; active_1h?: N; active_24h: N; active_7d: N; online_now: N };
   messages: { queued_envelopes: N; queued_bytes: N; oldest_queued_at: string | null };
   storage: { attachments_count: N; attachments_bytes: N; vault_bytes: N };
@@ -239,6 +240,10 @@ export interface AccountSummary {
   platforms?: string[];
   /** How many aliases the account has (absent on an older server). */
   aliases?: N;
+  /** The verified phone number, E.164; null = none (absent on an older server). */
+  phone?: string | null;
+  /** Can be found by that number (absent on an older server). */
+  discoverable?: boolean;
   /** Most recent activity of any of its devices. */
   last_seen_at?: string | null;
 }
@@ -254,7 +259,8 @@ export interface AccountAlias {
 export interface AccountList {
   total?: number;
   items: AccountSummary[];
-  filter?: { active_hours: number | null; created_since: number | null };
+  /** `with_phone`: absent on a server that does not know that filter. */
+  filter?: { active_hours: number | null; created_since: number | null; with_phone?: boolean | null };
 }
 
 export interface Device {
@@ -276,6 +282,8 @@ export interface AccountDetail {
   login_approval: boolean | null;
   totp_enabled: boolean | null;
   discoverable: boolean | null;
+  /** The verified phone number, E.164; null = none (absent on an older server). */
+  phone?: string | null;
   /** Last time a device of the account connected (undefined from older servers). */
   last_active_at?: string | null;
   /** Days without a connection after which the account is deleted; 0 = never. */

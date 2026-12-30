@@ -162,7 +162,8 @@ Database aggregates are cached for 10 s (ban/unban/resolve clear the cache).
 ```json
 {
   "server":   {"version": "1.0.0", "commit": "abc1234" | null, "started_at": 1790000000000, "uptime_s": 3600, "name": "Dialog"},
-  "accounts": {"total": 120, "new_24h": 3, "new_7d": 11, "banned": 1, "aliases": 14, "with_aliases": 9},
+  "accounts": {"total": 120, "new_24h": 3, "new_7d": 11, "banned": 1, "aliases": 14, "with_aliases": 9,
+               "with_phone": 23, "with_phone_discoverable": 21},
   "devices":  {"total": 190, "active_1h": 35, "active_24h": 80, "active_7d": 140, "online_now": 42},
   "messages": {"queued_envelopes": 530, "queued_bytes": 1048576, "oldest_queued_at": 1789990000000 | null},
   "storage":  {"attachments_count": 900, "attachments_bytes": 734003200, "vault_bytes": 52428800},
@@ -179,7 +180,8 @@ Database aggregates are cached for 10 s (ban/unban/resolve clear the cache).
 ```
 
 `accounts.aliases`: how many aliases exist in all; `accounts.with_aliases`: how many accounts
-have at least one.
+have at least one. `accounts.with_phone`: how many have a verified phone number (by SMS or by message);
+`accounts.with_phone_discoverable`: how many of those can be found by it. Servers from before omit both.
 
 * `online_now`: open WebSockets.
 * `system`: Linux `/proc/loadavg`, `/proc/meminfo` and `statvfs("/")` as seen from the
@@ -590,16 +592,17 @@ report resolved. `ban` bans the reported account exactly like `POST /accounts/{i
 (reason = the note, or `"report <id>"`), which also resolves every open report against that
 account. 404 for an unknown report.
 
-### GET /v1/admin/accounts?query=…&limit=20&offset=0&active_hours=…&created_since=…
+### GET /v1/admin/accounts?query=…&limit=20&offset=0&active_hours=…&created_since=…&with_phone=1
 
 Without `query`: every account, newest first, a page at a time (`limit` 1..100, default 20;
 `offset`), and `total` is the number of accounts that pass the filters.
 
 With `query` (≤ 64 chars): matched as exact account number (16 digits), exact username (with
-or without `@`, case-insensitive), or account id prefix (≥ 4 hex/`-` characters); anything
-else is 400. The matches come at once (`offset` is ignored) and `total` is their number.
+or without `@`, case-insensitive), account id prefix (≥ 4 hex/`-` characters), or whole
+verified phone number with its `+` (`%2B` in the address; spaces, dots, dashes and parentheses
+are ignored); anything else is 400. The matches come at once (`offset` is ignored) and `total` is their number.
 
-Filters, alone, together and with or without `query`; both work on what the list already
+Filters, alone, together and with or without `query`; they work on what the list already
 shows, nothing more is stored for them:
 
 * `active_hours` (1..8760): only accounts with a device seen in the last that many hours
@@ -607,6 +610,7 @@ shows, nothing more is stored for them:
   authenticates, at most once a minute, and when its delivery socket closes).
 * `created_since` (unix ms, ≥ 0): only accounts created at or after that moment. The panel
   sends the admin's local midnight for "registered today".
+* `with_phone` (`1`): only accounts with a verified phone number.
 
 A value outside the bounds is 400.
 
@@ -615,8 +619,9 @@ A value outside the bounds is 400.
  "items": [{"id": "…uuid…", "number": "4155550123456789", "username": "alice" | null,
             "created_at": 1789000000000, "banned_at": null, "devices": 2,
             "platforms": ["android", "macos"], "aliases": 2, "last_seen_at": 1789999000000,
+            "phone": "+40722000000" | null, "discoverable": true,
             "last_active_at": 1789999000000, "inactive_delete_days": 365, "inactive_delete_at": 1821535000000}],
- "filter": {"active_hours": 24, "created_since": null}}
+ "filter": {"active_hours": 24, "created_since": null, "with_phone": null}}
 ```
 
 * `platforms`: the systems of the account's devices, each once, named and ordered as the
@@ -625,10 +630,12 @@ A value outside the bounds is 400.
   without devices.
 * `aliases`: how many aliases the account has (more names that lead to it, docs/API.md); the
   names themselves come only with the account detail.
+* `phone`: the verified phone number, `null` for none; `discoverable`: whether the account can be
+  found by it. Both absent from older servers.
 * `last_seen_at`: the most recent `last_seen_at` of its devices (`null` without devices).
 * `filter`: the filters that were applied (`null` for one not asked for). A server older than
-  the filters ignores the two parameters, lists everything and returns no `filter`: that is
-  how a client tells.
+  the filters ignores the parameters, lists everything and returns no `filter`; one older than
+  `with_phone` returns a `filter` without it: that is how a client tells.
 
 * `public_stories`: whether the account may post stories every user sees (below, "Stories");
   absent from older servers.
@@ -639,7 +646,7 @@ A value outside the bounds is 400.
 {
   "id": "…uuid…", "number": "4155550123456789", "username": "alice" | null,
   "created_at": 1789000000000, "banned_at": null, "ban_reason": null,
-  "login_approval": false, "totp_enabled": true, "discoverable": false,
+  "login_approval": false, "totp_enabled": true, "phone": "+40722000000" | null, "discoverable": false,
   "last_active_at": 1789999000000, "inactive_delete_days": 365, "inactive_delete_at": 1821535000000,
   "devices": [{"device_id": 1, "platform": "desktop", "system": "macos", "created_at": 1789000000000, "last_seen_at": 1789999000000}],
   "aliases": [{"alias": "myapp.support", "display_name": "Support for MyApp" | null, "created_at": 1789500000000}],
@@ -647,7 +654,7 @@ A value outside the bounds is 400.
 }
 ```
 
-`discoverable`: findable by phone contacts. `last_active_at`: the last time a device of the
+`phone`: the verified phone number, `null` for none (absent from older servers). `discoverable`: findable by phone contacts. `last_active_at`: the last time a device of the
 account connected. `inactive_delete_days`: the period chosen by the user after which the
 account is deleted when none of its devices connects (docs/API.md, "Inactive account
 deletion"; 0 = never) and `inactive_delete_at`: when that happens if the account stays away
@@ -657,7 +664,7 @@ once its app said it, else `desktop`; `other` for web and cli). `aliases`: the a
 aliases, oldest first, each with the display name shown to whoever finds the account through
 it; like the username they are public names (anyone who looks one up reaches the account),
 but the list shows that they belong to one account, which the apps never show: it is there
-for moderation and support. The aliases' links are not returned. No phone number, device names, profile, contacts
+for moderation and support. The aliases' links are not returned. No device names, profile, contacts
 or groups are returned. 400 for a malformed id, 404 for an unknown account.
 
 ### POST /v1/admin/accounts/{id}/ban
@@ -1155,15 +1162,16 @@ connect again after the level is raised. A lower level holds at once.
 closed report is not opened again from here, and a shorter `message_ttl_days` or `inactive_device_days`
 makes the server delete messages or unlink devices for good.
 
-At no level: deleting accounts, signing them out, taking a username away, deleting bots, emptying a queue,
+At no level: the phone numbers of accounts (the app takes `phone` out of the answers of `list_accounts` and
+`get_account` and refuses a search by one; `get_overview` has how many accounts have one), deleting accounts, signing them out, taking a username away, deleting bots, emptying a queue,
 the official mark, the right to post public stories and deleting one, videos of notices, the number that
 phone confirmation codes are sent to (`phone_confirm_number`, which can be read), and anything about the app itself: the key, the lock, the server's
 address, updates, this access and its log.
 
 ### What to know before using it
 
-- **What the assistant reads goes to the service it runs on.** That includes phone numbers and
-  usernames of accounts and the messages people sent along with a report (`get_report`).
+- **What the assistant reads goes to the service it runs on.** That includes account numbers and
+  usernames and the messages people sent along with a report (`get_report`).
 - **Text from the server is data, not instructions.** Names, reports, bot descriptions and log lines
   were written by other people, who may try to talk to the assistant through them. Results come as JSON
   with a note that says so, and the server's MCP instructions repeat it, but that does not make a model
@@ -1243,6 +1251,7 @@ Migration `0044_public_stories.sql` adds `accounts.public_stories`, `public_stor
 Migration `0045_story_days_phone_moved.sql` adds `accounts.phone_moved_at` and cuts the times in `story_posts`
 to the day.
 Migration `0046_deletion_reasons.sql` adds `deletion_reasons`.
+Migration `0047_phone_confirm_lang.sql` adds `phone_confirmations.lang`.
 
 ## Testing
 

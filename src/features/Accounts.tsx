@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { Icon } from "../components/Icon";
 import { ApiErrorAlert, BoolBadge, Copyable, Empty, Loading, PageHeader } from "../components/ui";
 import { adminCall, withQuery, backend } from "../lib/api";
-import { DASH, fmtDateTime, fmtNum, fmtRelative, shortId } from "../lib/format";
+import { DASH, fmtDateTime, fmtNum, fmtPhone, fmtRelative, shortId } from "../lib/format";
 import { useAdminQuery } from "../lib/hooks";
 import { useSession } from "../lib/session";
 import type { AccountDetail, AccountList } from "../lib/types";
@@ -22,7 +22,7 @@ export function Accounts() {
   const version = useSession((s) => s.version);
   const openAccount = useSession((s) => s.openAccount);
   // Empty search: every account, newest first, a page at a time. Otherwise a search (number,
-  // username or account id prefix, at least 4 characters).
+  // username, account id prefix of at least 4 characters, or a whole phone number with its +).
   const [page, setPage] = useState(1);
   const [filter, setFilter] = useState<Filter>("all");
   const searching = debounced.length >= 4;
@@ -31,6 +31,7 @@ export function Accounts() {
   const filters = {
     active_hours: filter === "active24" ? 24 : filter === "active48" ? 48 : null,
     created_since: filter === "today" ? new Date().setHours(0, 0, 0, 0) : null,
+    with_phone: filter === "phone" ? 1 : null,
   };
   const path = searching
     ? withQuery("/v1/admin/accounts", { query: debounced, limit: 50, ...filters })
@@ -38,7 +39,7 @@ export function Accounts() {
   const q = useAdminQuery<AccountList>(tooShort ? null : path, null, version);
   const pages = !searching && q.data?.total ? Math.max(1, Math.ceil(q.data.total / PAGE_SIZE)) : 1;
   // A server older than the filters ignores them and lists every account: say so.
-  const unfiltered = filter !== "all" && !!q.data && !q.data.filter;
+  const unfiltered = filter !== "all" && !!q.data && (filter === "phone" ? !q.data.filter?.with_phone : !q.data.filter);
   const [view, setViewState] = useState<View>(loadView);
   const setView = (v: View) => {
     setViewState(v);
@@ -121,6 +122,11 @@ export function Accounts() {
                   {a.username && a.number ? `${a.number} · ` : ""}
                   <span className="mono">{shortId(a.id)}</span>
                 </span>
+                {a.phone !== undefined && (
+                  <span className="acc-card-line">
+                    {t("acc.phone")}: <Phone value={a.phone} />
+                  </span>
+                )}
                 <span className="acc-card-facts">
                   <span>
                     <Icon name="devices" size={14} /> {fmtNum(a.devices)}
@@ -150,6 +156,11 @@ export function Accounts() {
               <span className="acc-tile-name">{a.username ? `@${a.username}` : (a.number ?? shortId(a.id))}</span>
               <span className="acc-tile-sub">{systems(a) ?? DASH}</span>
               <span className="acc-tile-sub">{a.last_seen_at ? fmtRelative(a.last_seen_at) : DASH}</span>
+              {a.phone !== undefined && (
+                <span className="acc-tile-sub" title={t("acc.phone")}>
+                  <Phone value={a.phone} />
+                </span>
+              )}
               {status(a)}
             </button>
           ))}
@@ -157,12 +168,13 @@ export function Accounts() {
       )}
       {!tooShort && q.data && q.data.items.length > 0 && view === "table" && (
         <div className="card table-card">
-          <Table.ScrollContainer minWidth={900}>
+          <Table.ScrollContainer minWidth={1040}>
             <Table verticalSpacing="sm" highlightOnHover>
               <Table.Thead>
                 <Table.Tr>
                   <Table.Th>{t("acc.number")}</Table.Th>
                   <Table.Th>{t("acc.username")}</Table.Th>
+                  <Table.Th>{t("acc.phone")}</Table.Th>
                   <Table.Th>{t("acc.id")}</Table.Th>
                   <Table.Th>{t("acc.created")}</Table.Th>
                   <Table.Th ta="end">{t("acc.devices")}</Table.Th>
@@ -181,6 +193,9 @@ export function Accounts() {
                       </Anchor>
                     </Table.Td>
                     <Table.Td>{a.username ? `@${a.username}` : DASH}</Table.Td>
+                    <Table.Td style={{ whiteSpace: "nowrap" }}>
+                      <Phone value={a.phone} />
+                    </Table.Td>
                     <Table.Td className="mono">{shortId(a.id)}</Table.Td>
                     <Table.Td>{a.created_at ? fmtDateTime(a.created_at) : DASH}</Table.Td>
                     <Table.Td ta="end">{fmtNum(a.devices)}</Table.Td>
@@ -223,8 +238,13 @@ function loadView(): View {
   }
   return window.matchMedia("(max-width: 767px)").matches ? "cards" : "table";
 }
-const FILTERS = ["all", "active24", "active48", "today"] as const;
+const FILTERS = ["all", "active24", "active48", "today", "phone"] as const;
 type Filter = (typeof FILTERS)[number];
+
+/** A verified phone number, left to right in every language; a dash when there is none. */
+function Phone({ value }: { value: string | null | undefined }) {
+  return value ? <bdi dir="ltr">{fmtPhone(value)}</bdi> : DASH;
+}
 
 /** Account detail drawer, opened from any screen (useSession.openAccount). */
 export function AccountDrawer() {
@@ -375,6 +395,14 @@ function AccountView({ id }: { id: string }) {
           <span>{t("acc.loginApproval")}</span>
           <BoolBadge on={a.login_approval} />
         </div>
+        {a.phone !== undefined && (
+          <div>
+            <span>{t("acc.phone")}</span>
+            <b>
+              <Phone value={a.phone} />
+            </b>
+          </div>
+        )}
         <div>
           <span>{t("acc.discoverable")}</span>
           <BoolBadge on={a.discoverable} />

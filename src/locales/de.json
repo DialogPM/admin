@@ -261,6 +261,8 @@
     "botPeak": "höchstens {{n}} pro Tag",
     "aliases": "Aliasse",
     "aliasesHint": "bei {{n}} Konten",
+    "withPhone": "Mit bestätigter Telefonnummer",
+    "withPhoneHint": "{{n}} über Nummer auffindbar",
     "ret": {
       "title": "Bindung neuer Konten",
       "note": "Berechnet aus dem Erstellungszeitpunkt jedes Kontos und seiner letzten Verbindung; es wird nichts Neues erfasst.",
@@ -427,6 +429,7 @@
     "none": "Keine Konten gefunden",
     "number": "Nummer",
     "username": "Benutzername",
+    "phone": "Telefon",
     "id": "ID",
     "created": "Erstellt",
     "devices": "Geräte",
@@ -475,7 +478,7 @@
     "nameRemoveBlock": "Diesen Namen auch sperren",
     "nameRemoveBlockHint": "Niemand kann ihn wieder belegen, weder mit noch ohne Nummer dahinter. Sie können ihn unter Benutzernamen entsperren.",
     "nameRemoved": "Benutzername entfernt",
-    "hint": "Geben Sie mindestens 4 Zeichen ein: Kontonummer, Benutzername oder Anfang der ID.",
+    "hint": "Geben Sie mindestens 4 Zeichen ein: Kontonummer, Benutzername oder Anfang der ID. Eine Telefonnummer vollständig und mit + eingeben.",
     "total": "{{count}} Konten insgesamt",
     "badgeHas": "Offizielles Konto: „{{label}}“",
     "badgeGrant": "Als offiziell markieren",
@@ -508,7 +511,8 @@
       "all": "Alle",
       "active24": "Aktiv in 24 h",
       "active48": "Aktiv in 48 h",
-      "today": "Heute registriert"
+      "today": "Heute registriert",
+      "phone": "Mit Telefonnummer"
     },
     "totalFiltered_one": "{{count}} Konto entspricht dem Filter",
     "totalFiltered_other": "{{count}} Konten entsprechen dem Filter",

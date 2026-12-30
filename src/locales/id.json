@@ -261,6 +261,8 @@
     "botPeak": "paling banyak {{n}} sehari",
     "aliases": "Alias",
     "aliasesHint": "di {{n}} akun",
+    "withPhone": "Nomor telepon terkonfirmasi",
+    "withPhoneHint": "{{n}} dapat ditemukan lewat nomor",
     "ret": {
       "title": "Retensi akun baru",
       "note": "Dihitung dari kapan setiap akun dibuat dan kapan terakhir terhubung; tidak ada data baru yang dicatat.",
@@ -425,6 +427,7 @@
     "none": "Tidak ada akun ditemukan",
     "number": "Nomor",
     "username": "Nama pengguna",
+    "phone": "Telepon",
     "id": "ID",
     "created": "Dibuat",
     "devices": "Perangkat",
@@ -473,7 +476,7 @@
     "nameRemoveBlock": "Blokir juga nama ini",
     "nameRemoveBlockHint": "Tidak ada yang bisa mengambilnya lagi, dengan atau tanpa angka di belakangnya. Anda dapat membuka blokirnya di Nama pengguna.",
     "nameRemoved": "Nama pengguna dihapus",
-    "hint": "Ketik minimal 4 karakter: nomor akun, nama pengguna, atau awal ID.",
+    "hint": "Ketik minimal 4 karakter: nomor akun, nama pengguna, atau awal ID. Untuk nomor telepon, ketik lengkap dengan +.",
     "total": "{{count}} akun total",
     "badgeHas": "Akun resmi: “{{label}}”",
     "badgeGrant": "Tandai sebagai resmi",
@@ -505,7 +508,8 @@
       "all": "Semua",
       "active24": "Aktif dalam 24 j",
       "active48": "Aktif dalam 48 j",
-      "today": "Mendaftar hari ini"
+      "today": "Mendaftar hari ini",
+      "phone": "Dengan nomor telepon"
     },
     "totalFiltered_other": "{{count}} akun cocok dengan filter",
     "filterUnsupported": "Server belum mengenali filter ini (versi lama): daftar di bawah tidak difilter.",

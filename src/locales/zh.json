@@ -261,6 +261,8 @@
     "botPeak": "每天最多 {{n}}",
     "aliases": "别名",
     "aliasesHint": "分布在 {{n}} 个账户",
+    "withPhone": "手机号码已确认",
+    "withPhoneHint": "{{n}} 个可通过号码找到",
     "ret": {
       "title": "新账户留存",
       "note": "根据每个账户的创建时间和最后一次连接时间计算；不记录任何新数据。",
@@ -425,6 +427,7 @@
     "none": "未找到账户",
     "number": "号码",
     "username": "用户名",
+    "phone": "手机号码",
     "id": "ID",
     "created": "创建时间",
     "devices": "设备",
@@ -473,7 +476,7 @@
     "nameRemoveBlock": "同时屏蔽此名称",
     "nameRemoveBlockHint": "任何人都不能再使用它，无论后面是否带编号。可在“用户名”中取消屏蔽。",
     "nameRemoved": "用户名已移除",
-    "hint": "至少输入 4 个字符：账号、用户名或 ID 开头。",
+    "hint": "至少输入 4 个字符：账号、用户名或 ID 开头。手机号码需完整输入，并带上 +。",
     "total": "共 {{count}} 个账户",
     "badgeHas": "官方账户：“{{label}}”",
     "badgeGrant": "标记为官方",
@@ -505,7 +508,8 @@
       "all": "全部",
       "active24": "24 小时内活跃",
       "active48": "48 小时内活跃",
-      "today": "今日注册"
+      "today": "今日注册",
+      "phone": "有手机号码"
     },
     "totalFiltered_other": "{{count}} 个账户符合筛选条件",
     "filterUnsupported": "服务器尚不支持这些筛选条件（旧版本）：下方列表未经筛选。",

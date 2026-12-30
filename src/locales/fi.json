@@ -261,6 +261,8 @@
     "botPeak": "enintään {{n}} päivässä",
     "aliases": "Aliakset",
     "aliasesHint": "{{n}} tilillä",
+    "withPhone": "Vahvistettu puhelinnumero",
+    "withPhoneHint": "{{n}} löydettävissä numerolla",
     "ret": {
       "title": "Uusien tilien pysyvyys",
       "note": "Laskettu kunkin tilin luontiajasta ja viimeisestä yhteydestä; mitään uutta ei tallenneta.",
@@ -427,6 +429,7 @@
     "none": "Tilejä ei löytynyt",
     "number": "Numero",
     "username": "Käyttäjänimi",
+    "phone": "Puhelin",
     "id": "Tunnus",
     "created": "Luotu",
     "devices": "Laitteet",
@@ -475,7 +478,7 @@
     "nameRemoveBlock": "Estä myös tämä nimi",
     "nameRemoveBlockHint": "Kukaan ei voi ottaa sitä uudelleen, numerolla tai ilman. Voit poistaa eston kohdassa Käyttäjänimet.",
     "nameRemoved": "Käyttäjänimi poistettu",
-    "hint": "Kirjoita vähintään 4 merkkiä: tilinumero, käyttäjänimi tai tunnuksen alku.",
+    "hint": "Kirjoita vähintään 4 merkkiä: tilinumero, käyttäjänimi tai tunnuksen alku. Kirjoita puhelinnumero kokonaan, +-merkin kanssa.",
     "total": "{{count}} tiliä yhteensä",
     "badgeHas": "Virallinen tili: ”{{label}}”",
     "badgeGrant": "Merkitse viralliseksi",
@@ -508,7 +511,8 @@
       "all": "Kaikki",
       "active24": "Aktiivinen 24 h",
       "active48": "Aktiivinen 48 h",
-      "today": "Rekisteröitynyt tänään"
+      "today": "Rekisteröitynyt tänään",
+      "phone": "Puhelinnumero lisätty"
     },
     "totalFiltered_one": "{{count}} tili vastaa suodatinta",
     "totalFiltered_other": "{{count}} tiliä vastaa suodatinta",

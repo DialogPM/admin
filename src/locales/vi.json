@@ -261,6 +261,8 @@
     "botPeak": "tối đa {{n}} mỗi ngày",
     "aliases": "Bí danh",
     "aliasesHint": "trên {{n}} tài khoản",
+    "withPhone": "Đã xác nhận số điện thoại",
+    "withPhoneHint": "{{n}} có thể tìm qua số",
     "ret": {
       "title": "Tỷ lệ giữ chân tài khoản mới",
       "note": "Tính từ thời điểm mỗi tài khoản được tạo và lần kết nối cuối cùng; không ghi thêm dữ liệu mới nào.",
@@ -425,6 +427,7 @@
     "none": "Không tìm thấy tài khoản",
     "number": "Số",
     "username": "Tên người dùng",
+    "phone": "Điện thoại",
     "id": "ID",
     "created": "Ngày tạo",
     "devices": "Thiết bị",
@@ -473,7 +476,7 @@
     "nameRemoveBlock": "Đồng thời chặn tên này",
     "nameRemoveBlockHint": "Không ai có thể lấy lại tên này, dù có hay không có số phía sau. Bạn có thể bỏ chặn trong mục Tên người dùng.",
     "nameRemoved": "Đã gỡ tên người dùng",
-    "hint": "Nhập ít nhất 4 ký tự: số tài khoản, tên người dùng hoặc phần đầu của ID.",
+    "hint": "Nhập ít nhất 4 ký tự: số tài khoản, tên người dùng hoặc phần đầu của ID. Với số điện thoại, nhập đầy đủ kèm dấu +.",
     "total": "Tổng cộng {{count}} tài khoản",
     "badgeHas": "Tài khoản chính thức: “{{label}}”",
     "badgeGrant": "Đánh dấu là chính thức",
@@ -505,7 +508,8 @@
       "all": "Tất cả",
       "active24": "Hoạt động trong 24 giờ",
       "active48": "Hoạt động trong 48 giờ",
-      "today": "Đăng ký hôm nay"
+      "today": "Đăng ký hôm nay",
+      "phone": "Có số điện thoại"
     },
     "totalFiltered_other": "{{count}} tài khoản khớp bộ lọc",
     "filterUnsupported": "Máy chủ chưa hỗ trợ các bộ lọc này (phiên bản cũ hơn): danh sách bên dưới không được lọc.",

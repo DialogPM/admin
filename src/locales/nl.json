@@ -261,6 +261,8 @@
     "botPeak": "hoogstens {{n}} per dag",
     "aliases": "Aliassen",
     "aliasesHint": "op {{n}} accounts",
+    "withPhone": "Telefoonnummer bevestigd",
+    "withPhoneHint": "{{n}} vindbaar via nummer",
     "ret": {
       "title": "Behoud van nieuwe accounts",
       "note": "Berekend uit wanneer elk account is aangemaakt en wanneer het voor het laatst verbond; er wordt niets nieuws vastgelegd.",
@@ -427,6 +429,7 @@
     "none": "Geen accounts gevonden",
     "number": "Nummer",
     "username": "Gebruikersnaam",
+    "phone": "Telefoon",
     "id": "ID",
     "created": "Aangemaakt",
     "devices": "Apparaten",
@@ -475,7 +478,7 @@
     "nameRemoveBlock": "Deze naam ook blokkeren",
     "nameRemoveBlockHint": "Niemand kan hem weer nemen, met of zonder nummer erachter. Je kunt hem deblokkeren onder Gebruikersnamen.",
     "nameRemoved": "Gebruikersnaam verwijderd",
-    "hint": "Typ minstens 4 tekens: accountnummer, gebruikersnaam of het begin van de ID.",
+    "hint": "Typ minstens 4 tekens: accountnummer, gebruikersnaam of het begin van de ID. Typ een telefoonnummer volledig, met de +.",
     "total": "{{count}} accounts in totaal",
     "badgeHas": "Officieel account: “{{label}}”",
     "badgeGrant": "Als officieel markeren",
@@ -508,7 +511,8 @@
       "all": "Alle",
       "active24": "Actief in 24 u",
       "active48": "Actief in 48 u",
-      "today": "Vandaag geregistreerd"
+      "today": "Vandaag geregistreerd",
+      "phone": "Met telefoonnummer"
     },
     "totalFiltered_one": "{{count}} account voldoet aan het filter",
     "totalFiltered_other": "{{count}} accounts voldoen aan het filter",

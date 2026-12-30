@@ -6,6 +6,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
 const ID: &str = "0b6c8a52-3c1e-4f0e-9a43-2d4f7d1e8b11";
+const PHONE: &str = "+40722123456";
 
 #[derive(Clone)]
 struct TestApp(Arc<(AdminState, AtomicUsize)>);
@@ -59,6 +60,8 @@ fn dialog_server() -> (String, Seen) {
                 ("GET", "/v1/info") => (200, json!({})),
                 _ if !signed => (401, json!({ "error": "unauthorized" })),
                 ("GET", "/v1/admin/overview") => (200, json!({ "accounts": { "total": 91 } })),
+                ("GET", "/v1/admin/accounts?limit=5") => (200, json!({ "total": 1, "items": [{ "id": ID, "username": "ana", "phone": PHONE, "discoverable": true }] })),
+                ("GET", p) if p == format!("/v1/admin/accounts/{ID}") => (200, json!({ "id": ID, "username": "ana", "phone": PHONE, "discoverable": true })),
                 ("GET", "/v1/admin/settings") => (200, settings.clone()),
                 ("PUT", "/v1/admin/settings") if body["max_devices"] == 13 => (500, json!({ "error": "internal", "message": "no" })),
                 ("PUT", "/v1/admin/settings") => {
@@ -358,6 +361,23 @@ fn reading_only_and_reading_and_changing() {
         assert!(f.asked().is_empty());
         let (failed, r) = f.tool("get_group", json!({ "id": ID })).await;
         assert!(failed && r["error"] == "http_404");
+    });
+}
+
+#[test]
+fn phone_numbers_stay_in_the_app() {
+    run(async {
+        let f = fixture("phones", Level::Change).await;
+        let (failed, list) = f.tool("list_accounts", json!({ "limit": 5 })).await;
+        assert!(!failed && list["data"]["items"][0] == json!({ "id": ID, "username": "ana", "discoverable": true }), "{list}");
+        let (failed, one) = f.tool("get_account", json!({ "id": ID })).await;
+        assert!(!failed && one["data"] == json!({ "id": ID, "username": "ana", "discoverable": true }), "{one}");
+        f.asked();
+        for query in [PHONE, " +40 722 123 456", "(+40)722123456"] {
+            let (failed, r) = f.tool("list_accounts", json!({ "query": query })).await;
+            assert!(failed && r["error"] == "invalid_arguments", "{r}");
+        }
+        assert!(f.asked().is_empty(), "the server was not asked");
     });
 }
 

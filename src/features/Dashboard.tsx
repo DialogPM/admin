@@ -519,6 +519,9 @@ function OverviewView({ o, onReports, onPurged }: { o: Overview; onReports: () =
         {o.accounts.aliases != null && (
           <Kpi icon="user" label={t("dash.aliases")} value={fmtNum(o.accounts.aliases)} hint={t("dash.aliasesHint", { n: fmtNum(o.accounts.with_aliases) })} />
         )}
+        {o.accounts.with_phone != null && (
+          <Kpi icon="phone" label={t("dash.withPhone")} value={fmtNum(o.accounts.with_phone)} hint={t("dash.withPhoneHint", { n: fmtNum(o.accounts.with_phone_discoverable) })} />
+        )}
         <Kpi icon="ban" label={t("dash.banned")} value={fmtNum(o.accounts.banned ?? o.moderation.banned_accounts)} />
         <Kpi icon="devices" label={t("dash.devicesActive")} value={fmtNum(o.devices.active_24h)} hint={t("dash.devicesHint", { w: fmtNum(o.devices.active_7d), total: fmtNum(o.devices.total) })} />
         {/* Absent on a server that does not count it yet. */}

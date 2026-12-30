@@ -261,6 +261,8 @@
     "botPeak": "günde en fazla {{n}}",
     "aliases": "Takma adlar",
     "aliasesHint": "{{n}} hesapta",
+    "withPhone": "Telefon numarası doğrulanmış",
+    "withPhoneHint": "{{n}} hesap numarayla bulunabilir",
     "ret": {
       "title": "Yeni hesapları elde tutma",
       "note": "Her hesabın oluşturulduğu ve en son bağlandığı zamandan hesaplanır; yeni hiçbir şey kaydedilmez.",
@@ -427,6 +429,7 @@
     "none": "Hesap bulunamadı",
     "number": "Numara",
     "username": "Kullanıcı adı",
+    "phone": "Telefon",
     "id": "Kimlik",
     "created": "Oluşturulma",
     "devices": "Cihazlar",
@@ -475,7 +478,7 @@
     "nameRemoveBlock": "Bu adı ayrıca engelle",
     "nameRemoveBlockHint": "Ardından numara gelse de gelmese de kimse onu yeniden alamaz. Engeli Kullanıcı adları bölümünden kaldırabilirsiniz.",
     "nameRemoved": "Kullanıcı adı kaldırıldı",
-    "hint": "En az 4 karakter yazın: hesap numarası, kullanıcı adı veya kimliğin başı.",
+    "hint": "En az 4 karakter yazın: hesap numarası, kullanıcı adı veya kimliğin başı. Telefon numarasını + ile birlikte eksiksiz yazın.",
     "total": "Toplam {{count}} hesap",
     "badgeHas": "Resmî hesap: “{{label}}”",
     "badgeGrant": "Resmî olarak işaretle",
@@ -508,7 +511,8 @@
       "all": "Tümü",
       "active24": "24 sa içinde etkin",
       "active48": "48 sa içinde etkin",
-      "today": "Bugün kaydolan"
+      "today": "Bugün kaydolan",
+      "phone": "Telefon numarası olan"
     },
     "totalFiltered_one": "Filtreyle {{count}} hesap eşleşiyor",
     "totalFiltered_other": "Filtreyle {{count}} hesap eşleşiyor",

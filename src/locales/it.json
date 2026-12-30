@@ -261,6 +261,8 @@
     "botPeak": "al massimo {{n}} al giorno",
     "aliases": "Alias",
     "aliasesHint": "su {{n}} account",
+    "withPhone": "Telefono confermato",
+    "withPhoneHint": "{{n}} trovabili tramite numero",
     "ret": {
       "title": "Fidelizzazione dei nuovi account",
       "note": "Calcolata da quando è stato creato ogni account e da quando si è collegato l'ultima volta; non viene registrato nulla di nuovo.",
@@ -427,6 +429,7 @@
     "none": "Nessun account trovato",
     "number": "Numero",
     "username": "Nome utente",
+    "phone": "Telefono",
     "id": "ID",
     "created": "Creato",
     "devices": "Dispositivi",
@@ -475,7 +478,7 @@
     "nameRemoveBlock": "Blocca anche questo nome",
     "nameRemoveBlockHint": "Nessuno potrà riprenderlo, con o senza un numero dopo. Puoi sbloccarlo in Nomi utente.",
     "nameRemoved": "Nome utente rimosso",
-    "hint": "Digita almeno 4 caratteri: numero di account, nome utente o inizio dell'ID.",
+    "hint": "Digita almeno 4 caratteri: numero di account, nome utente o inizio dell'ID. Un numero di telefono va scritto per intero, con il +.",
     "total": "{{count}} account in totale",
     "badgeHas": "Account ufficiale: «{{label}}»",
     "badgeGrant": "Contrassegna come ufficiale",
@@ -508,7 +511,8 @@
       "all": "Tutti",
       "active24": "Attivi nelle 24 h",
       "active48": "Attivi nelle 48 h",
-      "today": "Registrati oggi"
+      "today": "Registrati oggi",
+      "phone": "Con numero di telefono"
     },
     "totalFiltered_one": "{{count}} account corrisponde al filtro",
     "totalFiltered_other": "{{count}} account corrispondono al filtro",
