@@ -557,7 +557,13 @@
       "default_call_system_history": "Calls in the phone's call history",
       "stories_enabled": "Stories",
       "phone_confirm_enabled": "Confirm numbers by message",
-      "phone_confirm_number": "Messaging number"
+      "phone_confirm_number": "Messaging number",
+      "calls_prepare_ringing": "Prepare the connection while it rings",
+      "calls_early_candidates": "Send the caller's addresses while it rings",
+      "calls_no_capture": "Calls without captures",
+      "calls_consent_seconds": "Time to agree to a recording",
+      "calls_video_models": "Video by phone model",
+      "calls_echo_models": "Software echo cancellation by phone model"
     },
     "h": {
       "registration_enabled": "When off, nobody can create a new account.",
@@ -580,7 +586,13 @@
       "default_call_system_history": "Calls appear in the phone's own call history, from where they can be called back.",
       "stories_enabled": "People share photo, text and link posts with their contacts for 24 hours. When off, the tab is hidden in the apps.",
       "phone_confirm_enabled": "Users can confirm their phone number by sending a code from it.",
-      "phone_confirm_number": "The number the codes are sent to, in international format. Empty: the value from the server's environment."
+      "phone_confirm_number": "The number the codes are sent to, in international format. Empty: the value from the server's environment.",
+      "calls_prepare_ringing": "The device that is called opens its connection before the answer, so the voice starts sooner.",
+      "calls_early_candidates": "The caller's connection addresses go out before the answer, only to people whose chat is accepted.",
+      "calls_no_capture": "The button in calls and the setting in the apps.",
+      "calls_consent_seconds": "10–120 seconds. Whoever has not agreed by then leaves the conference.",
+      "calls_video_models": "These phones send simpler video. A model, or its beginning and *: SM-A12*, iPhone12,1.",
+      "calls_echo_models": "These Android phones remove the echo in the app, from its next start. One model per line."
     },
     "relayPolicy": {
       "user": "User's choice",
@@ -626,7 +638,20 @@
     "phoneConfirmReady": "Ready",
     "phoneConfirmNoSecrets": "The provider's secrets are not set on the server: {{names}}",
     "phoneConfirmNoNumber": "No number",
-    "phoneFormat": "Use the international format, like +15550000000"
+    "phoneFormat": "Use the international format, like +15550000000",
+    "callsTitle": "Calls",
+    "callsHint": "The apps take a change the next time they connect, or within 15 minutes while connected.",
+    "secondsSuffix": "s",
+    "model": "Model",
+    "videoAuto": "Automatic",
+    "videoUpTo": "Up to {{p}}",
+    "noVp9": "No VP9",
+    "addModel": "Add a model",
+    "removeModel": "Remove",
+    "modelFormat": "Letters, digits, spaces and -_.,()+/&' only, with * at the end",
+    "modelTwice": "Listed twice",
+    "modelsTooMany": "At most 50 models",
+    "modelsNone": "none"
   },
   "sec": {
     "subtitle": "Counters since the server started.",
@@ -742,7 +767,19 @@
         "video_down": "Video stepped down",
         "step": "lowest step {{n}}",
         "video_reduced_s": "Time with reduced video",
-        "samples": "Readings"
+        "samples": "Readings",
+        "ice_fetch_ms": "Waiting for the list of servers",
+        "media_ms": "Opening the microphone and camera",
+        "first_cand_ms": "Start to first local candidate",
+        "answer_ms": "Start to answer",
+        "ice_up_ms": "Start to network path",
+        "limited": "Video held back (processor / bandwidth)",
+        "encoder": "Video encoder",
+        "decoder": "Video decoder",
+        "sent": "Video sent at the end",
+        "recv": "Video received at the end",
+        "concealed": "Sound made up to fill gaps",
+        "loss_out": "Packet loss, sent"
       },
       "val": {
         "path": {

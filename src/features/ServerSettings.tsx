@@ -1,4 +1,4 @@
-import { Alert, Button, Group, NumberInput, SegmentedControl, Switch, Text, TextInput } from "@mantine/core";
+import { Alert, Button, Group, NumberInput, SegmentedControl, Switch, Text, Textarea, TextInput } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { Fragment, useState, type ReactNode } from "react";
@@ -6,10 +6,12 @@ import { useTranslation } from "react-i18next";
 import { Icon } from "../components/Icon";
 import { ApiErrorAlert, Card, Copyable, Loading, PageHeader } from "../components/ui";
 import { adminCall } from "../lib/api";
+import { cleanVideoModels, echoModels, modelsError } from "../lib/callModels";
 import { useAdminQuery } from "../lib/hooks";
 import { useSession } from "../lib/session";
-import { RELAY_POLICIES, type RelayPolicy, type ServerSettings as Settings, type SettingsPatch } from "../lib/types";
+import { RELAY_POLICIES, type RelayPolicy, type ServerSettings as Settings, type SettingsPatch, type VideoModel } from "../lib/types";
 import { notifyError } from "../lib/errors";
+import { VideoModels } from "./VideoModels";
 
 const MB = 1024 * 1024;
 
@@ -33,6 +35,13 @@ interface Form {
   calls_relay_strangers: boolean;
   calls_relay_policy: RelayPolicy;
   calls_large_enabled: boolean;
+  calls_prepare_ringing: boolean;
+  calls_early_candidates: boolean;
+  calls_no_capture: boolean;
+  calls_consent_seconds: number | string;
+  calls_video_models: VideoModel[];
+  /** One model per line. */
+  calls_echo_models: string;
   default_call_show_caller: boolean;
   default_call_system_history: boolean;
   stories_enabled: boolean;
@@ -54,6 +63,9 @@ const PHONE_SECRETS = [
 
 /** Defaults of per-device settings of the apps (`defaults` of /v1/info). */
 const DEFAULT_KEYS = ["default_call_show_caller", "default_call_system_history"] as const;
+
+/** How the apps behave in calls (`call_rules` of /v1/info): the ones that are on or off. */
+const CALL_SWITCHES = ["calls_prepare_ringing", "calls_early_candidates", "calls_no_capture"] as const;
 
 /** App versions announced to the apps (`client_versions` of /v1/info): "" = not announced. */
 const VERSION_KEYS = [
@@ -95,6 +107,7 @@ const RANGES = {
   message_ttl_days: [1, 365],
   pow_adaptive_threshold: [10, 100000],
   pow_adaptive_max_bits: [0, 28],
+  calls_consent_seconds: [10, 120],
 } as const;
 
 type NumKey = keyof typeof RANGES;
@@ -123,6 +136,12 @@ function fromSettings(s: Settings): Form {
     calls_relay_strangers: s.calls_relay_strangers?.value ?? false,
     calls_relay_policy: s.calls_relay_policy?.value ?? "user",
     calls_large_enabled: s.calls_large_enabled?.value ?? false,
+    calls_prepare_ringing: s.calls_prepare_ringing?.value ?? true,
+    calls_early_candidates: s.calls_early_candidates?.value ?? true,
+    calls_no_capture: s.calls_no_capture?.value ?? true,
+    calls_consent_seconds: s.calls_consent_seconds?.value ?? 30,
+    calls_video_models: s.calls_video_models?.value ?? [],
+    calls_echo_models: (s.calls_echo_models?.value ?? []).join("\n"),
     // On unless the operator turns them off.
     default_call_show_caller: s.default_call_show_caller?.value ?? true,
     default_call_system_history: s.default_call_system_history?.value ?? true,
@@ -178,6 +197,16 @@ function SettingsForm({ settings }: { settings: Settings }) {
   if (form.calls_relay_strangers !== initial.calls_relay_strangers) patch.calls_relay_strangers = form.calls_relay_strangers;
   if (form.calls_relay_policy !== initial.calls_relay_policy) patch.calls_relay_policy = form.calls_relay_policy;
   if (form.calls_large_enabled !== initial.calls_large_enabled) patch.calls_large_enabled = form.calls_large_enabled;
+  for (const k of CALL_SWITCHES) {
+    if (form[k] !== initial[k]) patch[k] = form[k];
+  }
+  if (form.calls_consent_seconds !== initial.calls_consent_seconds) patch.calls_consent_seconds = Number(form.calls_consent_seconds);
+  const videoModels = cleanVideoModels(form.calls_video_models);
+  if (JSON.stringify(videoModels) !== JSON.stringify(cleanVideoModels(initial.calls_video_models))) patch.calls_video_models = videoModels;
+  const echo = echoModels(form.calls_echo_models);
+  if (echo.join("\n") !== initial.calls_echo_models) patch.calls_echo_models = echo;
+  const videoError = modelsError(videoModels.map((m) => m.model));
+  const echoError = modelsError(echo);
   for (const k of DEFAULT_KEYS) {
     if (form[k] !== initial[k]) patch[k] = form[k];
   }
@@ -187,13 +216,14 @@ function SettingsForm({ settings }: { settings: Settings }) {
   if (phone !== initial.phone_confirm_number) patch.phone_confirm_number = phone;
   const phoneError = phone !== "" && !PHONE_RE.test(phone);
   const changed = Object.keys(patch);
-  const hasErrors = (Object.keys(RANGES) as NumKey[]).some((k) => invalid(form, k)) || VERSION_KEYS.some((k) => versionError(form, k) !== null) || phoneError;
+  const hasErrors = (Object.keys(RANGES) as NumKey[]).some((k) => invalid(form, k)) || VERSION_KEYS.some((k) => versionError(form, k) !== null) || phoneError || videoError !== null || echoError !== null;
   const versionsSupported = settings.client_latest_desktop !== undefined;
   // A server that does not know the setting would refuse the whole change: not shown there.
   const loginReplacesSupported = settings.login_replaces_idle_device_hours !== undefined;
   const relayStrangersSupported = settings.calls_relay_strangers !== undefined;
   const relayPolicySupported = settings.calls_relay_policy !== undefined;
   const largeCallsSupported = settings.calls_large_enabled !== undefined;
+  const callRulesSupported = settings.calls_prepare_ringing !== undefined;
   const appDefaultsSupported = settings.default_call_show_caller !== undefined;
   const storiesSupported = settings.stories_enabled !== undefined;
   const phoneConfirmSupported = settings.phone_confirm_app_secret_configured !== undefined;
@@ -206,6 +236,8 @@ function SettingsForm({ settings }: { settings: Settings }) {
   const shown = (k: string): string => {
     if (k === "attachment_max_bytes") return `${form.attachment_max_mb} MB`;
     if (k === "calls_relay_policy") return t(`srv.relayPolicy.${form.calls_relay_policy}`);
+    if (k === "calls_video_models") return videoModels.map((m) => [m.model, m.start && t("srv.videoUpTo", { p: `${m.start}p` }), m.no_vp9 && t("srv.noVp9")].filter(Boolean).join(" · ")).join("; ") || t("srv.modelsNone");
+    if (k === "calls_echo_models") return echo.join("; ") || t("srv.modelsNone");
     return String(patch[k as keyof SettingsPatch]) || t(k === "phone_confirm_number" ? "srv.sourceHint.env" : "srv.versionNone");
   };
 
@@ -242,6 +274,18 @@ function SettingsForm({ settings }: { settings: Settings }) {
       labels: { confirm: t("common.save"), cancel: t("common.cancel") },
       onConfirm: () => void save(),
     });
+
+  const modelsHint = (k: "calls_video_models" | "calls_echo_models", error: { key: string; model: string } | null) => (
+    <>
+      {t(`srv.h.${k}`)}
+      {error && (
+        <Text size="xs" c="red">
+          {error.model && <bdi>{error.model}: </bdi>}
+          {t(error.key)}
+        </Text>
+      )}
+    </>
+  );
 
   const num = (k: NumKey, field: Exclude<keyof Settings, "sfu_configured" | (typeof PHONE_SECRETS)[number][0]>, suffix?: string, step = 1) => {
     const [lo, hi] = RANGES[k];
@@ -321,61 +365,6 @@ function SettingsForm({ settings }: { settings: Settings }) {
           {num("inactive_device_days", "inactive_device_days", t("srv.daysSuffix"))}
           {loginReplacesSupported && num("login_replaces_idle_device_hours", "login_replaces_idle_device_hours", t("srv.hoursSuffix"))}
           {num("message_ttl_days", "message_ttl_days", t("srv.daysSuffix"))}
-          {relayPolicySupported && (
-            <Row
-              label={t("srv.f.calls_relay_policy")}
-              hint={
-                <>
-                  {RELAY_POLICIES.map((p) => (
-                    <div key={p}>
-                      <b>{t(`srv.relayPolicy.${p}`)}</b>: {t(`srv.relayPolicyHint.${p}`)}
-                    </div>
-                  ))}
-                  {t("srv.h.calls_relay_policy")}
-                </>
-              }
-              source={settings.calls_relay_policy?.source ?? "default"}
-            >
-              <SegmentedControl
-                orientation="vertical"
-                value={form.calls_relay_policy}
-                onChange={(v) => setForm((f) => ({ ...f, calls_relay_policy: v as RelayPolicy }))}
-                data={RELAY_POLICIES.map((p) => ({ value: p, label: t(`srv.relayPolicy.${p}`) }))}
-                aria-label={t("srv.f.calls_relay_policy")}
-              />
-            </Row>
-          )}
-          {relayStrangersSupported && (
-            <Row label={t("srv.f.calls_relay_strangers")} hint={t("srv.h.calls_relay_strangers")} source={settings.calls_relay_strangers?.source ?? "default"}>
-              <Switch
-                size="md"
-                checked={form.calls_relay_strangers}
-                onChange={(e) => {
-                  const v = e.currentTarget.checked;
-                  setForm((f) => ({ ...f, calls_relay_strangers: v }));
-                }}
-                aria-label={t("srv.f.calls_relay_strangers")}
-              />
-            </Row>
-          )}
-          {largeCallsSupported && (
-            <Row
-              label={t("srv.f.calls_large_enabled")}
-              hint={noMediaServer ? `${t("srv.h.calls_large_enabled")} ${t("srv.h.calls_large_unconfigured")}` : t("srv.h.calls_large_enabled")}
-              source={settings.calls_large_enabled?.source ?? "default"}
-            >
-              <Switch
-                size="md"
-                checked={form.calls_large_enabled}
-                disabled={noMediaServer && !form.calls_large_enabled}
-                onChange={(e) => {
-                  const v = e.currentTarget.checked;
-                  setForm((f) => ({ ...f, calls_large_enabled: v }));
-                }}
-                aria-label={t("srv.f.calls_large_enabled")}
-              />
-            </Row>
-          )}
           {storiesSupported && (
             <Row label={t("srv.f.stories_enabled")} hint={t("srv.h.stories_enabled")} source={settings.stories_enabled?.source ?? "default"}>
               <Switch
@@ -390,6 +379,107 @@ function SettingsForm({ settings }: { settings: Settings }) {
             </Row>
           )}
         </div>
+        {(relayStrangersSupported || relayPolicySupported || largeCallsSupported || callRulesSupported) && (
+          <>
+            <div className="form-section-title">{t("srv.callsTitle")}</div>
+            <div className="form-section-hint">{t("srv.callsHint")}</div>
+            <div className="form-rows">
+              {relayPolicySupported && (
+                <Row
+                  label={t("srv.f.calls_relay_policy")}
+                  hint={
+                    <>
+                      {RELAY_POLICIES.map((p) => (
+                        <div key={p}>
+                          <b>{t(`srv.relayPolicy.${p}`)}</b>: {t(`srv.relayPolicyHint.${p}`)}
+                        </div>
+                      ))}
+                      {t("srv.h.calls_relay_policy")}
+                    </>
+                  }
+                  source={settings.calls_relay_policy?.source ?? "default"}
+                >
+                  <SegmentedControl
+                    orientation="vertical"
+                    value={form.calls_relay_policy}
+                    onChange={(v) => setForm((f) => ({ ...f, calls_relay_policy: v as RelayPolicy }))}
+                    data={RELAY_POLICIES.map((p) => ({ value: p, label: t(`srv.relayPolicy.${p}`) }))}
+                    aria-label={t("srv.f.calls_relay_policy")}
+                  />
+                </Row>
+              )}
+              {relayStrangersSupported && (
+                <Row label={t("srv.f.calls_relay_strangers")} hint={t("srv.h.calls_relay_strangers")} source={settings.calls_relay_strangers?.source ?? "default"}>
+                  <Switch
+                    size="md"
+                    checked={form.calls_relay_strangers}
+                    onChange={(e) => {
+                      const v = e.currentTarget.checked;
+                      setForm((f) => ({ ...f, calls_relay_strangers: v }));
+                    }}
+                    aria-label={t("srv.f.calls_relay_strangers")}
+                  />
+                </Row>
+              )}
+              {largeCallsSupported && (
+                <Row
+                  label={t("srv.f.calls_large_enabled")}
+                  hint={noMediaServer ? `${t("srv.h.calls_large_enabled")} ${t("srv.h.calls_large_unconfigured")}` : t("srv.h.calls_large_enabled")}
+                  source={settings.calls_large_enabled?.source ?? "default"}
+                >
+                  <Switch
+                    size="md"
+                    checked={form.calls_large_enabled}
+                    disabled={noMediaServer && !form.calls_large_enabled}
+                    onChange={(e) => {
+                      const v = e.currentTarget.checked;
+                      setForm((f) => ({ ...f, calls_large_enabled: v }));
+                    }}
+                    aria-label={t("srv.f.calls_large_enabled")}
+                  />
+                </Row>
+              )}
+              {callRulesSupported && (
+                <>
+                  {CALL_SWITCHES.map((k) => (
+                    <Row key={k} label={t(`srv.f.${k}`)} hint={t(`srv.h.${k}`)} source={settings[k]?.source ?? "default"}>
+                      <Switch
+                        size="md"
+                        checked={form[k]}
+                        onChange={(e) => {
+                          const v = e.currentTarget.checked;
+                          setForm((f) => ({ ...f, [k]: v }));
+                        }}
+                        aria-label={t(`srv.f.${k}`)}
+                      />
+                    </Row>
+                  ))}
+                  {num("calls_consent_seconds", "calls_consent_seconds", t("srv.secondsSuffix"))}
+                  <Row stacked label={t("srv.f.calls_video_models")} hint={modelsHint("calls_video_models", videoError)} source={settings.calls_video_models?.source ?? "default"}>
+                    <VideoModels value={form.calls_video_models} onChange={(v) => setForm((f) => ({ ...f, calls_video_models: v }))} />
+                  </Row>
+                  <Row label={t("srv.f.calls_echo_models")} hint={modelsHint("calls_echo_models", echoError)} source={settings.calls_echo_models?.source ?? "default"}>
+                    <Textarea
+                      w={220}
+                      dir="ltr"
+                      autosize
+                      minRows={2}
+                      maxRows={10}
+                      placeholder={"SM-A125F\nRedmi Note 9*"}
+                      value={form.calls_echo_models}
+                      onChange={(e) => {
+                        const v = e.currentTarget.value;
+                        setForm((f) => ({ ...f, calls_echo_models: v }));
+                      }}
+                      error={echoError !== null}
+                      aria-label={t("srv.f.calls_echo_models")}
+                    />
+                  </Row>
+                </>
+              )}
+            </div>
+          </>
+        )}
         {appDefaultsSupported && (
           <>
             <div className="form-section-title">{t("srv.appDefaultsTitle")}</div>
@@ -490,10 +580,10 @@ function SettingsForm({ settings }: { settings: Settings }) {
   );
 }
 
-function Row({ label, hint, source, children }: { label: string; hint: ReactNode; source: string; children: ReactNode }) {
+function Row({ label, hint, source, stacked, children }: { label: string; hint: ReactNode; source: string; /** The control goes under the text. */ stacked?: boolean; children: ReactNode }) {
   const { t } = useTranslation();
   return (
-    <div className="form-row">
+    <div className={stacked ? "form-row stacked" : "form-row"}>
       <div className="form-row-text">
         <div className="form-row-label">
           {label}

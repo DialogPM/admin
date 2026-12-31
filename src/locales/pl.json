@@ -565,7 +565,13 @@
       "default_call_system_history": "Połączenia w historii telefonu",
       "stories_enabled": "Relacje",
       "phone_confirm_enabled": "Potwierdzanie numerów wiadomością",
-      "phone_confirm_number": "Numer do wiadomości"
+      "phone_confirm_number": "Numer do wiadomości",
+      "calls_prepare_ringing": "Przygotuj połączenie podczas dzwonienia",
+      "calls_early_candidates": "Wysyłaj adresy dzwoniącego podczas dzwonienia",
+      "calls_no_capture": "Połączenia bez przechwytywania",
+      "calls_consent_seconds": "Czas na zgodę na nagrywanie",
+      "calls_video_models": "Wideo według modelu telefonu",
+      "calls_echo_models": "Usuwanie echa w aplikacji według modelu"
     },
     "h": {
       "registration_enabled": "Gdy wyłączone, nikt nie może utworzyć nowego konta.",
@@ -588,7 +594,13 @@
       "default_call_system_history": "Połączenia pojawiają się we własnej historii połączeń telefonu, skąd można oddzwonić.",
       "stories_enabled": "Użytkownicy udostępniają swoim kontaktom zdjęcia, teksty i linki na 24 godziny. Gdy wyłączone, karta jest ukryta w aplikacjach.",
       "phone_confirm_enabled": "Użytkownicy mogą potwierdzić swój numer telefonu, wysyłając z niego kod.",
-      "phone_confirm_number": "Numer, na który wysyłane są kody, w formacie międzynarodowym. Puste: wartość ze środowiska serwera."
+      "phone_confirm_number": "Numer, na który wysyłane są kody, w formacie międzynarodowym. Puste: wartość ze środowiska serwera.",
+      "calls_prepare_ringing": "Urządzenie odbierającego otwiera połączenie przed odebraniem, dzięki czemu głos zaczyna się szybciej.",
+      "calls_early_candidates": "Adresy połączenia dzwoniącego są wysyłane przed odebraniem, tylko do osób z zaakceptowanym czatem.",
+      "calls_no_capture": "Przycisk w połączeniach i ustawienie w aplikacjach.",
+      "calls_consent_seconds": "10–120 sekund. Kto do tego czasu się nie zgodzi, opuszcza konferencję.",
+      "calls_video_models": "Te telefony wysyłają prostsze wideo. Model albo jego początek i *: SM-A12*, iPhone12,1.",
+      "calls_echo_models": "Te telefony z Androidem usuwają echo w aplikacji, od jej następnego uruchomienia. Jeden model w wierszu."
     },
     "relayPolicy": {
       "user": "Wybór użytkownika",
@@ -636,7 +648,20 @@
     "phoneConfirmReady": "Gotowe",
     "phoneConfirmNoSecrets": "Sekrety dostawcy nie są ustawione na serwerze: {{names}}",
     "phoneConfirmNoNumber": "Brak numeru",
-    "phoneFormat": "Użyj formatu międzynarodowego, np. +15550000000"
+    "phoneFormat": "Użyj formatu międzynarodowego, np. +15550000000",
+    "callsTitle": "Połączenia",
+    "callsHint": "Aplikacje przejmują zmianę przy następnym połączeniu z serwerem lub w ciągu 15 minut, gdy są połączone.",
+    "secondsSuffix": "s",
+    "model": "Model",
+    "videoAuto": "Automatycznie",
+    "videoUpTo": "Do {{p}}",
+    "noVp9": "Bez VP9",
+    "addModel": "Dodaj model",
+    "removeModel": "Usuń",
+    "modelFormat": "Tylko litery, cyfry, spacje i -_.,()+/&', z * na końcu",
+    "modelTwice": "Podany dwa razy",
+    "modelsTooMany": "Najwyżej 50 modeli",
+    "modelsNone": "brak"
   },
   "sec": {
     "subtitle": "Liczniki od uruchomienia serwera.",
@@ -752,7 +777,19 @@
         "video_down": "Obniżenia jakości wideo",
         "step": "najniższy poziom {{n}}",
         "video_reduced_s": "Czas z obniżonym wideo",
-        "samples": "Pomiary"
+        "samples": "Pomiary",
+        "ice_fetch_ms": "Oczekiwanie na listę serwerów",
+        "media_ms": "Uruchamianie mikrofonu i kamery",
+        "first_cand_ms": "Od początku do pierwszego lokalnego kandydata",
+        "answer_ms": "Od początku do odebrania",
+        "ice_up_ms": "Od początku do ścieżki sieciowej",
+        "limited": "Wideo ograniczone (procesor / pasmo)",
+        "encoder": "Koder wideo",
+        "decoder": "Dekoder wideo",
+        "sent": "Wideo wysyłane na końcu",
+        "recv": "Wideo odbierane na końcu",
+        "concealed": "Dźwięk uzupełniony w lukach",
+        "loss_out": "Utrata pakietów, wysłane"
       },
       "val": {
         "path": {

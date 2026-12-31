@@ -434,7 +434,7 @@ function CallReportsCard() {
                   <Table.Td>{c.stats.net ? t(`calls.rep.val.net.${c.stats.net}`) : DASH}</Table.Td>
                   <Table.Td>{c.country ? countryName(c.country, t("calls.rep.unknown")) : DASH}</Table.Td>
                   <Table.Td>{c.operator ?? (c.asn ? `AS${c.asn}` : DASH)}</Table.Td>
-                  <Table.Td ta="end">{c.stats.setup_ms !== undefined ? fmtMs(c.stats.setup_ms) : c.stats.v === 2 ? t("calls.rep.never") : DASH}</Table.Td>
+                  <Table.Td ta="end">{c.stats.setup_ms !== undefined ? fmtMs(c.stats.setup_ms) : (c.stats.v ?? 1) >= 2 ? t("calls.rep.never") : DASH}</Table.Td>
                 </Table.Tr>
               ))}
             </Table.Tbody>
@@ -480,6 +480,9 @@ function CallReportDetail({ c }: { c: CallReport }) {
   const pct = (v: number | undefined) => (v === undefined ? undefined : `${fmtFixed(v, 1)} %`);
   const ms = (v: number | undefined) => (v === undefined ? undefined : fmtMs(v));
   const num = (v: number | undefined) => (v === undefined ? undefined : fmtNum(v));
+  const pair = (a: string | undefined, b: string | undefined) => (a === undefined && b === undefined ? undefined : `${a ?? DASH} / ${b ?? DASH}`);
+  const picture = (w: number | undefined, h: number | undefined, fps: number | undefined) =>
+    w === undefined || h === undefined ? undefined : `${w}×${h}${fps === undefined ? "" : `, ${fmtNum(fps)} fps`}`;
   const rows: [string, string | undefined][] = [
     [t("calls.rep.hour"), fmtHour(c.created_at)],
     [t("calls.rep.system"), `${t(`acc.system.${c.system}`, { defaultValue: c.system })}${c.version ? ` ${c.version}` : ""}`],
@@ -491,9 +494,14 @@ function CallReportDetail({ c }: { c: CallReport }) {
     [t("calls.rep.country"), c.country ? countryName(c.country, t("calls.rep.unknown")) : undefined],
     [t("calls.rep.operator"), c.operator || c.asn ? [c.operator, c.asn ? `AS${c.asn}` : null].filter(Boolean).join(" · ") : undefined],
     [t("calls.rep.f.role"), val("role", s.role)],
-    [t("calls.rep.f.setup_ms"), s.setup_ms !== undefined ? fmtMs(s.setup_ms) : s.v === 2 ? t("calls.rep.never") : undefined],
+    [t("calls.rep.f.setup_ms"), s.setup_ms !== undefined ? fmtMs(s.setup_ms) : (s.v ?? 1) >= 2 ? t("calls.rep.never") : undefined],
     [t("calls.rep.f.ring_ms"), ms(s.ring_ms)],
     [t("calls.rep.f.ice_ms"), ms(s.ice_ms)],
+    [t("calls.rep.f.ice_fetch_ms"), ms(s.ice_fetch_ms)],
+    [t("calls.rep.f.media_ms"), ms(s.media_ms)],
+    [t("calls.rep.f.first_cand_ms"), ms(s.first_cand_ms)],
+    [t("calls.rep.f.answer_ms"), ms(s.answer_ms)],
+    [t("calls.rep.f.ice_up_ms"), ms(s.ice_up_ms)],
     [t("calls.rep.f.reconnects"), num(s.reconnects)],
     [t("calls.rep.path"), pathLabel(t, s) === DASH ? undefined : pathLabel(t, s)],
     [t("calls.rep.f.local_cand"), val("cand", s.local_cand)],
@@ -505,7 +513,14 @@ function CallReportDetail({ c }: { c: CallReport }) {
     [t("calls.rep.f.rtt"), s.rtt_p50 === undefined && s.rtt_p90 === undefined ? undefined : `${ms(s.rtt_p50) ?? DASH} / ${ms(s.rtt_p90) ?? DASH}`],
     [t("calls.rep.f.jitter"), s.jitter_p50 === undefined && s.jitter_p90 === undefined ? undefined : `${ms(s.jitter_p50) ?? DASH} / ${ms(s.jitter_p90) ?? DASH}`],
     [t("calls.rep.f.loss"), s.loss_p50 === undefined && s.loss_p90 === undefined ? undefined : `${pct(s.loss_p50) ?? DASH} / ${pct(s.loss_p90) ?? DASH}`],
+    [t("calls.rep.f.loss_out"), pair(pct(s.loss_out_p50), pct(s.loss_out_p90))],
+    [t("calls.rep.f.concealed"), pct(s.concealed)],
     [t("calls.rep.f.codecs"), [s.audio_codec, s.video_codec].filter(Boolean).join(" · ") || undefined],
+    [t("calls.rep.f.encoder"), s.encoder],
+    [t("calls.rep.f.decoder"), s.decoder],
+    [t("calls.rep.f.sent"), picture(s.sent_w, s.sent_h, s.sent_fps)],
+    [t("calls.rep.f.recv"), picture(s.recv_w, s.recv_h, s.recv_fps)],
+    [t("calls.rep.f.limited"), pair(pct(s.limited_cpu), pct(s.limited_net))],
     [t("calls.rep.f.freezes"), s.freezes === undefined ? undefined : `${fmtNum(s.freezes)}${s.freeze_s !== undefined ? ` (${fmtSecs(s.freeze_s)})` : ""}`],
     [t("calls.rep.f.video_down"), s.video_down === undefined ? undefined : `${fmtNum(s.video_down)}${s.video_step_max !== undefined ? ` (${t("calls.rep.f.step", { n: s.video_step_max })})` : ""}`],
     [t("calls.rep.f.video_reduced_s"), s.video_reduced_s === undefined ? undefined : fmtSecs(s.video_reduced_s)],

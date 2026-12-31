@@ -557,7 +557,13 @@
       "default_call_system_history": "Chamadas no histórico do telefone",
       "stories_enabled": "Stories",
       "phone_confirm_enabled": "Confirmar números por mensagem",
-      "phone_confirm_number": "Número de mensagens"
+      "phone_confirm_number": "Número de mensagens",
+      "calls_prepare_ringing": "Preparar a ligação enquanto toca",
+      "calls_early_candidates": "Enviar os endereços de quem liga enquanto toca",
+      "calls_no_capture": "Chamadas sem capturas",
+      "calls_consent_seconds": "Tempo para aceitar uma gravação",
+      "calls_video_models": "Vídeo por modelo de telefone",
+      "calls_echo_models": "Cancelamento de eco na app por modelo"
     },
     "h": {
       "registration_enabled": "Desativado, ninguém pode criar uma conta nova.",
@@ -580,7 +586,13 @@
       "default_call_system_history": "As chamadas aparecem no histórico de chamadas do próprio telefone, de onde se pode ligar de volta.",
       "stories_enabled": "As pessoas partilham fotos, textos e links com os seus contactos durante 24 horas. Quando desligado, o separador fica oculto nas aplicações.",
       "phone_confirm_enabled": "Os utilizadores podem confirmar o seu número de telefone enviando um código a partir dele.",
-      "phone_confirm_number": "O número para o qual os códigos são enviados, em formato internacional. Vazio: o valor do ambiente do servidor."
+      "phone_confirm_number": "O número para o qual os códigos são enviados, em formato internacional. Vazio: o valor do ambiente do servidor.",
+      "calls_prepare_ringing": "O dispositivo chamado abre a ligação antes da resposta, para a voz começar mais cedo.",
+      "calls_early_candidates": "Os endereços de ligação de quem liga saem antes da resposta, só para pessoas com a conversa aceite.",
+      "calls_no_capture": "O botão nas chamadas e a definição nas apps.",
+      "calls_consent_seconds": "10–120 segundos. Quem não aceitar até lá sai da conferência.",
+      "calls_video_models": "Estes telefones enviam vídeo mais simples. Um modelo, ou o seu início e *: SM-A12*, iPhone12,1.",
+      "calls_echo_models": "Estes telefones Android removem o eco na app, a partir do próximo arranque. Um modelo por linha."
     },
     "relayPolicy": {
       "user": "Escolha do utilizador",
@@ -626,7 +638,20 @@
     "phoneConfirmReady": "Pronto",
     "phoneConfirmNoSecrets": "Os segredos do fornecedor não estão definidos no servidor: {{names}}",
     "phoneConfirmNoNumber": "Sem número",
-    "phoneFormat": "Use o formato internacional, por exemplo +15550000000"
+    "phoneFormat": "Use o formato internacional, por exemplo +15550000000",
+    "callsTitle": "Chamadas",
+    "callsHint": "As apps aplicam uma alteração na próxima ligação, ou em 15 minutos enquanto estão ligadas.",
+    "secondsSuffix": "s",
+    "model": "Modelo",
+    "videoAuto": "Automático",
+    "videoUpTo": "Até {{p}}",
+    "noVp9": "Sem VP9",
+    "addModel": "Adicionar um modelo",
+    "removeModel": "Remover",
+    "modelFormat": "Só letras, algarismos, espaços e -_.,()+/&', com * no fim",
+    "modelTwice": "Aparece duas vezes",
+    "modelsTooMany": "No máximo 50 modelos",
+    "modelsNone": "nenhum"
   },
   "sec": {
     "subtitle": "Contadores desde que o servidor foi iniciado.",
@@ -742,7 +767,19 @@
         "video_down": "Vídeo reduzido",
         "step": "nível mais baixo {{n}}",
         "video_reduced_s": "Tempo com vídeo reduzido",
-        "samples": "Medições"
+        "samples": "Medições",
+        "ice_fetch_ms": "Espera pela lista de servidores",
+        "media_ms": "Abertura do microfone e da câmera",
+        "first_cand_ms": "Do início ao primeiro candidato local",
+        "answer_ms": "Do início à resposta",
+        "ice_up_ms": "Do início ao caminho de rede",
+        "limited": "Vídeo limitado (processador / banda)",
+        "encoder": "Codificador de vídeo",
+        "decoder": "Decodificador de vídeo",
+        "sent": "Vídeo enviado no final",
+        "recv": "Vídeo recebido no final",
+        "concealed": "Som gerado para preencher falhas",
+        "loss_out": "Perda de pacotes, enviados"
       },
       "val": {
         "path": {

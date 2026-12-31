@@ -553,7 +553,13 @@
       "default_call_system_history": "電話の通話履歴に表示",
       "stories_enabled": "ストーリーズ",
       "phone_confirm_enabled": "メッセージで番号を確認",
-      "phone_confirm_number": "メッセージ用番号"
+      "phone_confirm_number": "メッセージ用番号",
+      "calls_prepare_ringing": "呼び出し中に接続を準備",
+      "calls_early_candidates": "呼び出し中に発信者のアドレスを送信",
+      "calls_no_capture": "キャプチャなしの通話",
+      "calls_consent_seconds": "録画への同意の時間",
+      "calls_video_models": "機種別のビデオ",
+      "calls_echo_models": "機種別のアプリ内エコー除去"
     },
     "h": {
       "registration_enabled": "オフにすると、誰も新しいアカウントを作成できません。",
@@ -576,7 +582,13 @@
       "default_call_system_history": "通話が電話本体の通話履歴に表示され、そこから折り返し発信できます。",
       "stories_enabled": "写真、テキスト、リンクを連絡先と24時間共有できます。オフの場合、アプリではタブが表示されません。",
       "phone_confirm_enabled": "ユーザーは自分の電話番号からコードを送信して、その番号を確認できます。",
-      "phone_confirm_number": "コードの送信先の番号（国際形式）。空欄の場合はサーバーの環境変数の値を使います。"
+      "phone_confirm_number": "コードの送信先の番号（国際形式）。空欄の場合はサーバーの環境変数の値を使います。",
+      "calls_prepare_ringing": "着信側の端末が応答前に接続を開き、音声が早く始まります。",
+      "calls_early_candidates": "発信者の接続アドレスを応答前に送ります。チャットが承認済みの相手だけです。",
+      "calls_no_capture": "通話中のボタンとアプリの設定です。",
+      "calls_consent_seconds": "10～120秒。それまでに同意しない人は会議から退出します。",
+      "calls_video_models": "これらの電話は簡素なビデオを送ります。機種名、または先頭部分と *：SM-A12*、iPhone12,1。",
+      "calls_echo_models": "これらの Android 端末は次回のアプリ起動からエコーをアプリ内で除去します。1行に1機種。"
     },
     "relayPolicy": {
       "user": "ユーザーが選択",
@@ -621,7 +633,20 @@
     "phoneConfirmReady": "準備完了",
     "phoneConfirmNoSecrets": "プロバイダーのシークレットがサーバーに設定されていません：{{names}}",
     "phoneConfirmNoNumber": "番号がありません",
-    "phoneFormat": "国際形式で入力してください（例：+15550000000）"
+    "phoneFormat": "国際形式で入力してください（例：+15550000000）",
+    "callsTitle": "通話",
+    "callsHint": "アプリは次回の接続時、または接続中は15分以内に変更を反映します。",
+    "secondsSuffix": "秒",
+    "model": "機種",
+    "videoAuto": "自動",
+    "videoUpTo": "{{p}} まで",
+    "noVp9": "VP9 なし",
+    "addModel": "機種を追加",
+    "removeModel": "削除",
+    "modelFormat": "英数字、空白、-_.,()+/&' のみ。* は末尾だけ",
+    "modelTwice": "重複しています",
+    "modelsTooMany": "最大50機種",
+    "modelsNone": "なし"
   },
   "sec": {
     "subtitle": "サーバー起動以降のカウンター。",
@@ -737,7 +762,19 @@
         "video_down": "映像の品質低下",
         "step": "最低段階 {{n}}",
         "video_reduced_s": "映像が低下していた時間",
-        "samples": "測定回数"
+        "samples": "測定回数",
+        "ice_fetch_ms": "サーバー一覧の待ち時間",
+        "media_ms": "マイクとカメラの起動",
+        "first_cand_ms": "開始から最初のローカル候補まで",
+        "answer_ms": "開始から応答まで",
+        "ice_up_ms": "開始からネットワーク経路まで",
+        "limited": "映像の制限（プロセッサ / 帯域）",
+        "encoder": "映像エンコーダー",
+        "decoder": "映像デコーダー",
+        "sent": "終了時の送信映像",
+        "recv": "終了時の受信映像",
+        "concealed": "途切れを補った音声",
+        "loss_out": "パケット損失（送信）"
       },
       "val": {
         "path": {

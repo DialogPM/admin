@@ -557,7 +557,13 @@
       "default_call_system_history": "Anrufe in der Anrufliste des Telefons",
       "stories_enabled": "Storys",
       "phone_confirm_enabled": "Nummern per Nachricht bestätigen",
-      "phone_confirm_number": "Nachrichtennummer"
+      "phone_confirm_number": "Nachrichtennummer",
+      "calls_prepare_ringing": "Verbindung schon beim Klingeln vorbereiten",
+      "calls_early_candidates": "Adressen des Anrufers beim Klingeln senden",
+      "calls_no_capture": "Anrufe ohne Aufnahmen",
+      "calls_consent_seconds": "Zeit für die Zustimmung zur Aufzeichnung",
+      "calls_video_models": "Video nach Telefonmodell",
+      "calls_echo_models": "Echounterdrückung in der App nach Telefonmodell"
     },
     "h": {
       "registration_enabled": "Wenn aus, kann niemand ein neues Konto erstellen.",
@@ -580,7 +586,13 @@
       "default_call_system_history": "Anrufe erscheinen in der eigenen Anrufliste des Telefons und können von dort zurückgerufen werden.",
       "stories_enabled": "Nutzer teilen Fotos, Texte und Links 24 Stunden lang mit ihren Kontakten. Wenn aus, ist der Tab in den Apps ausgeblendet.",
       "phone_confirm_enabled": "Nutzer können ihre Telefonnummer bestätigen, indem sie von ihr aus einen Code senden.",
-      "phone_confirm_number": "Die Nummer, an die die Codes gesendet werden, im internationalen Format. Leer: der Wert aus der Serverumgebung."
+      "phone_confirm_number": "Die Nummer, an die die Codes gesendet werden, im internationalen Format. Leer: der Wert aus der Serverumgebung.",
+      "calls_prepare_ringing": "Das angerufene Gerät öffnet seine Verbindung vor dem Annehmen, damit der Ton früher beginnt.",
+      "calls_early_candidates": "Die Verbindungsadressen des Anrufers gehen vor dem Annehmen hinaus, nur an Personen mit angenommenem Chat.",
+      "calls_no_capture": "Die Schaltfläche in Anrufen und die Einstellung in den Apps.",
+      "calls_consent_seconds": "10–120 Sekunden. Wer bis dahin nicht zugestimmt hat, verlässt die Konferenz.",
+      "calls_video_models": "Diese Telefone senden einfacheres Video. Ein Modell oder sein Anfang und *: SM-A12*, iPhone12,1.",
+      "calls_echo_models": "Diese Android-Telefone entfernen das Echo in der App, ab ihrem nächsten Start. Ein Modell pro Zeile."
     },
     "relayPolicy": {
       "user": "Nutzer entscheidet",
@@ -626,7 +638,20 @@
     "phoneConfirmReady": "Bereit",
     "phoneConfirmNoSecrets": "Die Geheimnisse des Anbieters sind auf dem Server nicht gesetzt: {{names}}",
     "phoneConfirmNoNumber": "Keine Nummer",
-    "phoneFormat": "Internationales Format verwenden, z. B. +15550000000"
+    "phoneFormat": "Internationales Format verwenden, z. B. +15550000000",
+    "callsTitle": "Anrufe",
+    "callsHint": "Die Apps übernehmen eine Änderung bei der nächsten Verbindung, oder binnen 15 Minuten, solange sie verbunden sind.",
+    "secondsSuffix": "s",
+    "model": "Modell",
+    "videoAuto": "Automatisch",
+    "videoUpTo": "Bis {{p}}",
+    "noVp9": "Ohne VP9",
+    "addModel": "Modell hinzufügen",
+    "removeModel": "Entfernen",
+    "modelFormat": "Nur Buchstaben, Ziffern, Leerzeichen und -_.,()+/&', mit * am Ende",
+    "modelTwice": "Doppelt aufgeführt",
+    "modelsTooMany": "Höchstens 50 Modelle",
+    "modelsNone": "keine"
   },
   "sec": {
     "subtitle": "Zähler seit dem Start des Servers.",
@@ -742,7 +767,19 @@
         "video_down": "Video heruntergestuft",
         "step": "niedrigste Stufe {{n}}",
         "video_reduced_s": "Zeit mit reduziertem Video",
-        "samples": "Messungen"
+        "samples": "Messungen",
+        "ice_fetch_ms": "Warten auf die Serverliste",
+        "media_ms": "Öffnen von Mikrofon und Kamera",
+        "first_cand_ms": "Beginn bis erster lokaler Kandidat",
+        "answer_ms": "Beginn bis Annahme",
+        "ice_up_ms": "Beginn bis Netzwerkpfad",
+        "limited": "Video gebremst (Prozessor / Bandbreite)",
+        "encoder": "Video-Encoder",
+        "decoder": "Video-Decoder",
+        "sent": "Gesendetes Video am Ende",
+        "recv": "Empfangenes Video am Ende",
+        "concealed": "Aufgefüllter Ton in Lücken",
+        "loss_out": "Paketverlust, gesendet"
       },
       "val": {
         "path": {

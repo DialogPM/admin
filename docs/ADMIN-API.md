@@ -214,7 +214,8 @@ zeros.
 * `calls_started`: call offers, one per call (the server sees neither answers nor durations).
   Most offers arrive by sealed sender, so the server does not know who placed them.
 * `active_accounts`: accounts that connected at least once that day.
-* `call_sessions`: times an app asked for the call servers (`GET /v1/calls/ice`), which it
+* `call_sessions`: times an app asked for the call servers (`GET /v1/calls/ice`, or
+  `POST /v1/calls/session` when it still had them), which it
   does when its account starts a call, accepts one or joins a group call.
   `call_accounts`: the distinct accounts among them. `call_sessions_top`: the most sessions a
   single account had. Together they tell one busy account from many (12 sessions, 2 accounts,
@@ -837,6 +838,12 @@ free, and the people who had started it are told (204).
   "login_replaces_idle_device_hours": {"value": 24, "source": "env"},
   "calls_relay_strangers": {"value": false, "source": "env"},
   "calls_large_enabled":  {"value": false, "source": "env"},
+  "calls_prepare_ringing":  {"value": true, "source": "env"},
+  "calls_early_candidates": {"value": true, "source": "env"},
+  "calls_video_models":     {"value": [{"model": "SM-A12*", "no_vp9": true, "start": "480"}], "source": "override"},
+  "calls_echo_models":      {"value": [], "source": "env"},
+  "calls_no_capture":       {"value": true, "source": "env"},
+  "calls_consent_seconds":  {"value": 30, "source": "env"},
   "default_call_show_caller":    {"value": true, "source": "env"},
   "default_call_system_history": {"value": true, "source": "env"},
   "stories_enabled": {"value": false, "source": "env"},
@@ -865,6 +872,12 @@ removes an override (back to the env value). Validation (400 on any error, nothi
 | `client_min_desktop`, `client_min_android`, `client_min_ios` | string | `major.minor.patch` or `""`: apps older than this must update |
 | `calls_relay_strangers` | boolean | default `false`. When on, the apps send calls with people who are not the user's contacts through the TURN relay only: a stranger does not learn the user's IP address, at the cost of the relay's bandwidth (`calls_relay_strangers` of `/v1/info`; apps pick it up the next time they connect) |
 | `calls_large_enabled` | boolean | default `false` (`CHATAPP_CALLS_LARGE_ENABLED`). When on and a media server is configured (`CHATAPP_SFU_URL`, docs/SFU.md), large group calls go through it: `/v1/info` says `sfu_enabled: true` and `POST /v1/calls/sfu` issues tokens. When off, or without a media server, group calls stay peer to peer and the token endpoint answers 404 |
+| `calls_prepare_ringing` | boolean | default `true`. A device that is called opens its connection while it rings (`call_rules.prepare_ringing` of `/v1/info`, as the five below) |
+| `calls_early_candidates` | boolean | default `true`. The caller's connection addresses are sent while it rings, only to people whose chat is accepted |
+| `calls_video_models` | list | default empty. At most 50 `{"model", "no_vp9", "start"}`: phones that send simpler video. `model`: 1..64 letters, digits, spaces or `-_.,()+/&'`, with an optional `*` at the end for every model that begins so; each once, without regard to case. `no_vp9`: boolean, `false` if absent. `start`: `"720"`, `"480"`, `"360"`, or `null` / absent for as the app decides |
+| `calls_echo_models` | list | default empty. At most 50 models, written as above: Android phones that cancel the echo in the app |
+| `calls_no_capture` | boolean | default `true`. The apps offer calls without captures; a call already protected stays so when it is turned off |
+| `calls_consent_seconds` | integer | 10..120, default 30. Time to agree to a recording in a conference |
 | `stories_enabled` | boolean | default `false` (`CHATAPP_STORIES_ENABLED`). People share photo, text and link posts with their contacts for 24 hours (docs/API.md, "Stories"). When off, the apps show no Stories tab, none can be posted, and the server refuses the photo of a new one; stories already sent are still delivered until they end (`stories_enabled` of `/v1/info`; an app asks again on connecting and while connected, when its last answer is 15 minutes old) |
 | `phone_confirm_enabled` | boolean | default `false` (`CHATAPP_PHONE_CONFIRM_ENABLED`). Phone numbers can be confirmed by a code the user sends from them (docs/API.md, "Confirmation by inbound message"). Has no effect until there is a number (`phone_confirm_number`) and the message provider's two secrets are set on the server |
 | `phone_confirm_number` | string | E.164 (`+15550000000`): the operator's messaging number, to which users send the code. `""` is the same as `null`: back to the env value (`CHATAPP_PHONE_CONFIRM_NUMBER`), which may be none (`""` in the answer). Shown by the apps (`phone_confirm_number` of `/v1/info`, `our_number` of `POST /v1/account/phone/confirm`) |
@@ -979,8 +992,8 @@ Unknown values are refused (400).
 
 * `id`: random (up to 2^53), not an order of arrival. `created_at`: the hour, ms since 1970, UTC.
 * `total`: reports matching the filters (all pages).
-* `stats`: the fields the app sent, as checked (docs/API.md lists them); absent ones are left
-  out.
+* `stats`: the fields the app sent, as checked (docs/API.md lists them; `v` 1 to 3); absent ones
+  are left out.
 * `country`: from `CHATAPP_GEOIP_DB`; `asn` and `operator` (the network's AS number and
   organisation) from `CHATAPP_GEOIP_ASN_DB`: a CSV of `first,last,asn,name` ranges, the layout
   of the free DB-IP "IP to ASN Lite" file (CC BY 4.0; a header line is skipped, a name with

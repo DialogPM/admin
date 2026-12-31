@@ -341,6 +341,17 @@ export interface ServerSettings {
   default_call_show_caller?: SettingValue<boolean>;
   /** Calls appear in the phone's own call history and can be called back from there. */
   default_call_system_history?: SettingValue<boolean>;
+  /** How the apps behave in calls (`call_rules` of /v1/info); servers before them omit all six. A
+   *  phone that is called opens its connection while it rings. */
+  calls_prepare_ringing?: SettingValue<boolean>;
+  /** The caller's addresses go out while it rings, to people whose chat is accepted. */
+  calls_early_candidates?: SettingValue<boolean>;
+  calls_video_models?: SettingValue<VideoModel[]>;
+  /** Phones that cancel the echo in the app: models. */
+  calls_echo_models?: SettingValue<string[]>;
+  calls_no_capture?: SettingValue<boolean>;
+  /** Seconds to agree to a recording in a conference. */
+  calls_consent_seconds?: SettingValue<number>;
   /** People share posts with their contacts for 24 hours (off by default); servers before the
    *  switch omit it. */
   stories_enabled?: SettingValue<boolean>;
@@ -359,6 +370,18 @@ export interface ServerSettings {
 /** Calls and the TURN relay: each user decides, direct whenever possible, or always relayed. */
 export const RELAY_POLICIES = ["user", "direct", "relay"] as const;
 export type RelayPolicy = (typeof RELAY_POLICIES)[number];
+
+/** The largest picture a camera is opened at. */
+export const VIDEO_STARTS = ["720", "480", "360"] as const;
+export type VideoStart = (typeof VIDEO_STARTS)[number];
+
+/** Phones of a model ("SM-A125F", or "SM-A12*") and what they leave out in video. */
+export interface VideoModel {
+  model: string;
+  no_vp9: boolean;
+  /** null: as the app decides. */
+  start: VideoStart | null;
+}
 
 export type SettingsPatch = Partial<{
   registration_enabled: boolean;
@@ -380,6 +403,12 @@ export type SettingsPatch = Partial<{
   calls_relay_strangers: boolean;
   calls_relay_policy: RelayPolicy;
   calls_large_enabled: boolean;
+  calls_prepare_ringing: boolean;
+  calls_early_candidates: boolean;
+  calls_video_models: VideoModel[];
+  calls_echo_models: string[];
+  calls_no_capture: boolean;
+  calls_consent_seconds: number;
   default_call_show_caller: boolean;
   default_call_system_history: boolean;
   stories_enabled: boolean;
@@ -825,6 +854,25 @@ export interface CallReportStats {
   net_changed?: boolean;
   device?: string;
   os?: string;
+  // Layout 3: the steps of the setup, and what the picture and the sound were made with.
+  ice_fetch_ms?: number;
+  media_ms?: number;
+  first_cand_ms?: number;
+  answer_ms?: number;
+  ice_up_ms?: number;
+  limited_cpu?: number;
+  limited_net?: number;
+  encoder?: string;
+  decoder?: string;
+  sent_fps?: number;
+  sent_w?: number;
+  sent_h?: number;
+  recv_fps?: number;
+  recv_w?: number;
+  recv_h?: number;
+  concealed?: number;
+  loss_out_p50?: number;
+  loss_out_p90?: number;
 }
 
 /** One report of a bad call (3 stars or less, with statistics): no account, no call, no address. */

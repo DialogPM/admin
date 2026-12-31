@@ -557,7 +557,13 @@
       "default_call_system_history": "Aramalar telefonun arama geçmişinde",
       "stories_enabled": "Hikâyeler",
       "phone_confirm_enabled": "Numaraları mesajla doğrulama",
-      "phone_confirm_number": "Mesajlaşma numarası"
+      "phone_confirm_number": "Mesajlaşma numarası",
+      "calls_prepare_ringing": "Çalarken bağlantıyı hazırla",
+      "calls_early_candidates": "Çalarken arayanın adreslerini gönder",
+      "calls_no_capture": "Ekran kaydı olmayan aramalar",
+      "calls_consent_seconds": "Kayda onay verme süresi",
+      "calls_video_models": "Telefon modeline göre görüntü",
+      "calls_echo_models": "Modele göre uygulamada yankı giderme"
     },
     "h": {
       "registration_enabled": "Kapalıyken kimse yeni hesap oluşturamaz.",
@@ -580,7 +586,13 @@
       "default_call_system_history": "Aramalar telefonun kendi arama geçmişinde görünür ve oradan geri aranabilir.",
       "stories_enabled": "Kullanıcılar fotoğraf, metin ve bağlantıları 24 saat boyunca kişileriyle paylaşır. Kapalıyken sekme uygulamalarda gizlenir.",
       "phone_confirm_enabled": "Kullanıcılar, telefon numaralarından bir kod göndererek numaralarını doğrulayabilir.",
-      "phone_confirm_number": "Kodların gönderildiği numara, uluslararası biçimde. Boş: sunucu ortamındaki değer."
+      "phone_confirm_number": "Kodların gönderildiği numara, uluslararası biçimde. Boş: sunucu ortamındaki değer.",
+      "calls_prepare_ringing": "Aranan cihaz bağlantısını yanıttan önce açar, böylece ses daha erken başlar.",
+      "calls_early_candidates": "Arayanın bağlantı adresleri yanıttan önce, yalnızca sohbeti kabul edilmiş kişilere gönderilir.",
+      "calls_no_capture": "Aramalardaki düğme ve uygulamalardaki ayar.",
+      "calls_consent_seconds": "10–120 saniye. O zamana kadar onaylamayan konferanstan çıkar.",
+      "calls_video_models": "Bu telefonlar daha basit görüntü gönderir. Bir model ya da başlangıcı ve *: SM-A12*, iPhone12,1.",
+      "calls_echo_models": "Bu Android telefonlar yankıyı uygulamada giderir, bir sonraki açılıştan itibaren. Her satıra bir model."
     },
     "relayPolicy": {
       "user": "Kullanıcı seçer",
@@ -626,7 +638,20 @@
     "phoneConfirmReady": "Hazır",
     "phoneConfirmNoSecrets": "Sağlayıcının gizli anahtarları sunucuda ayarlanmamış: {{names}}",
     "phoneConfirmNoNumber": "Numara yok",
-    "phoneFormat": "Uluslararası biçimi kullanın, örneğin +15550000000"
+    "phoneFormat": "Uluslararası biçimi kullanın, örneğin +15550000000",
+    "callsTitle": "Aramalar",
+    "callsHint": "Uygulamalar değişikliği bir sonraki bağlanışta ya da bağlıyken 15 dakika içinde alır.",
+    "secondsSuffix": "sn",
+    "model": "Model",
+    "videoAuto": "Otomatik",
+    "videoUpTo": "En çok {{p}}",
+    "noVp9": "VP9 yok",
+    "addModel": "Model ekle",
+    "removeModel": "Kaldır",
+    "modelFormat": "Yalnızca harf, rakam, boşluk ve -_.,()+/&'; * yalnızca sonda",
+    "modelTwice": "İki kez yazılmış",
+    "modelsTooMany": "En çok 50 model",
+    "modelsNone": "yok"
   },
   "sec": {
     "subtitle": "Sunucu başladığından beri sayaçlar.",
@@ -742,7 +767,19 @@
         "video_down": "Video düşürmeleri",
         "step": "en düşük seviye {{n}}",
         "video_reduced_s": "Düşük videoyla geçen süre",
-        "samples": "Ölçümler"
+        "samples": "Ölçümler",
+        "ice_fetch_ms": "Sunucu listesini bekleme",
+        "media_ms": "Mikrofon ve kameranın açılması",
+        "first_cand_ms": "Başlangıçtan ilk yerel adaya",
+        "answer_ms": "Başlangıçtan yanıta",
+        "ice_up_ms": "Başlangıçtan ağ yoluna",
+        "limited": "Video kısıtlandı (işlemci / bant genişliği)",
+        "encoder": "Video kodlayıcı",
+        "decoder": "Video kod çözücü",
+        "sent": "Sonda gönderilen video",
+        "recv": "Sonda alınan video",
+        "concealed": "Boşlukları doldurmak için üretilen ses",
+        "loss_out": "Paket kaybı, gönderilen"
       },
       "val": {
         "path": {

@@ -553,7 +553,13 @@
       "default_call_system_history": "Cuộc gọi trong nhật ký cuộc gọi của điện thoại",
       "stories_enabled": "Tin",
       "phone_confirm_enabled": "Xác nhận số bằng tin nhắn",
-      "phone_confirm_number": "Số nhận tin nhắn"
+      "phone_confirm_number": "Số nhận tin nhắn",
+      "calls_prepare_ringing": "Chuẩn bị kết nối khi đang đổ chuông",
+      "calls_early_candidates": "Gửi địa chỉ của người gọi khi đang đổ chuông",
+      "calls_no_capture": "Cuộc gọi không chụp màn hình",
+      "calls_consent_seconds": "Thời gian đồng ý ghi hình",
+      "calls_video_models": "Video theo mẫu điện thoại",
+      "calls_echo_models": "Khử tiếng vọng trong ứng dụng theo mẫu máy"
     },
     "h": {
       "registration_enabled": "Khi tắt, không ai có thể tạo tài khoản mới.",
@@ -576,7 +582,13 @@
       "default_call_system_history": "Cuộc gọi xuất hiện trong nhật ký cuộc gọi của chính điện thoại, từ đó có thể gọi lại.",
       "stories_enabled": "Mọi người chia sẻ ảnh, văn bản và liên kết với danh bạ của mình trong 24 giờ. Khi tắt, thẻ này bị ẩn trong ứng dụng.",
       "phone_confirm_enabled": "Người dùng có thể xác nhận số điện thoại của mình bằng cách gửi một mã từ số đó.",
-      "phone_confirm_number": "Số mà các mã được gửi đến, theo định dạng quốc tế. Để trống: giá trị từ môi trường của máy chủ."
+      "phone_confirm_number": "Số mà các mã được gửi đến, theo định dạng quốc tế. Để trống: giá trị từ môi trường của máy chủ.",
+      "calls_prepare_ringing": "Thiết bị được gọi mở kết nối trước khi trả lời, để tiếng bắt đầu sớm hơn.",
+      "calls_early_candidates": "Địa chỉ kết nối của người gọi được gửi trước khi trả lời, chỉ tới người có cuộc trò chuyện đã được chấp nhận.",
+      "calls_no_capture": "Nút trong cuộc gọi và cài đặt trong ứng dụng.",
+      "calls_consent_seconds": "10–120 giây. Ai chưa đồng ý lúc đó sẽ rời hội nghị.",
+      "calls_video_models": "Các điện thoại này gửi video đơn giản hơn. Một mẫu, hoặc phần đầu và *: SM-A12*, iPhone12,1.",
+      "calls_echo_models": "Các điện thoại Android này khử tiếng vọng trong ứng dụng, từ lần khởi động sau. Mỗi dòng một mẫu."
     },
     "relayPolicy": {
       "user": "Người dùng chọn",
@@ -621,7 +633,20 @@
     "phoneConfirmReady": "Sẵn sàng",
     "phoneConfirmNoSecrets": "Các khóa bí mật của nhà cung cấp chưa được đặt trên máy chủ: {{names}}",
     "phoneConfirmNoNumber": "Chưa có số",
-    "phoneFormat": "Dùng định dạng quốc tế, ví dụ +15550000000"
+    "phoneFormat": "Dùng định dạng quốc tế, ví dụ +15550000000",
+    "callsTitle": "Cuộc gọi",
+    "callsHint": "Ứng dụng áp dụng thay đổi ở lần kết nối tiếp theo, hoặc trong vòng 15 phút khi đang kết nối.",
+    "secondsSuffix": "giây",
+    "model": "Mẫu máy",
+    "videoAuto": "Tự động",
+    "videoUpTo": "Tối đa {{p}}",
+    "noVp9": "Không VP9",
+    "addModel": "Thêm mẫu máy",
+    "removeModel": "Xóa",
+    "modelFormat": "Chỉ chữ cái, chữ số, dấu cách và -_.,()+/&', với * ở cuối",
+    "modelTwice": "Có hai lần",
+    "modelsTooMany": "Tối đa 50 mẫu",
+    "modelsNone": "không có"
   },
   "sec": {
     "subtitle": "Bộ đếm từ khi máy chủ khởi động.",
@@ -737,7 +762,19 @@
         "video_down": "Video bị hạ chất lượng",
         "step": "mức thấp nhất {{n}}",
         "video_reduced_s": "Thời gian video bị hạ",
-        "samples": "Số lần đo"
+        "samples": "Số lần đo",
+        "ice_fetch_ms": "Chờ danh sách máy chủ",
+        "media_ms": "Mở micrô và máy ảnh",
+        "first_cand_ms": "Từ đầu đến ứng viên cục bộ đầu tiên",
+        "answer_ms": "Từ đầu đến khi trả lời",
+        "ice_up_ms": "Từ đầu đến đường mạng",
+        "limited": "Video bị giới hạn (bộ xử lý / băng thông)",
+        "encoder": "Bộ mã hóa video",
+        "decoder": "Bộ giải mã video",
+        "sent": "Video gửi lúc cuối",
+        "recv": "Video nhận lúc cuối",
+        "concealed": "Âm thanh tạo ra để lấp chỗ trống",
+        "loss_out": "Mất gói, đã gửi"
       },
       "val": {
         "path": {

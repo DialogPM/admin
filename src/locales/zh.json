@@ -553,7 +553,13 @@
       "default_call_system_history": "通话显示在手机通话记录中",
       "stories_enabled": "动态",
       "phone_confirm_enabled": "通过消息确认号码",
-      "phone_confirm_number": "消息号码"
+      "phone_confirm_number": "消息号码",
+      "calls_prepare_ringing": "响铃时准备连接",
+      "calls_early_candidates": "响铃时发送主叫方地址",
+      "calls_no_capture": "禁止截屏的通话",
+      "calls_consent_seconds": "同意录制的时间",
+      "calls_video_models": "按手机型号设置视频",
+      "calls_echo_models": "按型号在应用内消除回声"
     },
     "h": {
       "registration_enabled": "关闭后，任何人都无法创建新账户。",
@@ -576,7 +582,13 @@
       "default_call_system_history": "通话会出现在手机自带的通话记录中，可从那里回拨。",
       "stories_enabled": "用户可与联系人分享照片、文字和链接，24 小时内可见。关闭时，应用中会隐藏该标签页。",
       "phone_confirm_enabled": "用户可以从自己的手机号码发送验证码来确认该号码。",
-      "phone_confirm_number": "接收验证码的号码，使用国际格式。留空：使用服务器环境变量中的值。"
+      "phone_confirm_number": "接收验证码的号码，使用国际格式。留空：使用服务器环境变量中的值。",
+      "calls_prepare_ringing": "被叫设备在接听前打开连接，让声音更早开始。",
+      "calls_early_candidates": "主叫方的连接地址在接听前发出，仅发给已接受聊天的人。",
+      "calls_no_capture": "通话中的按钮和应用中的设置。",
+      "calls_consent_seconds": "10–120 秒。到时仍未同意的人会退出会议。",
+      "calls_video_models": "这些手机发送更简单的视频。填写型号，或型号开头加 *：SM-A12*、iPhone12,1。",
+      "calls_echo_models": "这些 Android 手机从下次启动应用起在应用内消除回声。每行一个型号。"
     },
     "relayPolicy": {
       "user": "由用户选择",
@@ -621,7 +633,20 @@
     "phoneConfirmReady": "就绪",
     "phoneConfirmNoSecrets": "服务器上未设置服务商的密钥：{{names}}",
     "phoneConfirmNoNumber": "没有号码",
-    "phoneFormat": "请使用国际格式，例如 +15550000000"
+    "phoneFormat": "请使用国际格式，例如 +15550000000",
+    "callsTitle": "通话",
+    "callsHint": "应用在下次连接时采用更改，保持连接时则在 15 分钟内采用。",
+    "secondsSuffix": "秒",
+    "model": "型号",
+    "videoAuto": "自动",
+    "videoUpTo": "最高 {{p}}",
+    "noVp9": "不用 VP9",
+    "addModel": "添加型号",
+    "removeModel": "移除",
+    "modelFormat": "只能用字母、数字、空格和 -_.,()+/&'，* 只能在末尾",
+    "modelTwice": "重复",
+    "modelsTooMany": "最多 50 个型号",
+    "modelsNone": "无"
   },
   "sec": {
     "subtitle": "自服务器启动以来的计数。",
@@ -737,7 +762,19 @@
         "video_down": "视频降级",
         "step": "最低档位 {{n}}",
         "video_reduced_s": "视频降级时长",
-        "samples": "测量次数"
+        "samples": "测量次数",
+        "ice_fetch_ms": "等待服务器列表",
+        "media_ms": "打开麦克风和摄像头",
+        "first_cand_ms": "开始到首个本地候选",
+        "answer_ms": "开始到接听",
+        "ice_up_ms": "开始到网络路径",
+        "limited": "视频受限（处理器 / 带宽）",
+        "encoder": "视频编码器",
+        "decoder": "视频解码器",
+        "sent": "结束时发送的视频",
+        "recv": "结束时接收的视频",
+        "concealed": "填补间断的声音",
+        "loss_out": "丢包（发送）"
       },
       "val": {
         "path": {

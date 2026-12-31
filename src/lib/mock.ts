@@ -203,6 +203,12 @@ const settings: ServerSettings = {
   calls_relay_strangers: { value: false, source: "env" },
   calls_relay_policy: { value: "user", source: "env" },
   calls_large_enabled: { value: false, source: "env" },
+  calls_prepare_ringing: { value: true, source: "env" },
+  calls_early_candidates: { value: true, source: "env" },
+  calls_video_models: { value: [{ model: "SM-A12*", no_vp9: true, start: "480" }], source: "override" },
+  calls_echo_models: { value: [], source: "env" },
+  calls_no_capture: { value: true, source: "env" },
+  calls_consent_seconds: { value: 30, source: "env" },
   default_call_show_caller: { value: true, source: "env" },
   default_call_system_history: { value: true, source: "env" },
   stories_enabled: { value: true, source: "admin" },
@@ -462,7 +468,8 @@ const mockCallReports: CallReport[] = (() => {
       stars: 1 + (i % 3),
       issues: issueSets[i % issueSets.length],
       stats: {
-        v: 2,
+        // Every third one is from an app before the third layout.
+        v: i % 3 === 1 ? 2 : 3,
         duration_s: connected ? 30 + ((i * 37) % 900) : 0,
         rtt_p50: 60 + ((i * 53) % 500),
         rtt_p90: 120 + ((i * 71) % 900),
@@ -484,6 +491,18 @@ const mockCallReports: CallReport[] = (() => {
         net_changed: i % 8 === 3,
         device,
         os,
+        ...(i % 3 === 1
+          ? {}
+          : {
+              ice_fetch_ms: i % 5 === 0 ? 900 + ((i * 97) % 2000) : 2,
+              media_ms: 180 + ((i * 131) % 1600),
+              first_cand_ms: 40 + ((i * 61) % 700),
+              answer_ms: 700 + ((i * 577) % 9000),
+              ...(connected ? { ice_up_ms: 1500 + ((i * 911) % 13000), concealed: (i % 9) * 0.7, loss_out_p50: 0, loss_out_p90: (i % 7) * 0.9 } : {}),
+              ...(connected && i % 4 === 1
+                ? { limited_cpu: (i * 17) % 100, limited_net: (i * 7) % 40, encoder: "c2.exynos.h264.encoder", decoder: "libvpx", sent_fps: 15, sent_w: 640, sent_h: 360, recv_fps: 24, recv_w: 854, recv_h: 480 }
+                : {}),
+            }),
       },
       country: i % 11 === 10 ? "IT" : "RO",
       asn,
@@ -1011,12 +1030,16 @@ function route(method: Method, path: string, body: unknown): RawResponse {
       inactive_device_days: [7, 365],
       login_replaces_idle_device_hours: [0, 8760],
       message_ttl_days: [1, 365],
+      calls_consent_seconds: [10, 120],
     };
     for (const [k, v] of Object.entries(b)) {
       if (
         k === "registration_enabled" ||
         k === "calls_relay_strangers" ||
         k === "calls_large_enabled" ||
+        k === "calls_prepare_ringing" ||
+        k === "calls_early_candidates" ||
+        k === "calls_no_capture" ||
         k === "default_call_show_caller" ||
         k === "default_call_system_history" ||
         k === "stories_enabled" ||
@@ -1024,6 +1047,9 @@ function route(method: Method, path: string, body: unknown): RawResponse {
       ) {
         if (typeof v !== "boolean") return err(400, "bad_request", `${k} must be a boolean`);
         settings[k] = { value: v, source: "override" };
+      } else if (k === "calls_video_models" || k === "calls_echo_models") {
+        if (!Array.isArray(v)) return err(400, "bad_request", `${k} must be a list of at most 50 entries`);
+        (settings as unknown as Record<string, { value: unknown; source: string }>)[k] = { value: v, source: "override" };
       } else if (k === "calls_relay_policy") {
         const policy = RELAY_POLICIES.find((x) => x === v);
         if (!policy) return err(400, "bad_request", `${k} must be "user", "direct" or "relay"`);

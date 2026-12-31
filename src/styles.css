@@ -966,6 +966,12 @@ button.kpi:hover {
   border-bottom: 1px solid var(--line);
 }
 
+.form-row.stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
 .form-row:last-child {
   border-bottom: 0;
 }
@@ -1379,7 +1385,11 @@ button.kpi:hover {
     gap: 10px 16px;
   }
 
-  .form-row > :first-child {
+  .form-row.stacked > :first-child {
+    flex: none;
+  }
+
+  .form-row:not(.stacked) > :first-child {
     flex: 1 1 200px;
     min-width: 0;
   }
@@ -1387,6 +1397,10 @@ button.kpi:hover {
   .form-row-ctl {
     max-width: 100%;
     margin-inline-start: auto;
+  }
+
+  .form-row.stacked .form-row-ctl {
+    margin-inline-start: 0;
   }
 
   .kv-grid {

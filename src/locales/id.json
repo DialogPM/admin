@@ -553,7 +553,13 @@
       "default_call_system_history": "Panggilan di riwayat panggilan ponsel",
       "stories_enabled": "Cerita",
       "phone_confirm_enabled": "Konfirmasi nomor lewat pesan",
-      "phone_confirm_number": "Nomor perpesanan"
+      "phone_confirm_number": "Nomor perpesanan",
+      "calls_prepare_ringing": "Siapkan koneksi saat berdering",
+      "calls_early_candidates": "Kirim alamat penelepon saat berdering",
+      "calls_no_capture": "Panggilan tanpa tangkapan layar",
+      "calls_consent_seconds": "Waktu untuk menyetujui rekaman",
+      "calls_video_models": "Video menurut model ponsel",
+      "calls_echo_models": "Peredam gema di aplikasi menurut model"
     },
     "h": {
       "registration_enabled": "Jika mati, tidak ada yang bisa membuat akun baru.",
@@ -576,7 +582,13 @@
       "default_call_system_history": "Panggilan muncul di riwayat panggilan ponsel sendiri, tempat panggilan bisa dibalas.",
       "stories_enabled": "Pengguna membagikan foto, teks, dan tautan kepada kontaknya selama 24 jam. Jika mati, tab ini disembunyikan di aplikasi.",
       "phone_confirm_enabled": "Pengguna dapat mengonfirmasi nomor teleponnya dengan mengirim kode dari nomor itu.",
-      "phone_confirm_number": "Nomor tujuan pengiriman kode, dalam format internasional. Kosong: nilai dari environment server."
+      "phone_confirm_number": "Nomor tujuan pengiriman kode, dalam format internasional. Kosong: nilai dari environment server.",
+      "calls_prepare_ringing": "Perangkat yang dihubungi membuka koneksinya sebelum dijawab, agar suara mulai lebih cepat.",
+      "calls_early_candidates": "Alamat koneksi penelepon dikirim sebelum dijawab, hanya kepada orang yang obrolannya diterima.",
+      "calls_no_capture": "Tombol dalam panggilan dan pengaturan di aplikasi.",
+      "calls_consent_seconds": "10–120 detik. Yang belum setuju saat itu keluar dari konferensi.",
+      "calls_video_models": "Ponsel ini mengirim video yang lebih sederhana. Sebuah model, atau awalannya dan *: SM-A12*, iPhone12,1.",
+      "calls_echo_models": "Ponsel Android ini menghilangkan gema di aplikasi, mulai pembukaan berikutnya. Satu model per baris."
     },
     "relayPolicy": {
       "user": "Pilihan pengguna",
@@ -621,7 +633,20 @@
     "phoneConfirmReady": "Siap",
     "phoneConfirmNoSecrets": "Secret penyedia belum diatur di server: {{names}}",
     "phoneConfirmNoNumber": "Tidak ada nomor",
-    "phoneFormat": "Gunakan format internasional, misalnya +15550000000"
+    "phoneFormat": "Gunakan format internasional, misalnya +15550000000",
+    "callsTitle": "Panggilan",
+    "callsHint": "Aplikasi menerapkan perubahan saat terhubung berikutnya, atau dalam 15 menit selama terhubung.",
+    "secondsSuffix": "dtk",
+    "model": "Model",
+    "videoAuto": "Otomatis",
+    "videoUpTo": "Hingga {{p}}",
+    "noVp9": "Tanpa VP9",
+    "addModel": "Tambah model",
+    "removeModel": "Hapus",
+    "modelFormat": "Hanya huruf, angka, spasi, dan -_.,()+/&', dengan * di akhir",
+    "modelTwice": "Tercantum dua kali",
+    "modelsTooMany": "Paling banyak 50 model",
+    "modelsNone": "tidak ada"
   },
   "sec": {
     "subtitle": "Penghitung sejak server dimulai.",
@@ -737,7 +762,19 @@
         "video_down": "Kualitas video diturunkan",
         "step": "tingkat terendah {{n}}",
         "video_reduced_s": "Waktu dengan video diturunkan",
-        "samples": "Pengukuran"
+        "samples": "Pengukuran",
+        "ice_fetch_ms": "Menunggu daftar server",
+        "media_ms": "Membuka mikrofon dan kamera",
+        "first_cand_ms": "Dari awal ke kandidat lokal pertama",
+        "answer_ms": "Dari awal ke jawaban",
+        "ice_up_ms": "Dari awal ke jalur jaringan",
+        "limited": "Video dibatasi (prosesor / bandwidth)",
+        "encoder": "Enkoder video",
+        "decoder": "Dekoder video",
+        "sent": "Video terkirim di akhir",
+        "recv": "Video diterima di akhir",
+        "concealed": "Suara buatan pengisi celah",
+        "loss_out": "Kehilangan paket, terkirim"
       },
       "val": {
         "path": {

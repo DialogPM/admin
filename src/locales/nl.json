@@ -557,7 +557,13 @@
       "default_call_system_history": "Gesprekken in de oproepgeschiedenis",
       "stories_enabled": "Verhalen",
       "phone_confirm_enabled": "Nummers bevestigen per bericht",
-      "phone_confirm_number": "Berichtennummer"
+      "phone_confirm_number": "Berichtennummer",
+      "calls_prepare_ringing": "Verbinding voorbereiden tijdens het overgaan",
+      "calls_early_candidates": "Adressen van de beller sturen tijdens het overgaan",
+      "calls_no_capture": "Oproepen zonder opnames",
+      "calls_consent_seconds": "Tijd om met een opname in te stemmen",
+      "calls_video_models": "Video per telefoonmodel",
+      "calls_echo_models": "Echo-onderdrukking in de app per telefoonmodel"
     },
     "h": {
       "registration_enabled": "Als dit uit staat, kan niemand een nieuw account aanmaken.",
@@ -580,7 +586,13 @@
       "default_call_system_history": "Gesprekken verschijnen in de eigen oproepgeschiedenis van de telefoon, van waaruit kan worden teruggebeld.",
       "stories_enabled": "Gebruikers delen foto's, teksten en links 24 uur lang met hun contacten. Indien uit, is het tabblad verborgen in de apps.",
       "phone_confirm_enabled": "Gebruikers kunnen hun telefoonnummer bevestigen door er een code vanaf te sturen.",
-      "phone_confirm_number": "Het nummer waarnaar de codes worden gestuurd, in internationale notatie. Leeg: de waarde uit de serveromgeving."
+      "phone_confirm_number": "Het nummer waarnaar de codes worden gestuurd, in internationale notatie. Leeg: de waarde uit de serveromgeving.",
+      "calls_prepare_ringing": "Het gebelde apparaat opent zijn verbinding vóór het opnemen, zodat het geluid eerder begint.",
+      "calls_early_candidates": "De verbindingsadressen van de beller gaan vóór het opnemen weg, alleen naar mensen met een geaccepteerde chat.",
+      "calls_no_capture": "De knop in oproepen en de instelling in de apps.",
+      "calls_consent_seconds": "10–120 seconden. Wie dan niet heeft ingestemd, verlaat de vergadering.",
+      "calls_video_models": "Deze telefoons sturen eenvoudigere video. Een model, of het begin ervan en *: SM-A12*, iPhone12,1.",
+      "calls_echo_models": "Deze Android-telefoons verwijderen de echo in de app, vanaf de volgende start. Eén model per regel."
     },
     "relayPolicy": {
       "user": "Keuze van gebruiker",
@@ -626,7 +638,20 @@
     "phoneConfirmReady": "Gereed",
     "phoneConfirmNoSecrets": "De geheimen van de provider zijn niet ingesteld op de server: {{names}}",
     "phoneConfirmNoNumber": "Geen nummer",
-    "phoneFormat": "Gebruik de internationale notatie, bijvoorbeeld +15550000000"
+    "phoneFormat": "Gebruik de internationale notatie, bijvoorbeeld +15550000000",
+    "callsTitle": "Oproepen",
+    "callsHint": "De apps nemen een wijziging over bij de volgende verbinding, of binnen 15 minuten zolang ze verbonden zijn.",
+    "secondsSuffix": "s",
+    "model": "Model",
+    "videoAuto": "Automatisch",
+    "videoUpTo": "Tot {{p}}",
+    "noVp9": "Zonder VP9",
+    "addModel": "Model toevoegen",
+    "removeModel": "Verwijderen",
+    "modelFormat": "Alleen letters, cijfers, spaties en -_.,()+/&', met * aan het eind",
+    "modelTwice": "Staat er twee keer in",
+    "modelsTooMany": "Hoogstens 50 modellen",
+    "modelsNone": "geen"
   },
   "sec": {
     "subtitle": "Tellers sinds de start van de server.",
@@ -742,7 +767,19 @@
         "video_down": "Video verlaagd",
         "step": "laagste stap {{n}}",
         "video_reduced_s": "Tijd met verlaagde video",
-        "samples": "Metingen"
+        "samples": "Metingen",
+        "ice_fetch_ms": "Wachten op de serverlijst",
+        "media_ms": "Openen van microfoon en camera",
+        "first_cand_ms": "Begin tot eerste lokale kandidaat",
+        "answer_ms": "Begin tot antwoord",
+        "ice_up_ms": "Begin tot netwerkpad",
+        "limited": "Video beperkt (processor / bandbreedte)",
+        "encoder": "Video-encoder",
+        "decoder": "Video-decoder",
+        "sent": "Verzonden video aan het eind",
+        "recv": "Ontvangen video aan het eind",
+        "concealed": "Aangevuld geluid in gaten",
+        "loss_out": "Pakketverlies, verzonden"
       },
       "val": {
         "path": {

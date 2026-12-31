@@ -557,7 +557,13 @@
       "default_call_system_history": "Llamadas en el historial del teléfono",
       "stories_enabled": "Historias",
       "phone_confirm_enabled": "Confirmar números por mensaje",
-      "phone_confirm_number": "Número de mensajería"
+      "phone_confirm_number": "Número de mensajería",
+      "calls_prepare_ringing": "Preparar la conexión mientras suena",
+      "calls_early_candidates": "Enviar las direcciones de quien llama mientras suena",
+      "calls_no_capture": "Llamadas sin capturas",
+      "calls_consent_seconds": "Tiempo para aceptar una grabación",
+      "calls_video_models": "Vídeo según el modelo de teléfono",
+      "calls_echo_models": "Cancelación de eco en la app según el modelo"
     },
     "h": {
       "registration_enabled": "Si está desactivado, nadie puede crear una cuenta nueva.",
@@ -580,7 +586,13 @@
       "default_call_system_history": "Las llamadas aparecen en el historial de llamadas del propio teléfono, desde donde se puede devolver la llamada.",
       "stories_enabled": "Los usuarios comparten fotos, textos y enlaces con sus contactos durante 24 horas. Si está desactivado, la pestaña se oculta en las aplicaciones.",
       "phone_confirm_enabled": "Los usuarios pueden confirmar su número de teléfono enviando un código desde él.",
-      "phone_confirm_number": "El número al que se envían los códigos, en formato internacional. Vacío: el valor del entorno del servidor."
+      "phone_confirm_number": "El número al que se envían los códigos, en formato internacional. Vacío: el valor del entorno del servidor.",
+      "calls_prepare_ringing": "El dispositivo llamado abre su conexión antes de responder, para que la voz empiece antes.",
+      "calls_early_candidates": "Las direcciones de conexión de quien llama salen antes de la respuesta, solo hacia personas con el chat aceptado.",
+      "calls_no_capture": "El botón en las llamadas y el ajuste en las apps.",
+      "calls_consent_seconds": "10–120 segundos. Quien no haya aceptado para entonces sale de la conferencia.",
+      "calls_video_models": "Estos teléfonos envían un vídeo más sencillo. Un modelo, o su comienzo y *: SM-A12*, iPhone12,1.",
+      "calls_echo_models": "Estos teléfonos Android eliminan el eco en la app, desde su próximo inicio. Un modelo por línea."
     },
     "relayPolicy": {
       "user": "Elige el usuario",
@@ -626,7 +638,20 @@
     "phoneConfirmReady": "Listo",
     "phoneConfirmNoSecrets": "Los secretos del proveedor no están configurados en el servidor: {{names}}",
     "phoneConfirmNoNumber": "Sin número",
-    "phoneFormat": "Usa el formato internacional, por ejemplo +15550000000"
+    "phoneFormat": "Usa el formato internacional, por ejemplo +15550000000",
+    "callsTitle": "Llamadas",
+    "callsHint": "Las apps toman un cambio la próxima vez que se conectan, o en 15 minutos si están conectadas.",
+    "secondsSuffix": "s",
+    "model": "Modelo",
+    "videoAuto": "Automático",
+    "videoUpTo": "Hasta {{p}}",
+    "noVp9": "Sin VP9",
+    "addModel": "Añadir un modelo",
+    "removeModel": "Quitar",
+    "modelFormat": "Solo letras, cifras, espacios y -_.,()+/&', con * al final",
+    "modelTwice": "Aparece dos veces",
+    "modelsTooMany": "Como máximo 50 modelos",
+    "modelsNone": "ninguno"
   },
   "sec": {
     "subtitle": "Contadores desde el arranque del servidor.",
@@ -742,7 +767,19 @@
         "video_down": "Vídeo reducido",
         "step": "nivel más bajo {{n}}",
         "video_reduced_s": "Tiempo con vídeo reducido",
-        "samples": "Mediciones"
+        "samples": "Mediciones",
+        "ice_fetch_ms": "Espera de la lista de servidores",
+        "media_ms": "Apertura del micrófono y la cámara",
+        "first_cand_ms": "Del inicio al primer candidato local",
+        "answer_ms": "Del inicio a la respuesta",
+        "ice_up_ms": "Del inicio a la ruta de red",
+        "limited": "Vídeo limitado (procesador / ancho de banda)",
+        "encoder": "Codificador de vídeo",
+        "decoder": "Decodificador de vídeo",
+        "sent": "Vídeo enviado al final",
+        "recv": "Vídeo recibido al final",
+        "concealed": "Sonido generado para cubrir huecos",
+        "loss_out": "Pérdida de paquetes, enviados"
       },
       "val": {
         "path": {

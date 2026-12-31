@@ -557,7 +557,13 @@
       "default_call_system_history": "Puhelut puhelimen puhelulokissa",
       "stories_enabled": "Tarinat",
       "phone_confirm_enabled": "Numeroiden vahvistus viestillä",
-      "phone_confirm_number": "Viestinumero"
+      "phone_confirm_number": "Viestinumero",
+      "calls_prepare_ringing": "Valmistele yhteys soiton aikana",
+      "calls_early_candidates": "Lähetä soittajan osoitteet soiton aikana",
+      "calls_no_capture": "Puhelut ilman kaappauksia",
+      "calls_consent_seconds": "Aika hyväksyä tallennus",
+      "calls_video_models": "Video puhelinmallin mukaan",
+      "calls_echo_models": "Kaiunpoisto sovelluksessa mallin mukaan"
     },
     "h": {
       "registration_enabled": "Kun pois päältä, kukaan ei voi luoda uutta tiliä.",
@@ -580,7 +586,13 @@
       "default_call_system_history": "Puhelut näkyvät puhelimen omassa puhelulokissa, josta voi soittaa takaisin.",
       "stories_enabled": "Käyttäjät jakavat kuvia, tekstejä ja linkkejä yhteystiedoilleen 24 tunnin ajan. Kun asetus on pois päältä, välilehti on piilotettu sovelluksissa.",
       "phone_confirm_enabled": "Käyttäjät voivat vahvistaa puhelinnumeronsa lähettämällä siitä koodin.",
-      "phone_confirm_number": "Numero, johon koodit lähetetään, kansainvälisessä muodossa. Tyhjä: palvelimen ympäristön arvo."
+      "phone_confirm_number": "Numero, johon koodit lähetetään, kansainvälisessä muodossa. Tyhjä: palvelimen ympäristön arvo.",
+      "calls_prepare_ringing": "Vastaanottava laite avaa yhteytensä ennen vastaamista, jotta ääni alkaa aiemmin.",
+      "calls_early_candidates": "Soittajan yhteysosoitteet lähtevät ennen vastaamista, vain henkilöille, joiden keskustelu on hyväksytty.",
+      "calls_no_capture": "Painike puheluissa ja asetus sovelluksissa.",
+      "calls_consent_seconds": "10–120 sekuntia. Joka ei ole siihen mennessä hyväksynyt, poistuu kokouksesta.",
+      "calls_video_models": "Nämä puhelimet lähettävät yksinkertaisempaa videota. Malli tai sen alku ja *: SM-A12*, iPhone12,1.",
+      "calls_echo_models": "Nämä Android-puhelimet poistavat kaiun sovelluksessa, seuraavasta käynnistyksestä alkaen. Yksi malli riville."
     },
     "relayPolicy": {
       "user": "Käyttäjä valitsee",
@@ -626,7 +638,20 @@
     "phoneConfirmReady": "Valmis",
     "phoneConfirmNoSecrets": "Tarjoajan salaisuuksia ei ole asetettu palvelimelle: {{names}}",
     "phoneConfirmNoNumber": "Ei numeroa",
-    "phoneFormat": "Käytä kansainvälistä muotoa, esimerkiksi +15550000000"
+    "phoneFormat": "Käytä kansainvälistä muotoa, esimerkiksi +15550000000",
+    "callsTitle": "Puhelut",
+    "callsHint": "Sovellukset ottavat muutoksen käyttöön seuraavan yhteyden aikana tai 15 minuutissa, kun ne ovat yhteydessä.",
+    "secondsSuffix": "s",
+    "model": "Malli",
+    "videoAuto": "Automaattinen",
+    "videoUpTo": "Enintään {{p}}",
+    "noVp9": "Ei VP9:ää",
+    "addModel": "Lisää malli",
+    "removeModel": "Poista",
+    "modelFormat": "Vain kirjaimia, numeroita, välilyöntejä ja -_.,()+/&', * vain lopussa",
+    "modelTwice": "Luettelossa kahdesti",
+    "modelsTooMany": "Enintään 50 mallia",
+    "modelsNone": "ei yhtään"
   },
   "sec": {
     "subtitle": "Laskurit palvelimen käynnistyksestä lähtien.",
@@ -742,7 +767,19 @@
         "video_down": "Videon laadun laskut",
         "step": "alin taso {{n}}",
         "video_reduced_s": "Aika heikennetyllä videolla",
-        "samples": "Mittaukset"
+        "samples": "Mittaukset",
+        "ice_fetch_ms": "Palvelinluettelon odotus",
+        "media_ms": "Mikrofonin ja kameran avaus",
+        "first_cand_ms": "Alusta ensimmäiseen paikalliseen ehdokkaaseen",
+        "answer_ms": "Alusta vastaukseen",
+        "ice_up_ms": "Alusta verkkopolkuun",
+        "limited": "Videota rajoitti (suoritin / kaista)",
+        "encoder": "Videokooderi",
+        "decoder": "Videodekooderi",
+        "sent": "Lähetetty video lopussa",
+        "recv": "Vastaanotettu video lopussa",
+        "concealed": "Aukkoihin täydennetty ääni",
+        "loss_out": "Pakettihäviö, lähetetyt"
       },
       "val": {
         "path": {

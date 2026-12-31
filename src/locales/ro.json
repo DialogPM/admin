@@ -561,7 +561,13 @@
       "default_call_system_history": "Apelurile în istoricul telefonului",
       "stories_enabled": "Stories",
       "phone_confirm_enabled": "Confirmarea numerelor prin mesaj",
-      "phone_confirm_number": "Numărul de mesagerie"
+      "phone_confirm_number": "Numărul de mesagerie",
+      "calls_prepare_ringing": "Pregătește conexiunea cât sună",
+      "calls_early_candidates": "Trimite adresele celui care sună cât sună",
+      "calls_no_capture": "Apeluri fără capturi",
+      "calls_consent_seconds": "Timp pentru acordul la înregistrare",
+      "calls_video_models": "Video după modelul telefonului",
+      "calls_echo_models": "Anularea ecoului în aplicație, după model"
     },
     "h": {
       "registration_enabled": "Când e oprit, nimeni nu poate crea un cont nou.",
@@ -584,7 +590,13 @@
       "default_call_system_history": "Apelurile apar în istoricul de apeluri al telefonului, de unde se poate suna înapoi.",
       "stories_enabled": "Oamenii distribuie poze, texte și linkuri contactelor lor, timp de 24 de ore. Când e dezactivat, fila este ascunsă în aplicații.",
       "phone_confirm_enabled": "Utilizatorii își pot confirma numărul de telefon trimițând un cod de pe el.",
-      "phone_confirm_number": "Numărul la care se trimit codurile, în format internațional. Gol: valoarea din mediul serverului."
+      "phone_confirm_number": "Numărul la care se trimit codurile, în format internațional. Gol: valoarea din mediul serverului.",
+      "calls_prepare_ringing": "Dispozitivul apelat își deschide conexiunea înainte de răspuns, ca vocea să pornească mai repede.",
+      "calls_early_candidates": "Adresele de conectare ale celui care sună pleacă înainte de răspuns, doar către cei cu chatul acceptat.",
+      "calls_no_capture": "Butonul din apeluri și setarea din aplicații.",
+      "calls_consent_seconds": "10–120 de secunde. Cine nu a acceptat până atunci iese din conferință.",
+      "calls_video_models": "Aceste telefoane trimit video mai simplu. Un model sau începutul lui și *: SM-A12*, iPhone12,1.",
+      "calls_echo_models": "Aceste telefoane Android elimină ecoul în aplicație, de la următoarea pornire. Câte un model pe rând."
     },
     "relayPolicy": {
       "user": "Alege utilizatorul",
@@ -631,7 +643,20 @@
     "phoneConfirmReady": "Gata de folosire",
     "phoneConfirmNoSecrets": "Secretele furnizorului nu sunt setate pe server: {{names}}",
     "phoneConfirmNoNumber": "Niciun număr",
-    "phoneFormat": "Folosește formatul internațional, de exemplu +15550000000"
+    "phoneFormat": "Folosește formatul internațional, de exemplu +15550000000",
+    "callsTitle": "Apeluri",
+    "callsHint": "Aplicațiile preiau o schimbare la următoarea conectare sau în cel mult 15 minute cât sunt conectate.",
+    "secondsSuffix": "s",
+    "model": "Model",
+    "videoAuto": "Automat",
+    "videoUpTo": "Cel mult {{p}}",
+    "noVp9": "Fără VP9",
+    "addModel": "Adaugă un model",
+    "removeModel": "Elimină",
+    "modelFormat": "Doar litere, cifre, spații și -_.,()+/&', cu * la sfârșit",
+    "modelTwice": "Apare de două ori",
+    "modelsTooMany": "Cel mult 50 de modele",
+    "modelsNone": "niciunul"
   },
   "sec": {
     "subtitle": "Contoare de la pornirea serverului.",
@@ -747,7 +772,19 @@
         "video_down": "Reduceri ale calității video",
         "step": "cel mai jos nivel {{n}}",
         "video_reduced_s": "Timp cu video redus",
-        "samples": "Măsurători"
+        "samples": "Măsurători",
+        "ice_fetch_ms": "Așteptarea listei de servere",
+        "media_ms": "Pornirea microfonului și a camerei",
+        "first_cand_ms": "De la început la primul candidat local",
+        "answer_ms": "De la început la răspuns",
+        "ice_up_ms": "De la început la calea de rețea",
+        "limited": "Video limitat (procesor / bandă)",
+        "encoder": "Codificator video",
+        "decoder": "Decodificator video",
+        "sent": "Video trimis la final",
+        "recv": "Video primit la final",
+        "concealed": "Sunet completat în goluri",
+        "loss_out": "Pachete pierdute la trimitere"
       },
       "val": {
         "path": {
